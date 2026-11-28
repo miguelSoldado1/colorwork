@@ -18,5 +18,9 @@
       ]
     }
   ],
+  "redirects": [
+    { "source": "/play/mountain", "destination": "/", "permanent": true },
+    { "source": "/play/warehouse", "destination": "/", "permanent": true }
+  ],
   "rewrites": [{ "source": "/(.*)", "destination": "/_shell" }]
 }
