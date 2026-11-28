@@ -35,7 +35,7 @@ function PrivacyRoute() {
           <p className="mt-5 max-w-2xl text-muted-foreground text-sm leading-6 sm:text-base">
             Colorwork has no user accounts. Your imported artwork and puzzle progress stay on your device.
           </p>
-          <p className="mt-3 text-muted-foreground text-xs">Last updated: November 1, 2026</p>
+          <p className="mt-3 text-muted-foreground text-xs">Last updated: November 28, 2026</p>
         </header>
 
         <section aria-labelledby="data-boundary-heading" className="py-7 sm:py-10">
@@ -98,9 +98,7 @@ function PrivacyRoute() {
               campaign parameters, and your browser, operating system, and device. Person profiles, autocapture, dead
               clicks, heatmaps, performance capture, session recording, surveys, and feature flags are all off.
             </p>
-            <p>
-              Your imports stay out of it. PostHog never gets their image data, filenames, names, pixels, or colors.
-            </p>
+            <p>PostHog never gets your imports' image data, pixels, or colors.</p>
             <a
               className="inline-flex min-h-11 items-center text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
               href={POSTHOG_PRIVACY_URL}
