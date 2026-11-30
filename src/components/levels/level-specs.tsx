@@ -45,10 +45,11 @@ export function describeLevelState({ completedColors, finished, puzzle, started 
   if (finished) {
     return "Every cell painted.";
   }
+  const colorWord = puzzle.palette.length === 1 ? "color" : "colors";
   if (!started) {
-    return `${puzzle.palette.length} colors, none started.`;
+    return `${puzzle.palette.length} ${colorWord}, none started.`;
   }
-  return `${completedColors} of ${puzzle.palette.length} colors finished.`;
+  return `${completedColors} of ${puzzle.palette.length} ${colorWord} finished.`;
 }
 
 export function paintActionLabel({ finished, started }: LevelDescription) {

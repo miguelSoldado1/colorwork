@@ -231,7 +231,7 @@ test.describe("artwork catalog", () => {
     await uploadGeneratedImage(page, 2, 1, true);
 
     const dialog = page.getByRole("dialog");
-    await expect(dialog.getByText("Generated palette (2)")).toBeVisible();
+    await expect(dialog.getByText("Palette (2)")).toBeVisible();
 
     const colors = await dialog.locator("canvas").evaluate((preview) => {
       const previewContext = (preview as HTMLCanvasElement).getContext("2d");
@@ -380,7 +380,7 @@ test.describe("artwork catalog", () => {
     const cropCanvas = dialog.getByLabel("Image crop area");
     await expect(cropCanvas).toBeFocused();
     // Cropping replaces the import actions, so the puzzle cannot be imported mid-adjustment.
-    await expect(dialog.getByRole("button", { name: "Import this puzzle" })).toHaveCount(0);
+    await expect(dialog.getByRole("button", { name: "Import artwork" })).toHaveCount(0);
 
     const box = await cropCanvas.boundingBox();
     if (!box) {
@@ -394,8 +394,8 @@ test.describe("artwork catalog", () => {
     await page.mouse.up();
     await dialog.getByRole("button", { name: "Apply crop" }).click();
 
-    await expect(dialog.getByRole("button", { name: "Import this puzzle" })).toBeDisabled();
-    await expect(dialog.getByText("Generated palette (2)")).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Import artwork" })).toBeDisabled();
+    await expect(dialog.getByText("Palette (2)")).toBeVisible();
     await expect
       .poll(() => readPreviewEdgeColors(dialog.locator('canvas[aria-label="Processed pixel art preview"]')))
       .toEqual({
@@ -422,7 +422,7 @@ test.describe("artwork catalog", () => {
     const paletteSize = dialog.getByRole("slider", { name: "Palette colors" });
     await expect(paletteSize).toHaveAttribute("max", "2");
     await expect(paletteSize).toHaveValue("2");
-    await expect(dialog.getByText("Generated palette (2)")).toBeVisible();
+    await expect(dialog.getByText("Palette (2)")).toBeVisible();
 
     await dialog.getByRole("button", { name: "Adjust crop" }).click();
     await dialog.getByRole("slider", { name: "Crop zoom" }).fill("4");
@@ -434,7 +434,7 @@ test.describe("artwork catalog", () => {
     await expect(paletteSize).toHaveAttribute("max", "4");
     await expect(paletteSize).toHaveValue("4");
     await expect(paletteSize).toBeEnabled();
-    await expect(dialog.getByText("Generated palette (4)")).toBeVisible();
+    await expect(dialog.getByText("Palette (4)")).toBeVisible();
   });
 
   test("applies the latest crop gesture before its preview frame renders", async ({ page }) => {
@@ -474,7 +474,7 @@ test.describe("artwork catalog", () => {
     await page.goto("/");
     await uploadGeneratedImage(page, 8, 8);
 
-    await page.getByRole("dialog").getByRole("button", { name: "Import this puzzle" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Import artwork" }).click();
     await expect(page).toHaveURL(PLAY_URL);
     await expect(page.getByRole("heading", { name: "Wide Fixture" })).toBeVisible();
 
@@ -498,8 +498,8 @@ test.describe("artwork catalog", () => {
     await uploadGeneratedImage(page, 8, 8);
 
     const dialog = page.getByRole("dialog");
-    await dialog.getByLabel("Puzzle name").fill("João's Café da Manhã");
-    await dialog.getByRole("button", { name: "Import this puzzle" }).click();
+    await dialog.getByLabel("Artwork name").fill("João's Café da Manhã");
+    await dialog.getByRole("button", { name: "Import artwork" }).click();
 
     await expect(page).toHaveURL(RENAMED_IMPORT_URL);
     await expect(page.getByRole("heading", { name: "João's Café da Manhã" })).toBeVisible();
@@ -508,7 +508,7 @@ test.describe("artwork catalog", () => {
   test("deletes imported artwork and offers no delete for the built-in catalog", async ({ page }) => {
     await page.goto("/");
     await uploadGeneratedImage(page, 8, 8);
-    await page.getByRole("dialog").getByRole("button", { name: "Import this puzzle" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Import artwork" }).click();
     await expect(page).toHaveURL(PLAY_URL);
 
     await page.getByRole("link", { name: "All artworks" }).click();

@@ -30,12 +30,13 @@ function PrivacyRoute() {
           </Link>
           <p className="mt-5 text-[10px] text-primary uppercase tracking-[0.2em]">Privacy</p>
           <h1 className="mt-1 max-w-xl font-semibold text-3xl leading-none sm:text-5xl">
-            Your work stays in your browser.
+            Your work stays in your browser
           </h1>
           <p className="mt-5 max-w-2xl text-muted-foreground text-sm leading-6 sm:text-base">
-            Colorwork has no user accounts. Your imported artwork and puzzle progress stay on your device.
+            No accounts, no cloud sync, and no cookies. Here&apos;s what Colorwork keeps on your device and what it
+            sends for analytics.
           </p>
-          <p className="mt-3 text-muted-foreground text-xs">Last updated: November 28, 2026</p>
+          <p className="mt-3 text-muted-foreground text-xs">Last updated: November 30, 2026</p>
         </header>
 
         <section aria-labelledby="data-boundary-heading" className="py-7 sm:py-10">
@@ -71,8 +72,10 @@ function PrivacyRoute() {
         <div className="grid gap-8 border-border border-t py-8 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-12 sm:py-10">
           <h2 className="font-semibold text-lg">Delete local data</h2>
           <div className="space-y-5 text-muted-foreground text-sm leading-6">
-            <p>Use "Start over" to delete the saved progress for one artwork.</p>
-            <p>To remove an imported artwork from this device, delete it from the artwork menu.</p>
+            <p>
+              Use "Start over" to delete the saved progress for one artwork, or delete an imported artwork from the
+              artwork list to remove it from this device.
+            </p>
             <p>
               To remove everything, including achievements and settings, clear Colorwork's site data in your browser.
             </p>
@@ -94,11 +97,11 @@ function PrivacyRoute() {
               cookies or browser storage.
             </p>
             <p>
-              PostHog also records page views and page leaves. Those can include the page URL, the site that sent you,
+              PostHog also records page views and page leaves. Those can include the page URL, the site you came from,
               campaign parameters, and your browser, operating system, and device. Person profiles, autocapture, dead
               clicks, heatmaps, performance capture, session recording, surveys, and feature flags are all off.
             </p>
-            <p>PostHog never gets your imports' image data, pixels, or colors.</p>
+            <p>PostHog never gets image data, pixels, or colors from your imports.</p>
             <a
               className="inline-flex min-h-11 items-center text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-primary focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
               href={POSTHOG_PRIVACY_URL}

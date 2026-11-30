@@ -167,7 +167,7 @@ test.describe("mobile Safari smoke", () => {
 
 async function openImportedPuzzle(page: Page) {
   const dialog = await openImportDialog(page);
-  await dialog.getByRole("button", { name: "Import this puzzle" }).click();
+  await dialog.getByRole("button", { name: "Import artwork" }).click();
   await expect(page).toHaveURL(IMPORTED_URL);
   await expect(page.getByRole("heading", { name: "Two Color Mobile" })).toBeVisible();
 }
@@ -178,7 +178,7 @@ async function openImportDialog(page: Page) {
 
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole("button", { name: "Import this puzzle" })).toBeEnabled();
+  await expect(dialog.getByRole("button", { name: "Import artwork" })).toBeEnabled();
   return dialog;
 }
 

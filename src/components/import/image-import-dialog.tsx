@@ -192,13 +192,12 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
       <div className="shrink-0 border-border border-b px-5 py-4 sm:px-6">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-[10px] text-muted-foreground uppercase tracking-[0.2em]">New puzzle</p>
+            <p className="text-[10px] text-muted-foreground uppercase tracking-[0.2em]">New artwork</p>
             <h2 className="mt-1 text-2xl" id="import-title">
               Tune your pixel grid
             </h2>
             <p className="text-muted-foreground text-xs" id="import-description">
-              Colorwork processes your image in this browser. Your image and progress stay on this device. There is no
-              account or cloud sync.
+              Processed in this browser. Your image and progress stay on this device.
             </p>
           </div>
           <Button aria-label="Cancel image import" className="shrink-0" onClick={onCancel} size="icon" variant="ghost">
@@ -243,7 +242,7 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
 
               <div className="flex flex-col gap-5 sm:min-h-0 sm:overflow-y-auto">
                 <label className="grid gap-2 text-sm">
-                  <span className="text-muted-foreground">Puzzle name</span>
+                  <span className="text-muted-foreground">Artwork name</span>
                   <input
                     className="h-11 rounded-md border border-input bg-background px-3 text-foreground outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/25"
                     maxLength={MAX_ARTWORK_NAME_LENGTH}
@@ -286,7 +285,7 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
 
                 <div>
                   <p className="mb-2 text-muted-foreground text-sm">
-                    Generated palette {puzzle ? `(${puzzle.palette.length})` : ""}
+                    Palette {puzzle ? `(${puzzle.palette.length})` : ""}
                   </p>
                   <div className="flex min-h-8 flex-wrap gap-1.5">
                     {puzzle?.palette.map((color) => (
@@ -337,7 +336,7 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
             </Button>
             <Button disabled={!puzzle} onClick={confirmPuzzle} variant="primary">
               <Check className="block shrink-0" height={19} width={19} />
-              Import this puzzle
+              Import artwork
             </Button>
           </>
         )}

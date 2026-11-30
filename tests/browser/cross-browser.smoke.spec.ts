@@ -151,7 +151,7 @@ test.describe("cross-browser smoke", () => {
     await canvas.press("Escape");
     await expect(dialog.getByRole("button", { name: "Adjust crop" })).toBeFocused();
     await expect(dialog.getByLabel("Image crop area")).toHaveCount(0);
-    await expect(dialog.getByRole("button", { name: "Import this puzzle" })).toBeEnabled();
+    await expect(dialog.getByRole("button", { name: "Import artwork" })).toBeEnabled();
     await expect.poll(() => readCanvasPixels(preview)).toEqual(beforeCrop);
   });
 
@@ -173,7 +173,7 @@ test.describe("cross-browser smoke", () => {
 
 async function openImportedPuzzle(page: Page) {
   const dialog = await openImportDialog(page);
-  await dialog.getByRole("button", { name: "Import this puzzle" }).click();
+  await dialog.getByRole("button", { name: "Import artwork" }).click();
 }
 
 async function openImportDialog(page: Page) {
@@ -182,7 +182,7 @@ async function openImportDialog(page: Page) {
 
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole("button", { name: "Import this puzzle" })).toBeEnabled();
+  await expect(dialog.getByRole("button", { name: "Import artwork" })).toBeEnabled();
   return dialog;
 }
 
@@ -255,10 +255,10 @@ async function cancelImportDialog(page: Page, fileName: string, transparent: boo
   await expect(dialog).toBeVisible();
   await expect(dialog.getByText(fileName)).toBeVisible();
   await expect(dialog.locator('canvas[aria-label="Processed pixel art preview"]')).toBeVisible();
-  await expect(dialog.getByRole("button", { name: "Import this puzzle" })).toBeEnabled();
+  await expect(dialog.getByRole("button", { name: "Import artwork" })).toBeEnabled();
 
   if (transparent) {
-    await expect(dialog.getByText("Generated palette (2)")).toBeVisible();
+    await expect(dialog.getByText("Palette (2)")).toBeVisible();
   }
 
   await dialog.getByRole("button", { exact: true, name: "Cancel" }).click();

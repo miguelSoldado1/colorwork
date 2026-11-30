@@ -51,7 +51,7 @@ export function useImageImport() {
 
     const bitmapResult = await tryCatch(createImageBitmap(file));
     if (bitmapResult.error) {
-      return setError("That image could not be opened. Try a PNG, JPG, or WebP file.");
+      return setError("That image couldn't be opened. Try a PNG, JPG, or WebP file.");
     }
 
     const bitmap = bitmapResult.data;
@@ -74,7 +74,7 @@ export function useImageImport() {
       });
     } catch {
       bitmap.close();
-      setError("That image could not be processed. Try a smaller PNG, JPG, or WebP file.");
+      setError("That image couldn't be processed. Try a smaller PNG, JPG, or WebP file.");
     }
   }
 
@@ -92,7 +92,7 @@ export function useImageImport() {
     setError("");
     const saveResult = await tryCatch(saveImportedPuzzle(puzzle));
     if (saveResult.error) {
-      return setError("Your artwork could not be saved. Check browser storage and try again.");
+      return setError("Your artwork couldn't be saved. Check browser storage and try again.");
     }
 
     checkAndShowAchievementUnlocks(evaluateImportedPuzzleAchievements);
@@ -101,12 +101,14 @@ export function useImageImport() {
     const filters = { queryKey: artworkQueryKeys.descriptions, refetchType: "none" as const };
     const invalidationResult = await tryCatch(queryClient.invalidateQueries(filters));
     if (invalidationResult.error) {
-      return setError("Your artwork was saved, but the catalog could not be refreshed. Try opening it again.");
+      return setError("Your artwork was saved, but the artwork list couldn't be refreshed. Try opening it again.");
     }
 
     const navigationResult = await tryCatch(navigate({ params: { levelId: puzzle.id }, to: "/play/$levelId" }));
     if (navigationResult.error) {
-      return setError("Your artwork was saved, but its board could not be opened. Try opening it from the catalog.");
+      return setError(
+        "Your artwork was saved, but its board couldn't be opened. Try opening it from the artwork list."
+      );
     }
 
     importSource.bitmap.close();

@@ -45,11 +45,11 @@ function PhotoToPixelArtRoute() {
           <section className="mt-6 grid gap-10 sm:mt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-x-16">
             <div className="min-w-0 lg:self-end">
               <h1 className="font-semibold text-4xl leading-[1.05] sm:text-6xl lg:text-[3.25rem] xl:text-6xl">
-                Turn a photo into pixel art you can color.
+                Turn a photo into pixel art you can color
               </h1>
               <p className="mt-6 max-w-md text-muted-foreground text-sm leading-6 sm:text-base sm:leading-7">
-                Pick a photo and Colorwork turns it into a pixel board. You paint it in one color at a time, and the
-                photo never leaves your browser.
+                Pick a photo and Colorwork turns it into a pixel-art board you paint one color at a time. Your photo
+                never leaves this browser.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
                 <Button className="pr-6 pl-5" onClick={chooseImage} variant="primary">
@@ -232,8 +232,8 @@ const QUESTIONS = [
   },
   {
     answer:
-      "Into your artwork list on the home page, next to the other artworks. It's saved on this device, so you can close the tab and pick it up later. Clearing your browser data deletes it.",
-    question: "Where does my board go?",
+      "Into your artwork list on the home page, below the built-in artworks. It's saved on this device, so you can close the tab and pick it up later. Clearing your browser data deletes it.",
+    question: "Where does my artwork go?",
   },
   {
     answer:
