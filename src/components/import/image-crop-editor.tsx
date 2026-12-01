@@ -61,7 +61,7 @@ export function ImageCropEditor({ initialCrop, onDraftChange, output, source }: 
   const zoomId = useId();
   const wheelRef = useRef<(event: WheelEvent) => void>(() => undefined);
   const [crop, setCrop] = useState(() => constrainImageCrop(initialCrop, source, output));
-  const initialZoomRef = useRef(crop.zoom);
+  const [initialZoom] = useState(crop.zoom);
   const cropRef = useRef(crop);
   const [frame, setFrame] = useState({ height: 0, width: 0 });
   const constrainedCrop = constrainImageCrop(crop, source, output);
@@ -69,7 +69,7 @@ export function ImageCropEditor({ initialCrop, onDraftChange, output, source }: 
   const cropCenterY = constrainedCrop.centerY;
   const cropZoom = constrainedCrop.zoom;
   const cropZoomPercent = Math.round(cropZoom * 100);
-  const resultSize = getCropGridSize(output, initialZoomRef.current, cropZoom);
+  const resultSize = getCropGridSize(output, initialZoom, cropZoom);
   const resultHeight = resultSize.height;
   const resultWidth = resultSize.width;
   const frameHeight = frame.height;
@@ -127,24 +127,17 @@ export function ImageCropEditor({ initialCrop, onDraftChange, output, source }: 
     source,
   ]);
 
-  useEffect(() => {
-    wheelRef.current = zoomWithWheel;
-  });
-
-  // React listens for wheel passively, so the zoom gesture needs its own non-passive listener.
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) {
+  /** Pointer and wheel gestures outrun the frame rate, so they settle once per frame. */
+  function scheduleCropRender() {
+    if (animationFrameRef.current !== undefined) {
       return;
     }
 
-    function handleWheel(event: WheelEvent) {
-      wheelRef.current(event);
-    }
-
-    canvas.addEventListener("wheel", handleWheel, { passive: false });
-    return () => canvas.removeEventListener("wheel", handleWheel);
-  }, []);
+    animationFrameRef.current = window.requestAnimationFrame(() => {
+      animationFrameRef.current = undefined;
+      setCrop(cropRef.current);
+    });
+  }
 
   function updateCrop(nextCrop: ImageCrop) {
     const next = constrainImageCrop(nextCrop, source, output);
@@ -158,18 +151,6 @@ export function ImageCropEditor({ initialCrop, onDraftChange, output, source }: 
     cropRef.current = next;
     onDraftChange(next);
     scheduleCropRender();
-  }
-
-  /** Pointer and wheel gestures outrun the frame rate, so they settle once per frame. */
-  function scheduleCropRender() {
-    if (animationFrameRef.current !== undefined) {
-      return;
-    }
-
-    animationFrameRef.current = window.requestAnimationFrame(() => {
-      animationFrameRef.current = undefined;
-      setCrop(cropRef.current);
-    });
   }
 
   function zoomWithWheel(event: WheelEvent) {
@@ -199,6 +180,25 @@ export function ImageCropEditor({ initialCrop, onDraftChange, output, source }: 
       )
     );
   }
+
+  useEffect(() => {
+    wheelRef.current = zoomWithWheel;
+  });
+
+  // React listens for wheel passively, so the zoom gesture needs its own non-passive listener.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) {
+      return;
+    }
+
+    function handleWheel(event: WheelEvent) {
+      wheelRef.current(event);
+    }
+
+    canvas.addEventListener("wheel", handleWheel, { passive: false });
+    return () => canvas.removeEventListener("wheel", handleWheel);
+  }, []);
 
   function startDrag(event: PointerEvent<HTMLCanvasElement>) {
     if (!(event.isPrimary && event.button === 0)) {

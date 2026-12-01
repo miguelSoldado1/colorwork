@@ -28,6 +28,10 @@ function IndexRoute() {
   const [lastPaintedId] = useState(loadLastPaintedArtworkId);
   usePageMetadata(metadata);
 
+  async function retry() {
+    await levelsQuery.refetch();
+  }
+
   if (levelsQuery.isPending) {
     return <LevelsMenuLoading />;
   }
@@ -54,10 +58,6 @@ function IndexRoute() {
       {preview ? <MobileArtworkAction level={preview} /> : null}
     </LevelsMenuFrame>
   );
-
-  async function retry() {
-    await levelsQuery.refetch();
-  }
 }
 
 function summarizeCatalog(levels: readonly LevelDescription[]) {

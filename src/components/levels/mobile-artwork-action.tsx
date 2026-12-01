@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { paintActionLabel } from "@/components/levels/level-specs";
+import { paintActionLabel } from "@/components/levels/level-labels";
 import type { LevelDescription } from "@/levels/describe-level";
 
 interface MobileArtworkActionProps {

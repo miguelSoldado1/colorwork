@@ -87,6 +87,10 @@ function PlayRoute() {
 function StoredColoringApp({ puzzle }: { puzzle: PuzzleDefinition }) {
   const progressQuery = useQuery(artworkProgressQueryOptions(puzzle));
 
+  async function retry() {
+    await progressQuery.refetch();
+  }
+
   if (progressQuery.isPending || progressQuery.isFetching) {
     return (
       <BoardShell>
@@ -109,10 +113,6 @@ function StoredColoringApp({ puzzle }: { puzzle: PuzzleDefinition }) {
   }
 
   return <ColoringApp initialProgress={progressQuery.data} puzzle={puzzle} />;
-
-  async function retry() {
-    await progressQuery.refetch();
-  }
 }
 
 interface ColoringAppProps {
@@ -188,6 +188,18 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
     setColorSelection({ colorIndex });
   }
 
+  function toggleNumbers() {
+    setPreferences((current) => ({ ...current, showNumbers: !current.showNumbers }));
+  }
+
+  function toggleGrid() {
+    setPreferences((current) => ({ ...current, showGrid: !current.showGrid }));
+  }
+
+  function toggleMissingHighlight() {
+    setHighlightMissing((highlighted) => !highlighted);
+  }
+
   useKeyboardShortcuts([
     ...puzzle.palette.slice(0, 9).map((_color, colorIndex) => ({
       key: String(colorIndex + 1),
@@ -205,31 +217,6 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
   ]);
 
   const complete = isPuzzleComplete(summary);
-
-  function toggleNumbers() {
-    setPreferences((current) => ({ ...current, showNumbers: !current.showNumbers }));
-  }
-
-  function toggleGrid() {
-    setPreferences((current) => ({ ...current, showGrid: !current.showGrid }));
-  }
-
-  function toggleMissingHighlight() {
-    setHighlightMissing((highlighted) => !highlighted);
-  }
-
-  function updateBoardProgress(nextSummary: ProgressSummary) {
-    if (resettingRef.current) {
-      return;
-    }
-
-    if (!rememberedRef.current) {
-      rememberedRef.current = true;
-      saveLastPaintedArtworkId(puzzle.id);
-    }
-    updateProgressSummary(nextSummary);
-    progressSaver.schedule(progress, isPuzzleComplete(nextSummary));
-  }
 
   function updateProgressSummary(nextSummary: ProgressSummary) {
     const nextComplete = isPuzzleComplete(nextSummary);
@@ -275,6 +262,19 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
     setSummary(nextSummary);
   }
 
+  function updateBoardProgress(nextSummary: ProgressSummary) {
+    if (resettingRef.current) {
+      return;
+    }
+
+    if (!rememberedRef.current) {
+      rememberedRef.current = true;
+      saveLastPaintedArtworkId(puzzle.id);
+    }
+    updateProgressSummary(nextSummary);
+    progressSaver.schedule(progress, isPuzzleComplete(nextSummary));
+  }
+
   function replaceDebugProgress(nextProgress: PuzzleProgress) {
     if (resettingRef.current) {
       return;
@@ -313,12 +313,12 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
       setProgress(emptyProgress);
       setSummary(emptySummary);
       setResetVersion((version) => version + 1);
+      resettingRef.current = false;
     } catch (error) {
       // Discard removes the pending snapshot; restore it if deleting the stored record fails.
       progressSaver.schedule(progress, true);
-      throw error;
-    } finally {
       resettingRef.current = false;
+      throw error;
     }
   }
 

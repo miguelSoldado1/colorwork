@@ -56,7 +56,7 @@ export function StartOverPopover({ onStartOver, painted }: StartOverPopoverProps
         {...triggerProps}
         aria-expanded={confirming}
         ref={(node) => {
-          triggerProps.ref.current = node;
+          triggerProps.ref(node);
           labelProps.ref(node);
         }}
       >

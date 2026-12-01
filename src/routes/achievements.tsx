@@ -38,18 +38,9 @@ function AchievementsRoute() {
 
   const state = achievementsQuery.data;
 
-  return (
-    <AchievementsFrame>
-      {/* Held through every state. The page never rebuilds itself under the reader. */}
-      <AchievementSummary
-        achievements={ACHIEVEMENTS}
-        action={isDebugMode ? <ClearAchievementHistoryControl /> : undefined}
-        failed={!state && achievementsQuery.isError}
-        unlockedIds={state ? new Set(state.unlockedAchievements.keys()) : undefined}
-      />
-      {renderCollection()}
-    </AchievementsFrame>
-  );
+  async function retry() {
+    await achievementsQuery.refetch();
+  }
 
   function renderCollection() {
     if (state) {
@@ -68,9 +59,18 @@ function AchievementsRoute() {
     );
   }
 
-  async function retry() {
-    await achievementsQuery.refetch();
-  }
+  return (
+    <AchievementsFrame>
+      {/* Held through every state. The page never rebuilds itself under the reader. */}
+      <AchievementSummary
+        achievements={ACHIEVEMENTS}
+        action={isDebugMode ? <ClearAchievementHistoryControl /> : undefined}
+        failed={!state && achievementsQuery.isError}
+        unlockedIds={state ? new Set(state.unlockedAchievements.keys()) : undefined}
+      />
+      {renderCollection()}
+    </AchievementsFrame>
+  );
 }
 
 function AchievementLoadError({ onRetry }: { onRetry: () => void }) {

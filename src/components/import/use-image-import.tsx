@@ -32,14 +32,6 @@ export function useImageImport() {
     fileInputRef.current?.click();
   }
 
-  async function selectImage(event: ChangeEvent<HTMLInputElement>) {
-    const [file] = Array.from(event.target.files ?? []);
-    event.target.value = "";
-    if (file) {
-      await openImage(file);
-    }
-  }
-
   async function openImage(file: File) {
     setError("");
     if (!isSupportedImageFile(file)) {
@@ -75,6 +67,14 @@ export function useImageImport() {
     } catch {
       bitmap.close();
       setError("That image couldn't be processed. Try a smaller PNG, JPG, or WebP file.");
+    }
+  }
+
+  async function selectImage(event: ChangeEvent<HTMLInputElement>) {
+    const [file] = Array.from(event.target.files ?? []);
+    event.target.value = "";
+    if (file) {
+      await openImage(file);
     }
   }
 

@@ -58,15 +58,12 @@ export function PaintingDemo({ duration, puzzle }: PaintingDemoProps) {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let next = 0;
     let startTime: number | undefined;
-    let frameId = requestAnimationFrame(play);
-
-    return () => {
-      cancelAnimationFrame(frameId);
-      board.destroy();
-    };
+    let frameId = 0;
 
     function play(now: number) {
-      startTime ??= now;
+      if (startTime === undefined) {
+        startTime = now;
+      }
       const elapsed = reducedMotion ? Number.POSITIVE_INFINITY : now - startTime;
       for (; next < steps.length && steps[next].at <= elapsed; next += 1) {
         const { color, index } = steps[next];
@@ -80,6 +77,13 @@ export function PaintingDemo({ duration, puzzle }: PaintingDemoProps) {
         frameId = requestAnimationFrame(play);
       }
     }
+
+    frameId = requestAnimationFrame(play);
+
+    return () => {
+      cancelAnimationFrame(frameId);
+      board.destroy();
+    };
   }, [duration, puzzle]);
 
   return (

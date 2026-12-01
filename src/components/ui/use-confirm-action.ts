@@ -106,7 +106,9 @@ export function useConfirmAction({ onConfirm, onDone }: ConfirmActionOptions) {
           setConfirming(true);
         }
       },
-      ref: triggerRef,
+      ref: (node: HTMLButtonElement | null) => {
+        triggerRef.current = node;
+      },
     },
   };
 }

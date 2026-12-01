@@ -1,5 +1,6 @@
 import { createRoot, hydrateRoot } from "react-dom/client";
-import { App, createAppRouter } from "@/app";
+import { App } from "@/app";
+import { createAppRouter } from "@/router";
 import "@/styles/index.css";
 
 const router = createAppRouter();

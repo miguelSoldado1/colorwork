@@ -11,46 +11,62 @@ export function useServiceWorkerUpdates() {
       return;
     }
 
-    let registration: ServiceWorkerRegistration | undefined;
+    return subscribeToServiceWorkerUpdates();
+  }, []);
+}
 
-    function offerWhenInstalled(worker: ServiceWorker) {
-      worker.addEventListener("statechange", () => {
+function subscribeToServiceWorkerUpdates() {
+  const controller = new AbortController();
+  const { signal } = controller;
+  let registration: ServiceWorkerRegistration | undefined;
+
+  function offerWhenInstalled(worker: ServiceWorker) {
+    worker.addEventListener(
+      "statechange",
+      () => {
         if (worker.state === "installed") {
           showUpdateToast(worker);
         }
-      });
-    }
+      },
+      { signal }
+    );
+  }
 
-    function checkForUpdate() {
-      if (document.visibilityState === "visible") {
-        registration?.update().catch(() => undefined);
+  function checkForUpdate() {
+    if (document.visibilityState === "visible") {
+      registration?.update().catch(() => undefined);
+    }
+  }
+
+  navigator.serviceWorker
+    .register("/sw.js")
+    .then((registered) => {
+      if (signal.aborted) {
+        return;
       }
-    }
-
-    navigator.serviceWorker
-      .register("/sw.js")
-      .then((registered) => {
-        registration = registered;
-        if (registered.waiting) {
-          showUpdateToast(registered.waiting);
-        } else if (registered.installing && navigator.serviceWorker.controller) {
-          offerWhenInstalled(registered.installing);
-        }
-        registered.addEventListener("updatefound", () => {
+      registration = registered;
+      if (registered.waiting) {
+        showUpdateToast(registered.waiting);
+      } else if (registered.installing && navigator.serviceWorker.controller) {
+        offerWhenInstalled(registered.installing);
+      }
+      registered.addEventListener(
+        "updatefound",
+        () => {
           if (registered.installing && navigator.serviceWorker.controller) {
             offerWhenInstalled(registered.installing);
           }
-        });
-      })
-      .catch(() => undefined);
+        },
+        { signal }
+      );
+    })
+    .catch(() => undefined);
 
-    document.addEventListener("visibilitychange", checkForUpdate);
-    window.addEventListener("focus", checkForUpdate);
-    return () => {
-      document.removeEventListener("visibilitychange", checkForUpdate);
-      window.removeEventListener("focus", checkForUpdate);
-    };
-  }, []);
+  document.addEventListener("visibilitychange", checkForUpdate, { signal });
+  window.addEventListener("focus", checkForUpdate, { signal });
+  return () => {
+    controller.abort();
+  };
 }
 
 function showUpdateToast(worker: ServiceWorker) {
