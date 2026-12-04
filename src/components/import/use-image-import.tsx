@@ -61,6 +61,7 @@ export function useImageImport() {
       source?.bitmap.close();
       setSource({
         bitmap,
+        colorCount: measurement.colorCount,
         defaultGridSize,
         detectedColorCount,
         fileName: file.name,
@@ -100,7 +101,13 @@ export function useImageImport() {
     }
 
     checkAndShowAchievementUnlocks(evaluateImportedPuzzleAchievements);
-    trackCustomArtworkImported({ puzzle, sourceHeight: importSource.height, sourceWidth: importSource.width });
+    trackCustomArtworkImported({
+      pixelScale: importSource.pixelScale,
+      puzzle,
+      sourceColorCount: importSource.colorCount,
+      sourceHeight: importSource.height,
+      sourceWidth: importSource.width,
+    });
 
     const filters = { queryKey: artworkQueryKeys.descriptions, refetchType: "none" as const };
     const invalidationResult = await tryCatch(queryClient.invalidateQueries(filters));

@@ -190,8 +190,8 @@ function ResultStats({ result }: { result: LabResult }) {
 
   return (
     <span className="block tabular-nums">
-      {result.puzzle.palette.length} colors · {result.regions.toLocaleString()} regions ·{" "}
-      {result.singleCells.toLocaleString()} single ({singlePercent.toFixed(1)}%) · ΔE {result.colorError.toFixed(1)}
+      {result.puzzle.palette.length} colors · {result.singleCells.toLocaleString()} single ({singlePercent.toFixed(1)}%)
+      · ΔE {result.colorError.toFixed(1)}
       {match} · {result.milliseconds.toFixed(0)} ms
     </span>
   );

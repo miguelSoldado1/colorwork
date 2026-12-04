@@ -39,6 +39,7 @@ interface QuantizedPalette {
 
 export interface ImageImportSource {
   bitmap: ImageBitmap;
+  colorCount: number;
   defaultGridSize: GridSize;
   detectedColorCount: number;
   fileName: string;
@@ -153,7 +154,7 @@ export function countRenderedImageColors(render: ImageRender) {
 export function measureImageSource(bitmap: ImageBitmap): SourceMeasurement {
   const { height, width } = bitmap;
   if (width * height > MAX_SAMPLE_PIXEL_COUNT) {
-    return { colorCount: Number.POSITIVE_INFINITY, height, pixelScale: 1, width };
+    return { colorCount: PIXEL_ART_COLOR_LIMIT + 1, height, pixelScale: 1, width };
   }
 
   const canvas = document.createElement("canvas");

@@ -116,7 +116,7 @@ Cards run one per row in catalog order. Grouping earned and unearned moved a car
 
 Colorwork installs as an offline PWA. A new version waits rather than reloading mid-session, showing a neutral Reload toast with no timer. The app checks for updates whenever the player returns to it.
 
-Analytics only run in production, using cookieless PostHog. Events never include imported image data, filenames, imported names, pixel data, or per-cell events. Alongside open, start, complete, and reset, a board sends milestone events as painting crosses 25, 50, and 75 percent so we can see where players drop off. Starting over lets milestones fire again.
+Analytics only run in production, using cookieless PostHog. Events never include imported image data, pixel data, or per-cell events. An imported board's id and URL come from its name, and we keep them so one board can be followed from import to completion. Alongside open, start, complete, and reset, a board sends milestone events as painting crosses 25, 50, and 75 percent so we can see where players drop off. Starting over lets milestones fire again.
 
 ## Responsive layout
 

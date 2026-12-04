@@ -46,6 +46,36 @@ describe("analytics artwork properties", () => {
   });
 });
 
+describe("import events", () => {
+  it("adds the board ID and measurements that follow an import to completion", async () => {
+    vi.stubEnv("PROD", true);
+    vi.stubEnv("VITE_POSTHOG_PROJECT_TOKEN", "test-token");
+    vi.stubEnv("VITE_POSTHOG_HOST", "https://analytics.example.test");
+    vi.resetModules();
+    const analytics = await import("../../src/analytics/posthog");
+    const speckled = { ...puzzle, targetPixels: new Uint8Array([0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]) };
+
+    analytics.trackCustomArtworkImported({
+      pixelScale: 4,
+      puzzle: speckled,
+      sourceColorCount: 257,
+      sourceHeight: 16,
+      sourceWidth: 16,
+    });
+
+    await vi.waitFor(() => expect(posthogMocks.capture).toHaveBeenCalledTimes(1));
+    expect(posthogMocks.capture.mock.calls[0]).toEqual([
+      "custom_artwork_imported",
+      expect.objectContaining({
+        artwork_id: "custom-secret-name-mabc",
+        pixel_scale: 4,
+        single_cell_share: 0.125,
+        source_color_count: 257,
+      }),
+    ]);
+  });
+});
+
 describe("achievement events", () => {
   it("captures only the authored achievement ID", async () => {
     vi.stubEnv("PROD", true);

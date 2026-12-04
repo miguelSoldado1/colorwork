@@ -8,6 +8,7 @@ import {
 } from "@/coloring/import-image";
 import { oklabDistance, toOklab } from "@/coloring/oklab";
 import { getCanvasContext, parseHexColor, readThemeColor } from "@/coloring/pixel-raster";
+import { countSingleCells } from "@/coloring/regions";
 import type { PuzzleDefinition } from "@/coloring/types";
 
 const MAX_SAMPLE_FACTOR = 16;
@@ -32,7 +33,6 @@ export interface LabResult {
   milliseconds: number;
   note: string;
   puzzle: PuzzleDefinition;
-  regions: number;
   singleCells: number;
 }
 
@@ -71,6 +71,7 @@ export function runLabPipelines(source: LabSource, settings: LabSettings): LabRu
   const importer = createImageImportPreview(
     {
       bitmap: source.bitmap,
+      colorCount: measurement.colorCount,
       defaultGridSize: importerGrid,
       detectedColorCount: 0,
       fileName: source.name,
@@ -140,65 +141,8 @@ function describeResult({ milliseconds, puzzle, reference, source }: ResultDescr
     milliseconds,
     note: `${puzzle.width}×${puzzle.height}`,
     puzzle,
-    ...measureRegions(puzzle.targetPixels, puzzle.width, puzzle.height),
+    singleCells: countSingleCells(puzzle.targetPixels, puzzle.width, puzzle.height),
   };
-}
-
-export function measureRegions(pixels: Uint8Array, width: number, height: number) {
-  const visited = new Uint8Array(pixels.length);
-  const stack = new Int32Array(pixels.length);
-  let regions = 0;
-  let singleCells = 0;
-
-  for (let start = 0; start < pixels.length; start += 1) {
-    if (!visited[start]) {
-      regions += 1;
-      if (fillRegion({ height, pixels, stack, start, visited, width }) === 1) {
-        singleCells += 1;
-      }
-    }
-  }
-
-  return { regions, singleCells };
-}
-
-interface RegionFill {
-  height: number;
-  pixels: Uint8Array;
-  stack: Int32Array;
-  start: number;
-  visited: Uint8Array;
-  width: number;
-}
-
-function fillRegion({ height, pixels, stack, start, visited, width }: RegionFill) {
-  visited[start] = 1;
-  stack[0] = start;
-  let stackSize = 1;
-  let size = 0;
-
-  while (stackSize > 0) {
-    stackSize -= 1;
-    const index = stack[stackSize];
-    size += 1;
-    const x = index % width;
-    const neighbors = [
-      x > 0 ? index - 1 : -1,
-      x < width - 1 ? index + 1 : -1,
-      index >= width ? index - width : -1,
-      index < width * (height - 1) ? index + width : -1,
-    ];
-
-    for (const neighbor of neighbors) {
-      if (neighbor >= 0 && !visited[neighbor] && pixels[neighbor] === pixels[index]) {
-        visited[neighbor] = 1;
-        stack[stackSize] = neighbor;
-        stackSize += 1;
-      }
-    }
-  }
-
-  return size;
 }
 
 function measureColorError(puzzle: PuzzleDefinition, reference: Uint8ClampedArray) {
