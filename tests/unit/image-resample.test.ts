@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { measureRegions } from "../../import-lab/lab-pipelines";
 import { countDistinctColors, measurePixelArt, resampleBlocks } from "../../src/coloring/image-resample";
 
 function createImage(width: number, height: number, colorAt: (x: number, y: number) => readonly number[]) {
@@ -53,6 +54,14 @@ describe("countDistinctColors", () => {
 
     expect(countDistinctColors(gradient, 1000)).toBe(256);
     expect(countDistinctColors(gradient, 10)).toBe(11);
+  });
+});
+
+describe("measureRegions", () => {
+  it("counts four-connected regions and single cells", () => {
+    const pixels = new Uint8Array([0, 0, 1, 0, 1, 0, 2, 2, 0]);
+
+    expect(measureRegions(pixels, 3, 3)).toEqual({ regions: 5, singleCells: 2 });
   });
 });
 
