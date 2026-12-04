@@ -1,3 +1,4 @@
+import { countSingleCells } from "@/coloring/regions";
 import type { PostHog } from "posthog-js/dist/module.no-external";
 import type { PuzzleDefinition } from "@/coloring/types";
 import type { LevelSource } from "@/levels/describe-level";
@@ -106,17 +107,26 @@ export function trackArtistInvitation(action: "dismissed" | "email_clicked") {
 }
 
 interface CustomArtworkImported {
+  pixelScale: number;
   puzzle: PuzzleDefinition;
+  sourceColorCount: number;
   sourceHeight: number;
   sourceWidth: number;
 }
 
 export function trackCustomArtworkImported(props: CustomArtworkImported) {
+  const cellCount = props.puzzle.width * props.puzzle.height;
+  const singleCells = countSingleCells(props.puzzle.targetPixels, props.puzzle.width, props.puzzle.height);
+
   capture("custom_artwork_imported", {
-    cell_count: props.puzzle.width * props.puzzle.height,
+    artwork_id: props.puzzle.id,
+    cell_count: cellCount,
     grid_height: props.puzzle.height,
     grid_width: props.puzzle.width,
     palette_size: props.puzzle.palette.length,
+    pixel_scale: props.pixelScale,
+    single_cell_share: Math.round((singleCells * 1000) / cellCount) / 1000,
+    source_color_count: props.sourceColorCount,
     source_height: props.sourceHeight,
     source_width: props.sourceWidth,
   });

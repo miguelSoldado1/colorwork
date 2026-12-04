@@ -1,7 +1,9 @@
 import { constrainArtworkName } from "@/levels/artwork-name";
 import { createSimplifiedPuzzleId } from "./export-puzzle";
 import { getImageCropRect, type ImageCrop } from "./image-crop";
-import { readThemeColor } from "./pixel-raster";
+import { countDistinctColors, greatestCommonDivisor, measurePixelArt, resampleBlocks } from "./image-resample";
+import { fromOklab, type Oklab, oklabDistance, toOklab } from "./oklab";
+import { getCanvasContext, readThemeColor } from "./pixel-raster";
 import type { PuzzleDefinition } from "./types";
 
 export const MAX_IMPORT_CELL_COUNT = 65_536;
@@ -11,6 +13,9 @@ export const MAX_IMPORT_FILE_BYTES = 12 * 1024 * 1024;
 export const MAX_SOURCE_PIXEL_COUNT = 25_000_000;
 export const IMPORT_ACCEPT = "image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp";
 const MAX_INDEXED_COLORS = 255;
+const PIXEL_ART_COLOR_LIMIT = 256;
+const K_MEANS_ITERATIONS = 6;
+const MAX_SAMPLE_PIXEL_COUNT = 4_194_304;
 const FILE_EXTENSION_PATTERN = /\.[^.]+$/;
 const SUPPORTED_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
 const SUPPORTED_IMAGE_EXTENSION_PATTERN = /\.(?:png|jpe?g|webp)$/i;
@@ -23,9 +28,8 @@ interface WeightedColor {
   red: number;
 }
 
-interface ColorBucket {
-  colors: WeightedColor[];
-  population: number;
+interface LabColor extends WeightedColor {
+  lab: Oklab;
 }
 
 interface QuantizedPalette {
@@ -35,9 +39,29 @@ interface QuantizedPalette {
 
 export interface ImageImportSource {
   bitmap: ImageBitmap;
+  colorCount: number;
+  defaultGridSize: GridSize;
   detectedColorCount: number;
   fileName: string;
   height: number;
+  pixelScale: number;
+  width: number;
+}
+
+interface GridSize {
+  height: number;
+  width: number;
+}
+
+interface DefaultGridOptions {
+  cellBudget: number;
+  measurement: SourceMeasurement;
+}
+
+interface SourceMeasurement {
+  colorCount: number;
+  height: number;
+  pixelScale: number;
   width: number;
 }
 
@@ -123,20 +147,65 @@ export function getImportName(fileName: string) {
   return constrainArtworkName(name.replace(/\b\w/g, (letter) => letter.toUpperCase()));
 }
 
-export function countRenderedImageColors(bitmap: ImageBitmap, width: number, height: number, crop?: ImageCrop) {
-  const data = renderImage(bitmap, width, height, crop);
-  return countPixelColors(data);
+export function countRenderedImageColors(render: ImageRender) {
+  return countPixelColors(renderImage(render));
+}
+
+export function measureImageSource(bitmap: ImageBitmap): SourceMeasurement {
+  const { height, width } = bitmap;
+  if (width * height > MAX_SAMPLE_PIXEL_COUNT) {
+    return { colorCount: PIXEL_ART_COLOR_LIMIT + 1, height, pixelScale: 1, width };
+  }
+
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const context = getCanvasContext(canvas, { willReadFrequently: true });
+  context.fillStyle = readThemeColor(document.documentElement, "--color-canvas");
+  context.fillRect(0, 0, width, height);
+  context.drawImage(bitmap, 0, 0);
+  const { data } = context.getImageData(0, 0, width, height);
+  return { ...measurePixelArt({ data, height, width }, PIXEL_ART_COLOR_LIMIT), height, width };
+}
+
+export function getDefaultGridSize({ cellBudget, measurement }: DefaultGridOptions) {
+  const artWidth = measurement.width / measurement.pixelScale;
+  const artHeight = measurement.height / measurement.pixelScale;
+  const recommended = getRecommendedGridSize(artWidth, artHeight, cellBudget);
+  const fitsArt = recommended.width === artWidth && recommended.height === artHeight;
+  if (fitsArt || measurement.colorCount > PIXEL_ART_COLOR_LIMIT) {
+    return recommended;
+  }
+
+  const divisorLimit = greatestCommonDivisor(artWidth, artHeight);
+  let best: GridSize | undefined;
+  let bestDistance = Math.log(2);
+
+  for (let divisor = 2; divisor <= divisorLimit; divisor += 1) {
+    const size = { height: artHeight / divisor, width: artWidth / divisor };
+    const distance = Math.abs(Math.log((size.width * size.height) / cellBudget));
+    if (divisorLimit % divisor === 0 && isWithinImportLimits(size) && distance <= bestDistance) {
+      best = size;
+      bestDistance = distance;
+    }
+  }
+
+  return best ?? recommended;
+}
+
+function isWithinImportLimits({ height, width }: GridSize) {
+  return Math.max(width, height) <= MAX_IMPORT_GRID_SIDE && width * height <= MAX_IMPORT_CELL_COUNT;
 }
 
 // Rasterize the source and turn its colors into a canvas-ready puzzle definition.
 export function createPuzzleFromImage(source: ImageImportSource, options: ImageImportOptions): PuzzleDefinition {
-  const data = renderImage(source.bitmap, options.width, options.height, options.crop);
+  const data = renderImage({ bitmap: source.bitmap, crop: options.crop, height: options.height, width: options.width });
   return createPuzzleFromPixelData(data, options);
 }
 
 /** Also describes the exact rendered crop so import controls can follow its available colors. */
 export function createImageImportPreview(source: ImageImportSource, options: ImageImportOptions): ImageImportPreview {
-  const data = renderImage(source.bitmap, options.width, options.height, options.crop);
+  const data = renderImage({ bitmap: source.bitmap, crop: options.crop, height: options.height, width: options.width });
 
   return {
     detectedColorCount: countPixelColors(data),
@@ -184,27 +253,45 @@ export function countPixelColors(data: Uint8ClampedArray) {
   return collectColors(data).length;
 }
 
-// Render at the logical grid size with crisp sampling and a paintable color behind transparency.
-function renderImage(bitmap: ImageBitmap, width: number, height: number, crop?: ImageCrop) {
+interface ImageRender {
+  bitmap: ImageBitmap;
+  crop?: ImageCrop;
+  height: number;
+  width: number;
+}
+
+function renderImage({ bitmap, crop, height, width }: ImageRender) {
+  const rect = crop
+    ? getImageCropRect(crop, bitmap, { height, width })
+    : { height: bitmap.height, width: bitmap.width, x: 0, y: 0 };
+  const sourceRatio = Math.max(rect.width / width, rect.height / height);
+  const factorLimit = Math.floor(Math.sqrt(MAX_SAMPLE_PIXEL_COUNT / (width * height)));
+  const factor = Math.max(1, Math.min(factorLimit, Math.ceil(sourceRatio)));
+  const sampleWidth = width * factor;
+  const sampleHeight = height * factor;
+
   const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
+  canvas.width = sampleWidth;
+  canvas.height = sampleHeight;
   const context = canvas.getContext("2d", { willReadFrequently: true });
   if (!context) {
     throw new Error("This browser could not prepare the image.");
   }
 
   context.fillStyle = readThemeColor(document.documentElement, "--color-canvas");
-  context.fillRect(0, 0, width, height);
+  context.fillRect(0, 0, sampleWidth, sampleHeight);
   context.imageSmoothingEnabled = false;
-  if (crop) {
-    const rect = getImageCropRect(crop, bitmap, { height, width });
-    context.drawImage(bitmap, rect.x, rect.y, rect.width, rect.height, 0, 0, width, height);
-  } else {
-    context.drawImage(bitmap, 0, 0, width, height);
-  }
+  context.drawImage(bitmap, rect.x, rect.y, rect.width, rect.height, 0, 0, sampleWidth, sampleHeight);
 
-  return context.getImageData(0, 0, width, height).data;
+  const { data } = context.getImageData(0, 0, sampleWidth, sampleHeight);
+  const fewColors = countDistinctColors(data, PIXEL_ART_COLOR_LIMIT) <= PIXEL_ART_COLOR_LIMIT;
+  return resampleBlocks({
+    data,
+    factor,
+    height: sampleHeight,
+    mode: fewColors ? "dominant" : "average",
+    width: sampleWidth,
+  });
 }
 
 function collectColors(data: Uint8ClampedArray) {
@@ -223,23 +310,53 @@ function collectColors(data: Uint8ClampedArray) {
   }));
 }
 
-// Median-cut quantization repeatedly splits the most varied, populous color bucket.
 function createQuantizedPalette(colors: WeightedColor[], paletteSize: number) {
-  const buckets: ColorBucket[] = [{ colors, population: sumPopulation(colors) }];
+  const labColors = colors.map((color) => ({ ...color, lab: toOklab(color.red, color.green, color.blue) }));
+  let centroids = splitByMedianCut(labColors, paletteSize).map(getCentroid);
+  let clusters = assignToCentroids(labColors, centroids);
+
+  for (let iteration = 0; iteration < K_MEANS_ITERATIONS; iteration += 1) {
+    centroids = clusters.map((cluster) =>
+      cluster.length > 0 ? getCentroid(cluster) : getWorstFit(labColors, centroids)
+    );
+
+    clusters = assignToCentroids(labColors, centroids);
+  }
+
+  const sortedClusters = clusters
+    .filter((cluster) => cluster.length > 0)
+    .map((cluster) => ({ cluster, population: sumPopulation(cluster) }))
+    .toSorted((left, right) => right.population - left.population);
+  const colorIndexes = new Map<number, number>();
+  const paletteColors: WeightedColor[] = [];
+  const paletteIndexes = new Map<number, number>();
+
+  for (const { cluster, population } of sortedClusters) {
+    const color = fromOklab(getCentroid(cluster));
+    const key = toColorKey(color.red, color.green, color.blue);
+    const paletteIndex = paletteIndexes.get(key) ?? paletteColors.length;
+    if (paletteIndex === paletteColors.length) {
+      paletteIndexes.set(key, paletteIndex);
+      paletteColors.push({ ...color, count: population });
+    }
+    for (const member of cluster) {
+      colorIndexes.set(toColorKey(member.red, member.green, member.blue), paletteIndex);
+    }
+  }
+
+  return { colorIndexes, colors: paletteColors } satisfies QuantizedPalette;
+}
+
+function splitByMedianCut(colors: LabColor[], paletteSize: number) {
+  const buckets = [colors];
 
   while (buckets.length < paletteSize) {
     let splitIndex = -1;
-    let splitScore = -1;
+    let splitScore = 0;
 
     for (let index = 0; index < buckets.length; index += 1) {
-      const bucket = buckets[index];
-      if (bucket.colors.length < 2) {
-        continue;
-      }
-
-      const range = getColorRange(bucket.colors);
-      const score = Math.max(range.red, range.green, range.blue) * bucket.population;
-      if (score > splitScore) {
+      const score = getLabRange(buckets[index]).size * sumPopulation(buckets[index]);
+      if (buckets[index].length > 1 && score > splitScore) {
         splitIndex = index;
         splitScore = score;
       }
@@ -249,62 +366,33 @@ function createQuantizedPalette(colors: WeightedColor[], paletteSize: number) {
       break;
     }
 
-    // Favor buckets whose color range affects the largest number of pixels.
     const [bucket] = buckets.splice(splitIndex, 1);
     buckets.push(...splitBucket(bucket));
   }
 
-  const sortedBuckets = buckets.toSorted((left, right) => right.population - left.population);
-  const colorIndexes = new Map<number, number>();
+  return buckets;
+}
 
-  for (let paletteIndex = 0; paletteIndex < sortedBuckets.length; paletteIndex += 1) {
-    for (const color of sortedBuckets[paletteIndex].colors) {
-      colorIndexes.set(toColorKey(color.red, color.green, color.blue), paletteIndex);
+function getLabRange(colors: LabColor[]) {
+  const minimum = [Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY];
+  const maximum = [Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY];
+
+  for (const { lab } of colors) {
+    for (let channel = 0; channel < 3; channel += 1) {
+      minimum[channel] = Math.min(minimum[channel], lab[channel]);
+      maximum[channel] = Math.max(maximum[channel], lab[channel]);
     }
   }
 
-  return {
-    colorIndexes,
-    colors: sortedBuckets.map(averageBucket),
-  } satisfies QuantizedPalette;
+  const ranges = maximum.map((value, channel) => value - minimum[channel]);
+  const size = Math.max(...ranges);
+  return { channel: ranges.indexOf(size), size };
 }
 
-function getColorRange(colors: WeightedColor[]) {
-  let minimumRed = 255;
-  let minimumGreen = 255;
-  let minimumBlue = 255;
-  let maximumRed = 0;
-  let maximumGreen = 0;
-  let maximumBlue = 0;
-
-  for (const color of colors) {
-    minimumRed = Math.min(minimumRed, color.red);
-    minimumGreen = Math.min(minimumGreen, color.green);
-    minimumBlue = Math.min(minimumBlue, color.blue);
-    maximumRed = Math.max(maximumRed, color.red);
-    maximumGreen = Math.max(maximumGreen, color.green);
-    maximumBlue = Math.max(maximumBlue, color.blue);
-  }
-
-  return {
-    blue: maximumBlue - minimumBlue,
-    green: maximumGreen - minimumGreen,
-    red: maximumRed - minimumRed,
-  };
-}
-
-function splitBucket(bucket: ColorBucket): [ColorBucket, ColorBucket] {
-  const range = getColorRange(bucket.colors);
-  let channel: "blue" | "green" | "red" = "blue";
-  if (range.red >= range.green && range.red >= range.blue) {
-    channel = "red";
-  } else if (range.green >= range.blue) {
-    channel = "green";
-  }
-
-  // Split near the population midpoint while keeping at least one color on each side.
-  const sortedColors = bucket.colors.toSorted((firstColor, secondColor) => firstColor[channel] - secondColor[channel]);
-  const midpoint = bucket.population / 2;
+function splitBucket(bucket: LabColor[]) {
+  const { channel } = getLabRange(bucket);
+  const sortedColors = bucket.toSorted((first, second) => first.lab[channel] - second.lab[channel]);
+  const midpoint = sumPopulation(bucket) / 2;
   let population = sortedColors[0].count;
   let splitAt = 1;
 
@@ -313,31 +401,53 @@ function splitBucket(bucket: ColorBucket): [ColorBucket, ColorBucket] {
     splitAt += 1;
   }
 
-  const left = sortedColors.slice(0, splitAt);
-  const right = sortedColors.slice(splitAt);
-  return [
-    { colors: left, population: sumPopulation(left) },
-    { colors: right, population: sumPopulation(right) },
-  ];
+  return [sortedColors.slice(0, splitAt), sortedColors.slice(splitAt)];
 }
 
-function averageBucket(bucket: ColorBucket): WeightedColor {
-  let red = 0;
-  let green = 0;
-  let blue = 0;
+function getCentroid(colors: LabColor[]): Oklab {
+  const sum = [0, 0, 0];
+  let population = 0;
 
-  for (const color of bucket.colors) {
-    red += color.red * color.count;
-    green += color.green * color.count;
-    blue += color.blue * color.count;
+  for (const { count, lab } of colors) {
+    sum[0] += lab[0] * count;
+    sum[1] += lab[1] * count;
+    sum[2] += lab[2] * count;
+    population += count;
   }
 
-  return {
-    blue: Math.round(blue / bucket.population),
-    count: bucket.population,
-    green: Math.round(green / bucket.population),
-    red: Math.round(red / bucket.population),
-  };
+  return [sum[0] / population, sum[1] / population, sum[2] / population];
+}
+
+function assignToCentroids(colors: LabColor[], centroids: Oklab[]) {
+  const clusters: LabColor[][] = centroids.map(() => []);
+
+  for (const color of colors) {
+    let closestIndex = 0;
+    let closestDistance = Number.POSITIVE_INFINITY;
+    for (let index = 0; index < centroids.length; index += 1) {
+      const distance = oklabDistance(color.lab, centroids[index]);
+      if (distance < closestDistance) {
+        closestDistance = distance;
+        closestIndex = index;
+      }
+    }
+    clusters[closestIndex].push(color);
+  }
+
+  return clusters;
+}
+
+function getWorstFit(colors: LabColor[], centroids: Oklab[]): Oklab {
+  let [worst] = colors;
+  let worstDistance = -1;
+  for (const color of colors) {
+    const distance = Math.min(...centroids.map((centroid) => oklabDistance(color.lab, centroid)));
+    if (distance > worstDistance) {
+      worst = color;
+      worstDistance = distance;
+    }
+  }
+  return worst.lab;
 }
 
 // Cache each source color's nearest palette match while producing the row-major pixel array.

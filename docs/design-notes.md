@@ -36,7 +36,11 @@ Because it's sticky rather than fixed, it settles under the footer at the bottom
 
 Import starts from the menu, saves the puzzle to IndexedDB, and opens it through the normal board route. Menu components read progress through `describeLevel` and never touch storage or raw pixel arrays directly.
 
-New imports default to about 10,000 cells. They used to start at the 65,536-cell limit, and most players never lowered it. In November 2026 only about one started import in six got finished, while small catalog pieces almost always did. Players who want more detail can still turn the grid up. With the aspect ratio locked, the grid stops at the source image's own dimensions so we don't split source pixels into identical cells.
+New imports default to about 10,000 cells. They used to start at the 65,536-cell limit, and most players never lowered it. In November 2026 only about one started import in six got finished, while small catalog pieces almost always did. Players who want more detail can still turn the grid up. With the aspect ratio locked, the grid stops at the artwork's native resolution so we don't split art pixels into identical cells.
+
+Most imports are phone photos, but pixel art has to stay faithful to its pixels and palette. Pixel art opens at its native resolution, or a whole fraction of it near the cell budget, so each cell covers whole art pixels. Sources with up to 32 colors keep every color instead of capping at the default 16.
+
+Each cell samples a block of source pixels rather than one. Sources with 256 colors or fewer take the block's most common color so pixel art never gains blended shades. Everything else averages the block. Palettes are chosen by how different colors look (in OKLab) instead of by raw RGB, which cut the average color error by about a third when reducing catalog pieces. We dropped point-sampling because picking one pixel per cell on a photo roughly doubled single-cell islands, the most tedious part to paint. The import lab at `import-lab/` lets us compare importers on gitignored fixtures in `import-lab/fixtures/`.
 
 ### Photo landing page
 
@@ -112,7 +116,7 @@ Cards run one per row in catalog order. Grouping earned and unearned moved a car
 
 Colorwork installs as an offline PWA. A new version waits rather than reloading mid-session, showing a neutral Reload toast with no timer. The app checks for updates whenever the player returns to it.
 
-Analytics only run in production, using cookieless PostHog. Events never include imported image data, filenames, imported names, pixel data, or per-cell events. Alongside open, start, complete, and reset, a board sends milestone events as painting crosses 25, 50, and 75 percent so we can see where players drop off. Starting over lets milestones fire again.
+Analytics only run in production, using cookieless PostHog. Events never include imported image data, pixel data, or per-cell events. An imported board's id and URL come from its name, and we keep them so one board can be followed from import to completion. Alongside open, start, complete, and reset, a board sends milestone events as painting crosses 25, 50, and 75 percent so we can see where players drop off. Starting over lets milestones fire again.
 
 ## Responsive layout
 

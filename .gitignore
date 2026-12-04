@@ -31,3 +31,6 @@ playwright-report
 
 # TanStack Router
 .tanstack
+
+# Local import lab images
+import-lab/fixtures

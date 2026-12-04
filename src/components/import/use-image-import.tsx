@@ -7,11 +7,12 @@ import { trackCustomArtworkImported } from "@/analytics/posthog";
 import {
   countRenderedImageColors,
   DEFAULT_IMPORT_CELL_COUNT,
-  getRecommendedGridSize,
+  getDefaultGridSize,
   IMPORT_ACCEPT,
   isSourceImageSizeSupported,
   isSupportedImageFile,
   MAX_IMPORT_FILE_BYTES,
+  measureImageSource,
 } from "@/coloring/import-image";
 import { ImageImportDialog } from "@/components/import/image-import-dialog";
 import { saveImportedPuzzle } from "@/levels/imported-levels";
@@ -53,15 +54,19 @@ export function useImageImport() {
     }
 
     try {
-      const recommendedSize = getRecommendedGridSize(bitmap.width, bitmap.height, DEFAULT_IMPORT_CELL_COUNT);
-      const detectedColorCount = countRenderedImageColors(bitmap, recommendedSize.width, recommendedSize.height);
+      const measurement = measureImageSource(bitmap);
+      const defaultGridSize = getDefaultGridSize({ cellBudget: DEFAULT_IMPORT_CELL_COUNT, measurement });
+      const detectedColorCount = countRenderedImageColors({ bitmap, ...defaultGridSize });
 
       source?.bitmap.close();
       setSource({
         bitmap,
+        colorCount: measurement.colorCount,
+        defaultGridSize,
         detectedColorCount,
         fileName: file.name,
         height: bitmap.height,
+        pixelScale: measurement.pixelScale,
         width: bitmap.width,
       });
     } catch {
@@ -96,7 +101,13 @@ export function useImageImport() {
     }
 
     checkAndShowAchievementUnlocks(evaluateImportedPuzzleAchievements);
-    trackCustomArtworkImported({ puzzle, sourceHeight: importSource.height, sourceWidth: importSource.width });
+    trackCustomArtworkImported({
+      pixelScale: importSource.pixelScale,
+      puzzle,
+      sourceColorCount: importSource.colorCount,
+      sourceHeight: importSource.height,
+      sourceWidth: importSource.width,
+    });
 
     const filters = { queryKey: artworkQueryKeys.descriptions, refetchType: "none" as const };
     const invalidationResult = await tryCatch(queryClient.invalidateQueries(filters));

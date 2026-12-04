@@ -36,7 +36,7 @@ function PrivacyRoute() {
             No accounts, no cloud sync, and no cookies. Here&apos;s what Colorwork keeps on your device and what it
             sends for analytics.
           </p>
-          <p className="mt-3 text-muted-foreground text-xs">Last updated: November 30, 2026</p>
+          <p className="mt-3 text-muted-foreground text-xs">Last updated: December 4, 2026</p>
         </header>
 
         <section aria-labelledby="data-boundary-heading" className="py-7 sm:py-10">
@@ -88,8 +88,10 @@ function PrivacyRoute() {
             <p>
               Colorwork sends PostHog events about puzzle play, artwork imports, achievements, and the artist
               invitation. Puzzle and import events can include the grid size, palette size, and how many cells you've
-              painted. Built-in artwork adds its catalog ID, imports add the source image's dimensions, and achievements
-              add the award ID.
+              painted. Built-in artwork adds its catalog ID, and achievements add the award ID. An imported artwork's ID
+              and board URL come from its name, which defaults to the filename, so they can appear in events and page
+              URLs. Import events send that ID along with the original image's dimensions, how much it was scaled up,
+              how many colors it had (capped at 257), and the share of cells that stand alone.
             </p>
             <p>
               PostHog runs in cookieless mode. To count visitors, it hashes your IP address, browser details, and the

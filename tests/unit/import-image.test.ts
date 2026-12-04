@@ -5,6 +5,7 @@ import {
   createIndexedPixelData,
   DEFAULT_IMPORT_CELL_COUNT,
   getCropGridSize,
+  getDefaultGridSize,
   getImportName,
   getLargestGridSize,
   getMaximumImportGridSide,
@@ -15,6 +16,8 @@ import {
   MAX_IMPORT_GRID_SIDE,
   MAX_SOURCE_PIXEL_COUNT,
 } from "../../src/coloring/import-image";
+import { parseHexColor } from "../../src/coloring/pixel-raster";
+import { LEVELS } from "../../src/levels/level-catalog";
 
 const HEX_COLOR_PATTERN = /^#[\da-f]{6}$/;
 const SKEWED_COLORS: ColorCount[] = [
@@ -180,8 +183,21 @@ describe("createIndexedPixelData", () => {
 
     const result = createIndexedPixelData(pixels, 1);
 
-    expect(result.palette).toEqual(["#800080"]);
+    expect(result.palette).toEqual(["#8c53a2"]);
     expect(result.targetPixels).toEqual(new Uint8Array([0, 0]));
+  });
+
+  it.each(LEVELS.map((level) => [level.id, level]))("keeps %s pixel-for-pixel at its own palette size", (_, level) => {
+    const data = new Uint8ClampedArray(level.targetPixels.length * 4);
+    for (let index = 0; index < level.targetPixels.length; index += 1) {
+      data.set(parseHexColor(level.palette[level.targetPixels[index]]), index * 4);
+    }
+
+    const result = createIndexedPixelData(data, level.palette.length);
+    const colorAt = (palette: readonly string[], pixels: Uint8Array) =>
+      Array.from(pixels, (paletteIndex) => palette[paletteIndex].toLowerCase());
+
+    expect(colorAt(result.palette, result.targetPixels)).toEqual(colorAt(level.palette, level.targetPixels));
   });
 
   it("honors every palette size for the skewed real-world regression histogram", () => {
@@ -287,3 +303,31 @@ function createPixelData(colors: ColorCount[]) {
 
   return data;
 }
+
+describe("getDefaultGridSize", () => {
+  const cellBudget = DEFAULT_IMPORT_CELL_COUNT;
+
+  it("opens upscaled pixel art at its own resolution when it fits the budget", () => {
+    const measurement = { colorCount: 5, height: 192, pixelScale: 8, width: 192 };
+
+    expect(getDefaultGridSize({ cellBudget, measurement })).toEqual({ height: 24, width: 24 });
+  });
+
+  it("halves large pixel art to whole art pixels instead of an uneven fit", () => {
+    const measurement = { colorCount: 16, height: 1024, pixelScale: 4, width: 1024 };
+
+    expect(getDefaultGridSize({ cellBudget, measurement })).toEqual({ height: 128, width: 128 });
+  });
+
+  it("keeps the budget fit for photos and for art without a nearby whole fraction", () => {
+    const photo = { colorCount: Number.POSITIVE_INFINITY, height: 1600, pixelScale: 1, width: 900 };
+    const primeArt = { colorCount: 12, height: 251, pixelScale: 1, width: 257 };
+
+    expect(getDefaultGridSize({ cellBudget, measurement: photo })).toEqual(
+      getRecommendedGridSize(900, 1600, cellBudget)
+    );
+    expect(getDefaultGridSize({ cellBudget, measurement: primeArt })).toEqual(
+      getRecommendedGridSize(257, 251, cellBudget)
+    );
+  });
+});
