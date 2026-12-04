@@ -38,6 +38,8 @@ Import starts from the menu, saves the puzzle to IndexedDB, and opens it through
 
 New imports default to about 10,000 cells. They used to start at the 65,536-cell limit, and most players never lowered it. In November 2026 only about one started import in six got finished, while small catalog pieces almost always did. Players who want more detail can still turn the grid up. With the aspect ratio locked, the grid stops at the source image's own dimensions so we don't split source pixels into identical cells.
 
+Each cell samples a block of source pixels rather than one. Sources with 256 colors or fewer take the block's most common color so pixel art never gains blended shades. Everything else averages the block. We dropped point-sampling because picking one pixel per cell on a photo roughly doubled single-cell islands, the most tedious part to paint.
+
 ### Photo landing page
 
 `/photo-to-pixel-art` exists for search traffic worded around pixels and photos, and shares the menu's import flow.

@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+import { countDistinctColors, resampleBlocks } from "../../src/coloring/image-resample";
+
+function createImage(width: number, height: number, colorAt: (x: number, y: number) => readonly number[]) {
+  const data = new Uint8ClampedArray(width * height * 4);
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      data.set([...colorAt(x, y), 255], (y * width + x) * 4);
+    }
+  }
+  return data;
+}
+
+const NATIVE = [
+  [255, 0, 0],
+  [0, 0, 255],
+  [0, 128, 0],
+  [255, 255, 255],
+];
+
+function nativeColor(x: number, y: number) {
+  return NATIVE[y * 2 + x];
+}
+
+describe("resampleBlocks", () => {
+  it("returns the exact native pixels of aligned upscaled art in both modes", () => {
+    const upscaled = createImage(8, 8, (x, y) => nativeColor(Math.floor(x / 4), Math.floor(y / 4)));
+    const native = createImage(2, 2, nativeColor);
+
+    expect(resampleBlocks({ data: upscaled, factor: 4, height: 8, mode: "average", width: 8 })).toEqual(native);
+    expect(resampleBlocks({ data: upscaled, factor: 4, height: 8, mode: "dominant", width: 8 })).toEqual(native);
+  });
+
+  it("averages mixed blocks but keeps a source color in dominant mode", () => {
+    const stripes = createImage(4, 1, (x) => (x < 3 ? [0, 0, 0] : [255, 255, 255]));
+    const mixed = createImage(4, 4, (x) => (x < 3 ? [0, 0, 0] : [255, 255, 255]));
+
+    expect(
+      Array.from(resampleBlocks({ data: mixed, factor: 4, height: 4, mode: "average", width: 4 }).slice(0, 3))
+    ).toEqual([64, 64, 64]);
+    expect(
+      Array.from(resampleBlocks({ data: mixed, factor: 4, height: 4, mode: "dominant", width: 4 }).slice(0, 3))
+    ).toEqual([0, 0, 0]);
+    expect(() => resampleBlocks({ data: stripes, factor: 3, height: 1, mode: "average", width: 4 })).toThrow(
+      RangeError
+    );
+  });
+});
+
+describe("countDistinctColors", () => {
+  it("stops counting once past the limit", () => {
+    const gradient = createImage(16, 16, (x, y) => [x * 16, y * 16, 0]);
+
+    expect(countDistinctColors(gradient, 1000)).toBe(256);
+    expect(countDistinctColors(gradient, 10)).toBe(11);
+  });
+});

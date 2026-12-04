@@ -54,7 +54,7 @@ export function useImageImport() {
 
     try {
       const recommendedSize = getRecommendedGridSize(bitmap.width, bitmap.height, DEFAULT_IMPORT_CELL_COUNT);
-      const detectedColorCount = countRenderedImageColors(bitmap, recommendedSize.width, recommendedSize.height);
+      const detectedColorCount = countRenderedImageColors({ bitmap, ...recommendedSize });
 
       source?.bitmap.close();
       setSource({

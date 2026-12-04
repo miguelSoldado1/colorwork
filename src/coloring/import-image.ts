@@ -1,6 +1,7 @@
 import { constrainArtworkName } from "@/levels/artwork-name";
 import { createSimplifiedPuzzleId } from "./export-puzzle";
 import { getImageCropRect, type ImageCrop } from "./image-crop";
+import { countDistinctColors, resampleBlocks } from "./image-resample";
 import { readThemeColor } from "./pixel-raster";
 import type { PuzzleDefinition } from "./types";
 
@@ -11,6 +12,9 @@ export const MAX_IMPORT_FILE_BYTES = 12 * 1024 * 1024;
 export const MAX_SOURCE_PIXEL_COUNT = 25_000_000;
 export const IMPORT_ACCEPT = "image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp";
 const MAX_INDEXED_COLORS = 255;
+const PIXEL_ART_COLOR_LIMIT = 256;
+const MAX_SAMPLE_FACTOR = 16;
+const MAX_SAMPLE_PIXEL_COUNT = 4_194_304;
 const FILE_EXTENSION_PATTERN = /\.[^.]+$/;
 const SUPPORTED_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
 const SUPPORTED_IMAGE_EXTENSION_PATTERN = /\.(?:png|jpe?g|webp)$/i;
@@ -123,20 +127,19 @@ export function getImportName(fileName: string) {
   return constrainArtworkName(name.replace(/\b\w/g, (letter) => letter.toUpperCase()));
 }
 
-export function countRenderedImageColors(bitmap: ImageBitmap, width: number, height: number, crop?: ImageCrop) {
-  const data = renderImage(bitmap, width, height, crop);
-  return countPixelColors(data);
+export function countRenderedImageColors(render: ImageRender) {
+  return countPixelColors(renderImage(render));
 }
 
 // Rasterize the source and turn its colors into a canvas-ready puzzle definition.
 export function createPuzzleFromImage(source: ImageImportSource, options: ImageImportOptions): PuzzleDefinition {
-  const data = renderImage(source.bitmap, options.width, options.height, options.crop);
+  const data = renderImage({ bitmap: source.bitmap, crop: options.crop, height: options.height, width: options.width });
   return createPuzzleFromPixelData(data, options);
 }
 
 /** Also describes the exact rendered crop so import controls can follow its available colors. */
 export function createImageImportPreview(source: ImageImportSource, options: ImageImportOptions): ImageImportPreview {
-  const data = renderImage(source.bitmap, options.width, options.height, options.crop);
+  const data = renderImage({ bitmap: source.bitmap, crop: options.crop, height: options.height, width: options.width });
 
   return {
     detectedColorCount: countPixelColors(data),
@@ -184,27 +187,45 @@ export function countPixelColors(data: Uint8ClampedArray) {
   return collectColors(data).length;
 }
 
-// Render at the logical grid size with crisp sampling and a paintable color behind transparency.
-function renderImage(bitmap: ImageBitmap, width: number, height: number, crop?: ImageCrop) {
+interface ImageRender {
+  bitmap: ImageBitmap;
+  crop?: ImageCrop;
+  height: number;
+  width: number;
+}
+
+function renderImage({ bitmap, crop, height, width }: ImageRender) {
+  const rect = crop
+    ? getImageCropRect(crop, bitmap, { height, width })
+    : { height: bitmap.height, width: bitmap.width, x: 0, y: 0 };
+  const sourceRatio = Math.max(rect.width / width, rect.height / height);
+  const factorLimit = Math.min(MAX_SAMPLE_FACTOR, Math.floor(Math.sqrt(MAX_SAMPLE_PIXEL_COUNT / (width * height))));
+  const factor = Math.max(1, Math.min(factorLimit, Math.ceil(sourceRatio)));
+  const sampleWidth = width * factor;
+  const sampleHeight = height * factor;
+
   const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
+  canvas.width = sampleWidth;
+  canvas.height = sampleHeight;
   const context = canvas.getContext("2d", { willReadFrequently: true });
   if (!context) {
     throw new Error("This browser could not prepare the image.");
   }
 
   context.fillStyle = readThemeColor(document.documentElement, "--color-canvas");
-  context.fillRect(0, 0, width, height);
+  context.fillRect(0, 0, sampleWidth, sampleHeight);
   context.imageSmoothingEnabled = false;
-  if (crop) {
-    const rect = getImageCropRect(crop, bitmap, { height, width });
-    context.drawImage(bitmap, rect.x, rect.y, rect.width, rect.height, 0, 0, width, height);
-  } else {
-    context.drawImage(bitmap, 0, 0, width, height);
-  }
+  context.drawImage(bitmap, rect.x, rect.y, rect.width, rect.height, 0, 0, sampleWidth, sampleHeight);
 
-  return context.getImageData(0, 0, width, height).data;
+  const { data } = context.getImageData(0, 0, sampleWidth, sampleHeight);
+  const fewColors = countDistinctColors(data, PIXEL_ART_COLOR_LIMIT) <= PIXEL_ART_COLOR_LIMIT;
+  return resampleBlocks({
+    data,
+    factor,
+    height: sampleHeight,
+    mode: fewColors ? "dominant" : "average",
+    width: sampleWidth,
+  });
 }
 
 function collectColors(data: Uint8ClampedArray) {
