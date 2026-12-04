@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countDistinctColors, resampleBlocks } from "../../src/coloring/image-resample";
+import { countDistinctColors, measurePixelArt, resampleBlocks } from "../../src/coloring/image-resample";
 
 function createImage(width: number, height: number, colorAt: (x: number, y: number) => readonly number[]) {
   const data = new Uint8ClampedArray(width * height * 4);
@@ -53,5 +53,31 @@ describe("countDistinctColors", () => {
 
     expect(countDistinctColors(gradient, 1000)).toBe(256);
     expect(countDistinctColors(gradient, 10)).toBe(11);
+  });
+});
+
+describe("measurePixelArt", () => {
+  it("finds the whole-pixel scale of upscaled art", () => {
+    const upscaled = createImage(8, 8, (x, y) => nativeColor(Math.floor(x / 4), Math.floor(y / 4)));
+
+    expect(measurePixelArt({ data: upscaled, height: 8, width: 8 }, 256)).toEqual({ colorCount: 4, pixelScale: 4 });
+  });
+
+  it("reports a scale of one when any edge falls between whole pixels", () => {
+    const shifted = createImage(8, 8, (x, y) => nativeColor(x < 3 ? 0 : 1, Math.floor(y / 4)));
+
+    expect(measurePixelArt({ data: shifted, height: 8, width: 8 }, 256).pixelScale).toBe(1);
+  });
+
+  it("reports a scale of one for a solid image with no edges", () => {
+    const solid = createImage(96, 96, () => [140, 173, 153]);
+
+    expect(measurePixelArt({ data: solid, height: 96, width: 96 }, 256)).toEqual({ colorCount: 1, pixelScale: 1 });
+  });
+
+  it("stops counting colors past the limit", () => {
+    const gradient = createImage(16, 16, (x, y) => [x * 16, y * 16, 0]);
+
+    expect(measurePixelArt({ data: gradient, height: 16, width: 16 }, 10)).toEqual({ colorCount: 11, pixelScale: 1 });
   });
 });

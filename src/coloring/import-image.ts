@@ -1,8 +1,8 @@
 import { constrainArtworkName } from "@/levels/artwork-name";
 import { createSimplifiedPuzzleId } from "./export-puzzle";
 import { getImageCropRect, type ImageCrop } from "./image-crop";
-import { countDistinctColors, resampleBlocks } from "./image-resample";
-import { readThemeColor } from "./pixel-raster";
+import { countDistinctColors, greatestCommonDivisor, measurePixelArt, resampleBlocks } from "./image-resample";
+import { getCanvasContext, readThemeColor } from "./pixel-raster";
 import type { PuzzleDefinition } from "./types";
 
 export const MAX_IMPORT_CELL_COUNT = 65_536;
@@ -39,9 +39,28 @@ interface QuantizedPalette {
 
 export interface ImageImportSource {
   bitmap: ImageBitmap;
+  defaultGridSize: GridSize;
   detectedColorCount: number;
   fileName: string;
   height: number;
+  pixelScale: number;
+  width: number;
+}
+
+interface GridSize {
+  height: number;
+  width: number;
+}
+
+interface DefaultGridOptions {
+  cellBudget: number;
+  measurement: SourceMeasurement;
+}
+
+interface SourceMeasurement {
+  colorCount: number;
+  height: number;
+  pixelScale: number;
   width: number;
 }
 
@@ -129,6 +148,52 @@ export function getImportName(fileName: string) {
 
 export function countRenderedImageColors(render: ImageRender) {
   return countPixelColors(renderImage(render));
+}
+
+export function measureImageSource(bitmap: ImageBitmap): SourceMeasurement {
+  const { height, width } = bitmap;
+  if (width * height > MAX_SAMPLE_PIXEL_COUNT) {
+    return { colorCount: Number.POSITIVE_INFINITY, height, pixelScale: 1, width };
+  }
+
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const context = getCanvasContext(canvas, { willReadFrequently: true });
+  context.fillStyle = readThemeColor(document.documentElement, "--color-canvas");
+  context.fillRect(0, 0, width, height);
+  context.drawImage(bitmap, 0, 0);
+  const { data } = context.getImageData(0, 0, width, height);
+  return { ...measurePixelArt({ data, height, width }, PIXEL_ART_COLOR_LIMIT), height, width };
+}
+
+export function getDefaultGridSize({ cellBudget, measurement }: DefaultGridOptions) {
+  const artWidth = measurement.width / measurement.pixelScale;
+  const artHeight = measurement.height / measurement.pixelScale;
+  const recommended = getRecommendedGridSize(artWidth, artHeight, cellBudget);
+  const fitsArt = recommended.width === artWidth && recommended.height === artHeight;
+  if (fitsArt || measurement.colorCount > PIXEL_ART_COLOR_LIMIT) {
+    return recommended;
+  }
+
+  const divisorLimit = greatestCommonDivisor(artWidth, artHeight);
+  let best: GridSize | undefined;
+  let bestDistance = Math.log(2);
+
+  for (let divisor = 2; divisor <= divisorLimit; divisor += 1) {
+    const size = { height: artHeight / divisor, width: artWidth / divisor };
+    const distance = Math.abs(Math.log((size.width * size.height) / cellBudget));
+    if (divisorLimit % divisor === 0 && isWithinImportLimits(size) && distance <= bestDistance) {
+      best = size;
+      bestDistance = distance;
+    }
+  }
+
+  return best ?? recommended;
+}
+
+function isWithinImportLimits({ height, width }: GridSize) {
+  return Math.max(width, height) <= MAX_IMPORT_GRID_SIDE && width * height <= MAX_IMPORT_CELL_COUNT;
 }
 
 // Rasterize the source and turn its colors into a canvas-ready puzzle definition.

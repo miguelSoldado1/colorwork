@@ -51,6 +51,46 @@ export function countDistinctColors(data: Uint8ClampedArray, limit: number) {
   return colors.size;
 }
 
+interface PixelData {
+  data: Uint8ClampedArray;
+  height: number;
+  width: number;
+}
+
+export function measurePixelArt({ data, height, width }: PixelData, colorLimit: number) {
+  const colors = new Set<number>();
+  let pixelScale = 0;
+
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const offset = (y * width + x) * 4;
+      const key = toColorKey(data, offset);
+      if (colors.size <= colorLimit) {
+        colors.add(key);
+      }
+      if (pixelScale !== 1 && x > 0 && key !== toColorKey(data, offset - 4)) {
+        pixelScale = greatestCommonDivisor(pixelScale, x);
+      }
+      if (pixelScale !== 1 && y > 0 && key !== toColorKey(data, offset - width * 4)) {
+        pixelScale = greatestCommonDivisor(pixelScale, y);
+      }
+    }
+
+    if (pixelScale === 1 && colors.size > colorLimit) {
+      break;
+    }
+  }
+
+  return {
+    colorCount: colors.size,
+    pixelScale: pixelScale === 0 ? 1 : greatestCommonDivisor(pixelScale, greatestCommonDivisor(width, height)),
+  };
+}
+
+export function greatestCommonDivisor(first: number, second: number): number {
+  return second === 0 ? first : greatestCommonDivisor(second, first % second);
+}
+
 function averageBlock({ data, factor, left, top, width }: Block) {
   let red = 0;
   let green = 0;

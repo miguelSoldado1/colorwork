@@ -9,7 +9,6 @@ import { constrainImageCrop, DEFAULT_IMAGE_CROP, type ImageCrop } from "@/colori
 import {
   createImageImportPreview,
   createImportedPuzzleId,
-  DEFAULT_IMPORT_CELL_COUNT,
   getCropGridSize,
   getImportName,
   getLargestGridSize,
@@ -43,14 +42,12 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
   const previewRef = useRef<HTMLCanvasElement>(null);
   const draftCropRef = useRef<ImageCrop>(DEFAULT_IMAGE_CROP);
   const [name, setName] = useState(() => getImportName(source.fileName));
-  const [width, setWidth] = useState(
-    () => getRecommendedGridSize(source.width, source.height, DEFAULT_IMPORT_CELL_COUNT).width
-  );
-  const [height, setHeight] = useState(
-    () => getRecommendedGridSize(source.width, source.height, DEFAULT_IMPORT_CELL_COUNT).height
-  );
+  const [width, setWidth] = useState(source.defaultGridSize.width);
+  const [height, setHeight] = useState(source.defaultGridSize.height);
   const [detectedColorCount, setDetectedColorCount] = useState(source.detectedColorCount);
-  const [requestedPaletteSize, setRequestedPaletteSize] = useState(DEFAULT_PALETTE_SIZE);
+  const [requestedPaletteSize, setRequestedPaletteSize] = useState(
+    source.detectedColorCount <= MAX_PALETTE_SIZE ? MAX_PALETTE_SIZE : DEFAULT_PALETTE_SIZE
+  );
   const [crop, setCrop] = useState<ImageCrop>();
   const [dimensionsLinked, setDimensionsLinked] = useState(true);
   const [editingCrop, setEditingCrop] = useState(false);
@@ -356,7 +353,7 @@ interface GridSizeFieldProps {
 /** Grid size with an optional ratio lock, so the linked and free cases stay in one place. */
 function GridSizeField({ dimensionsLinked, onChange, onToggleLink, source, value }: GridSizeFieldProps) {
   const largestSize = dimensionsLinked
-    ? getRecommendedGridSize(source.width, source.height)
+    ? getRecommendedGridSize(source.width / source.pixelScale, source.height / source.pixelScale)
     : getLargestGridSize(value.width, value.height);
 
   function updateWidth(nextWidth: number) {

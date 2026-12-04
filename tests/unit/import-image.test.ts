@@ -5,6 +5,7 @@ import {
   createIndexedPixelData,
   DEFAULT_IMPORT_CELL_COUNT,
   getCropGridSize,
+  getDefaultGridSize,
   getImportName,
   getLargestGridSize,
   getMaximumImportGridSide,
@@ -287,3 +288,31 @@ function createPixelData(colors: ColorCount[]) {
 
   return data;
 }
+
+describe("getDefaultGridSize", () => {
+  const cellBudget = DEFAULT_IMPORT_CELL_COUNT;
+
+  it("opens upscaled pixel art at its own resolution when it fits the budget", () => {
+    const measurement = { colorCount: 5, height: 192, pixelScale: 8, width: 192 };
+
+    expect(getDefaultGridSize({ cellBudget, measurement })).toEqual({ height: 24, width: 24 });
+  });
+
+  it("halves large pixel art to whole art pixels instead of an uneven fit", () => {
+    const measurement = { colorCount: 16, height: 1024, pixelScale: 4, width: 1024 };
+
+    expect(getDefaultGridSize({ cellBudget, measurement })).toEqual({ height: 128, width: 128 });
+  });
+
+  it("keeps the budget fit for photos and for art without a nearby whole fraction", () => {
+    const photo = { colorCount: Number.POSITIVE_INFINITY, height: 1600, pixelScale: 1, width: 900 };
+    const primeArt = { colorCount: 12, height: 251, pixelScale: 1, width: 257 };
+
+    expect(getDefaultGridSize({ cellBudget, measurement: photo })).toEqual(
+      getRecommendedGridSize(900, 1600, cellBudget)
+    );
+    expect(getDefaultGridSize({ cellBudget, measurement: primeArt })).toEqual(
+      getRecommendedGridSize(257, 251, cellBudget)
+    );
+  });
+});
