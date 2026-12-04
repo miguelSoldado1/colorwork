@@ -16,6 +16,8 @@ import {
   MAX_IMPORT_GRID_SIDE,
   MAX_SOURCE_PIXEL_COUNT,
 } from "../../src/coloring/import-image";
+import { parseHexColor } from "../../src/coloring/pixel-raster";
+import { LEVELS } from "../../src/levels/level-catalog";
 
 const HEX_COLOR_PATTERN = /^#[\da-f]{6}$/;
 const SKEWED_COLORS: ColorCount[] = [
@@ -181,8 +183,21 @@ describe("createIndexedPixelData", () => {
 
     const result = createIndexedPixelData(pixels, 1);
 
-    expect(result.palette).toEqual(["#800080"]);
+    expect(result.palette).toEqual(["#8c53a2"]);
     expect(result.targetPixels).toEqual(new Uint8Array([0, 0]));
+  });
+
+  it.each(LEVELS.map((level) => [level.id, level]))("keeps %s pixel-for-pixel at its own palette size", (_, level) => {
+    const data = new Uint8ClampedArray(level.targetPixels.length * 4);
+    for (let index = 0; index < level.targetPixels.length; index += 1) {
+      data.set(parseHexColor(level.palette[level.targetPixels[index]]), index * 4);
+    }
+
+    const result = createIndexedPixelData(data, level.palette.length);
+    const colorAt = (palette: readonly string[], pixels: Uint8Array) =>
+      Array.from(pixels, (paletteIndex) => palette[paletteIndex].toLowerCase());
+
+    expect(colorAt(result.palette, result.targetPixels)).toEqual(colorAt(level.palette, level.targetPixels));
   });
 
   it("honors every palette size for the skewed real-world regression histogram", () => {

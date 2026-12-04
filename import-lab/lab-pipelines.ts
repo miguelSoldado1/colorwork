@@ -6,6 +6,7 @@ import {
   getRecommendedGridSize,
   measureImageSource,
 } from "@/coloring/import-image";
+import { oklabDistance, toOklab } from "@/coloring/oklab";
 import { getCanvasContext, parseHexColor, readThemeColor } from "@/coloring/pixel-raster";
 import type { PuzzleDefinition } from "@/coloring/types";
 
@@ -201,17 +202,16 @@ function fillRegion({ height, pixels, stack, start, visited, width }: RegionFill
 }
 
 function measureColorError(puzzle: PuzzleDefinition, reference: Uint8ClampedArray) {
-  const palette = puzzle.palette.map((color) => toOklab(parseHexColor(color)));
+  const palette = puzzle.palette.map((color) => {
+    const [red, green, blue] = parseHexColor(color);
+    return toOklab(red, green, blue);
+  });
   let total = 0;
 
   for (let index = 0; index < puzzle.targetPixels.length; index += 1) {
-    const [lightness, a, b] = palette[puzzle.targetPixels[index]];
-    const [referenceLightness, referenceA, referenceB] = toOklab([
-      reference[index * 4],
-      reference[index * 4 + 1],
-      reference[index * 4 + 2],
-    ]);
-    total += Math.hypot(lightness - referenceLightness, a - referenceA, b - referenceB);
+    const offset = index * 4;
+    const referenceLab = toOklab(reference[offset], reference[offset + 1], reference[offset + 2]);
+    total += oklabDistance(palette[puzzle.targetPixels[index]], referenceLab);
   }
 
   return (total / puzzle.targetPixels.length) * 100;
@@ -229,19 +229,4 @@ function matchesPuzzle(puzzle: PuzzleDefinition, original: PuzzleDefinition) {
     }
   }
   return true;
-}
-
-function toOklab([red, green, blue]: readonly number[]) {
-  const [r, g, b] = [red, green, blue].map((channel) => {
-    const value = channel / 255;
-    return value <= 0.040_45 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-  });
-  const l = Math.cbrt(0.412_221_470_8 * r + 0.536_332_536_3 * g + 0.051_445_992_9 * b);
-  const m = Math.cbrt(0.211_903_498_2 * r + 0.680_699_545_1 * g + 0.107_396_956_6 * b);
-  const s = Math.cbrt(0.088_302_461_9 * r + 0.281_718_837_6 * g + 0.629_978_700_5 * b);
-  return [
-    0.210_454_255_3 * l + 0.793_617_785 * m - 0.004_072_046_8 * s,
-    1.977_998_495_1 * l - 2.428_592_205 * m + 0.450_593_709_9 * s,
-    0.025_904_037_1 * l + 0.782_771_766_2 * m - 0.808_675_766 * s,
-  ] as const;
 }
