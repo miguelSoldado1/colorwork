@@ -58,8 +58,8 @@ export function createNumberGlyphAtlas(labelCount: number, colors: NumberGlyphCo
   for (let index = 0; index < labels.length; index += 1) {
     const label = labels[index];
     const width = widths[index];
-    drawLabel(context, label, x, unselectedY, colors.unselected);
-    drawLabel(context, label, x, selectedY, colors.selected);
+    drawLabel(context, { color: colors.unselected, label, x, y: unselectedY });
+    drawLabel(context, { color: colors.selected, label, x, y: selectedY });
     sprites.push({ height: GLYPH_HEIGHT, selectedY, unselectedY, width, x });
     x += width + ATLAS_GAP;
   }
@@ -77,8 +77,15 @@ function getLabelWidth(label: string) {
   return label.length * GLYPH_WIDTH + (label.length - 1) * GLYPH_GAP;
 }
 
+interface DrawLabelOptions {
+  color: string;
+  label: string;
+  x: number;
+  y: number;
+}
+
 // Rasterize source glyphs once; board frames only need to scale cached sprite rectangles.
-function drawLabel(context: CanvasRenderingContext2D, label: string, x: number, y: number, color: string) {
+function drawLabel(context: CanvasRenderingContext2D, { color, label, x, y }: DrawLabelOptions) {
   context.fillStyle = color;
   for (let characterIndex = 0; characterIndex < label.length; characterIndex += 1) {
     const glyph = DIGIT_GLYPHS[Number(label[characterIndex])];

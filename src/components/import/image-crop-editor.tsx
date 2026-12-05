@@ -196,14 +196,15 @@ export function ImageCropEditor({
       x: clamp01((event.clientX - bounds.left - cropFrame.x) / cropFrame.width),
       y: clamp01((event.clientY - bounds.top - cropFrame.y) / cropFrame.height),
     };
+
     updateCropBeforeRender(
-      zoomImageCrop(
-        cropRef.current,
-        cropRef.current.zoom * Math.exp(-event.deltaY * WHEEL_ZOOM_RATE),
+      zoomImageCrop({
         anchor,
+        crop: cropRef.current,
+        output: aspectRef.current,
         source,
-        aspectRef.current
-      )
+        zoom: cropRef.current.zoom * Math.exp(-event.deltaY * WHEEL_ZOOM_RATE),
+      })
     );
   }
 
@@ -250,15 +251,15 @@ export function ImageCropEditor({
     const deltaY = event.clientY - previous.y;
     dragRef.current = { ...previous, x: event.clientX, y: event.clientY };
     updateCropBeforeRender(
-      moveImageCrop(
-        cropRef.current,
-        {
+      moveImageCrop({
+        crop: cropRef.current,
+        movement: {
           x: -deltaX / cropFrame.width,
           y: -deltaY / cropFrame.height,
         },
+        output: aspectRef.current,
         source,
-        aspectRef.current
-      )
+      })
     );
   }
 
@@ -289,7 +290,7 @@ export function ImageCropEditor({
 
     if (movement) {
       event.preventDefault();
-      updateCrop(moveImageCrop(cropRef.current, movement, source, aspectRef.current));
+      updateCrop(moveImageCrop({ crop: cropRef.current, movement, output: aspectRef.current, source }));
       return;
     }
 
@@ -434,14 +435,17 @@ function renderCropPreview({ canvas, frame, rect: cropRect, result, source }: Cr
     source.height * scale
   );
 
-  drawCropMask(context, frame, cropFrame, canvasColor);
-  drawCellLattice(context, cropFrame, result, readThemeColor(canvas, "--color-foreground"));
-  drawCropFrame(
-    context,
-    cropFrame,
-    readThemeColor(canvas, "--color-foreground"),
-    readThemeColor(canvas, "--color-canvas-edge")
-  );
+  drawCropMask(context, { canvasColor, cropFrame, frame });
+  drawCellLattice(context, {
+    foregroundColor: readThemeColor(canvas, "--color-foreground"),
+    frame: cropFrame,
+    output: result,
+  });
+  drawCropFrame(context, {
+    foregroundColor: readThemeColor(canvas, "--color-foreground"),
+    frame: cropFrame,
+    markColor: readThemeColor(canvas, "--color-canvas-edge"),
+  });
 }
 
 function getStageCropFrame(frame: CropSize, output: CropSize): CropRect {
@@ -457,7 +461,13 @@ function getStageCropFrame(frame: CropSize, output: CropSize): CropRect {
   };
 }
 
-function drawCropMask(context: CanvasRenderingContext2D, frame: CropSize, cropFrame: CropRect, canvasColor: string) {
+interface CropMaskOptions {
+  canvasColor: string;
+  cropFrame: CropRect;
+  frame: CropSize;
+}
+
+function drawCropMask(context: CanvasRenderingContext2D, { canvasColor, cropFrame, frame }: CropMaskOptions) {
   context.save();
   context.fillStyle = canvasColor;
   context.globalAlpha = 0.88;
@@ -473,12 +483,13 @@ function drawCropMask(context: CanvasRenderingContext2D, frame: CropSize, cropFr
   context.restore();
 }
 
-function drawCellLattice(
-  context: CanvasRenderingContext2D,
-  frame: CropRect,
-  output: CropSize,
-  foregroundColor: string
-) {
+interface CellLatticeOptions {
+  foregroundColor: string;
+  frame: CropRect;
+  output: CropSize;
+}
+
+function drawCellLattice(context: CanvasRenderingContext2D, { foregroundColor, frame, output }: CellLatticeOptions) {
   const spacingX = frame.width / output.width;
   const spacingY = frame.height / output.height;
   if (spacingX < MIN_LATTICE_SPACING || spacingY < MIN_LATTICE_SPACING) {
@@ -504,7 +515,13 @@ function drawCellLattice(
   context.restore();
 }
 
-function drawCropFrame(context: CanvasRenderingContext2D, frame: CropRect, foregroundColor: string, markColor: string) {
+interface CropFrameOptions {
+  foregroundColor: string;
+  frame: CropRect;
+  markColor: string;
+}
+
+function drawCropFrame(context: CanvasRenderingContext2D, { foregroundColor, frame, markColor }: CropFrameOptions) {
   const right = frame.x + frame.width;
   const bottom = frame.y + frame.height;
 

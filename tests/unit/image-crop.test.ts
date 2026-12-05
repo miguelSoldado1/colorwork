@@ -46,12 +46,12 @@ describe("image crop geometry", () => {
 
   it("moves by fractions of the current selected area", () => {
     expect(
-      moveImageCrop(
-        { centerX: 0.5, centerY: 0.5, zoom: 2 },
-        { x: 0.5, y: -0.25 },
-        { height: 500, width: 1000 },
-        { height: 100, width: 100 }
-      )
+      moveImageCrop({
+        crop: { centerX: 0.5, centerY: 0.5, zoom: 2 },
+        movement: { x: 0.5, y: -0.25 },
+        output: { height: 100, width: 100 },
+        source: { height: 500, width: 1000 },
+      })
     ).toEqual({ centerX: 0.625, centerY: 0.375, zoom: 2 });
   });
 
@@ -60,7 +60,7 @@ describe("image crop geometry", () => {
     const output = { height: 100, width: 100 };
     const crop = DEFAULT_IMAGE_CROP;
     const before = getImageCropRect(crop, source, output);
-    const zoomed = zoomImageCrop(crop, 2, { x: 0, y: 0 }, source, output);
+    const zoomed = zoomImageCrop({ anchor: { x: 0, y: 0 }, crop, output, source, zoom: 2 });
     const after = getImageCropRect(zoomed, source, output);
 
     expect({ x: after.x, y: after.y }).toEqual({ x: before.x, y: before.y });

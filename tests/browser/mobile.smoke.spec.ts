@@ -39,7 +39,11 @@ test.describe("mobile Safari smoke", () => {
     await canvas.tap({ position: relativeCellPosition(adjacentCells.start, boardBox) });
     await expect(page.getByRole("group", { name: "1 of 16 pixels painted" })).toBeVisible();
 
-    await dragCanvas(page, canvas, adjacentCells.start, adjacentCells.end, boardBox);
+    await dragCanvas(page, canvas, {
+      box: boardBox,
+      endCell: adjacentCells.end,
+      startCell: adjacentCells.start,
+    });
     await expect(page.getByRole("group", { name: "2 of 16 pixels painted" })).toBeVisible();
 
     const toolRail = page.locator("main aside").first();
@@ -107,10 +111,10 @@ test.describe("mobile Safari smoke", () => {
       throw new Error("The board canvas did not receive a layout box.");
     }
 
-    await dispatchTouchPointer(canvas, "pointerdown", adjacentCells.start, boardBox);
-    await dispatchTouchPointer(canvas, "pointermove", adjacentCells.end, boardBox);
+    await dispatchTouchPointer(canvas, { box: boardBox, cell: adjacentCells.start, type: "pointerdown" });
+    await dispatchTouchPointer(canvas, { box: boardBox, cell: adjacentCells.end, type: "pointermove" });
     await expect(page.getByRole("group", { name: PAINTED_ANY })).toBeVisible();
-    await dispatchTouchPointer(canvas, "pointerup", adjacentCells.end, boardBox);
+    await dispatchTouchPointer(canvas, { box: boardBox, cell: adjacentCells.end, type: "pointerup" });
   });
 
   test("adjusts an image crop with touch input", async ({ page }) => {
@@ -218,13 +222,31 @@ function relativeCellPosition(cell: { x: number; y: number }, box: { height: num
   };
 }
 
-async function dragCanvas(
-  page: Page,
-  canvas: Locator,
-  startCell: { x: number; y: number },
-  endCell: { x: number; y: number },
-  box: { height: number; width: number; x: number; y: number }
-) {
+interface CellPoint {
+  x: number;
+  y: number;
+}
+
+interface BoardBox {
+  height: number;
+  width: number;
+  x: number;
+  y: number;
+}
+
+interface DragCanvasOptions {
+  box: BoardBox;
+  endCell: CellPoint;
+  startCell: CellPoint;
+}
+
+interface TouchPointerOptions {
+  box: BoardBox;
+  cell: CellPoint;
+  type: "pointerdown" | "pointermove" | "pointerup";
+}
+
+async function dragCanvas(page: Page, canvas: Locator, { box, endCell, startCell }: DragCanvasOptions) {
   const start = {
     x: box.x + ((startCell.x + 0.5) / GRID_SIDE) * box.width,
     y: box.y + ((startCell.y + 0.5) / GRID_SIDE) * box.height,
@@ -241,12 +263,7 @@ async function dragCanvas(
   await page.mouse.up();
 }
 
-async function dispatchTouchPointer(
-  canvas: Locator,
-  type: "pointerdown" | "pointermove" | "pointerup",
-  cell: { x: number; y: number },
-  box: { height: number; width: number; x: number; y: number }
-) {
+async function dispatchTouchPointer(canvas: Locator, { box, cell, type }: TouchPointerOptions) {
   const position = {
     x: box.x + ((cell.x + 0.5) / GRID_SIDE) * box.width,
     y: box.y + ((cell.y + 0.5) / GRID_SIDE) * box.height,

@@ -191,7 +191,7 @@ test.describe("artwork catalog", () => {
 
   test("uses the full import budget and constrains unlocked dimensions", async ({ page }) => {
     await page.goto("/");
-    await uploadGeneratedImage(page, 1000, 250);
+    await uploadGeneratedImage(page, { height: 250, width: 1000 });
 
     const dialog = page.getByRole("dialog");
     const width = dialog.getByLabel("Width");
@@ -211,7 +211,7 @@ test.describe("artwork catalog", () => {
 
   test("keeps the grid usable while replacing the width", async ({ page }) => {
     await page.goto("/");
-    await uploadGeneratedImage(page, 1000, 250);
+    await uploadGeneratedImage(page, { height: 250, width: 1000 });
 
     const dialog = page.getByRole("dialog");
     const width = dialog.getByLabel("Width");
@@ -228,7 +228,7 @@ test.describe("artwork catalog", () => {
 
   test("uses the semantic canvas color behind transparent imports", async ({ page }) => {
     await page.goto("/");
-    await uploadGeneratedImage(page, 2, 1, true);
+    await uploadGeneratedImage(page, { height: 1, transparent: true, width: 2 });
 
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByText("Palette (2)")).toBeVisible();
@@ -261,7 +261,7 @@ test.describe("artwork catalog", () => {
 
   test("restores the processed preview after canceling crop adjustments", async ({ page }) => {
     await page.goto("/");
-    await uploadGeneratedImage(page, 8, 8);
+    await uploadGeneratedImage(page, { height: 8, width: 8 });
 
     const dialog = page.getByRole("dialog");
     const preview = dialog.getByLabel("Processed pixel art preview");
@@ -304,7 +304,7 @@ test.describe("artwork catalog", () => {
 
   test("draws the crop lattice at the resulting grid resolution", async ({ page }) => {
     await page.goto("/");
-    await uploadGeneratedImage(page, 16, 16);
+    await uploadGeneratedImage(page, { height: 16, width: 16 });
     await page.evaluate(() => {
       const paths = new WeakMap<CanvasRenderingContext2D, number>();
       const { prototype } = CanvasRenderingContext2D;
@@ -339,7 +339,7 @@ test.describe("artwork catalog", () => {
 
   test("scales the grid with the applied crop zoom without compounding", async ({ page }) => {
     await page.goto("/");
-    await uploadGeneratedImage(page, 96, 96);
+    await uploadGeneratedImage(page, { height: 96, width: 96 });
 
     const dialog = page.getByRole("dialog");
     const width = dialog.getByLabel("Width");
@@ -472,7 +472,7 @@ test.describe("artwork catalog", () => {
 
   test("persists imported artwork across reloads and includes it in the catalog", async ({ page }) => {
     await page.goto("/");
-    await uploadGeneratedImage(page, 8, 8);
+    await uploadGeneratedImage(page, { height: 8, width: 8 });
 
     await page.getByRole("dialog").getByRole("button", { name: "Import artwork" }).click();
     await expect(page).toHaveURL(PLAY_URL);
@@ -495,7 +495,7 @@ test.describe("artwork catalog", () => {
 
   test("uses the edited puzzle name in the imported artwork id", async ({ page }) => {
     await page.goto("/");
-    await uploadGeneratedImage(page, 8, 8);
+    await uploadGeneratedImage(page, { height: 8, width: 8 });
 
     const dialog = page.getByRole("dialog");
     await dialog.getByLabel("Artwork name").fill("João's Café da Manhã");
@@ -507,7 +507,7 @@ test.describe("artwork catalog", () => {
 
   test("deletes imported artwork and offers no delete for the built-in catalog", async ({ page }) => {
     await page.goto("/");
-    await uploadGeneratedImage(page, 8, 8);
+    await uploadGeneratedImage(page, { height: 8, width: 8 });
     await page.getByRole("dialog").getByRole("button", { name: "Import artwork" }).click();
     await expect(page).toHaveURL(PLAY_URL);
 
@@ -567,7 +567,13 @@ test.describe("artwork catalog", () => {
   });
 });
 
-async function uploadGeneratedImage(page: Page, width: number, height: number, transparent = false) {
+interface GeneratedImageOptions {
+  height: number;
+  transparent?: boolean;
+  width: number;
+}
+
+async function uploadGeneratedImage(page: Page, { height, transparent = false, width }: GeneratedImageOptions) {
   await expect(page.locator('input[type="file"]')).toBeAttached();
   await page.evaluate(
     async ({ imageHeight, imageWidth, isTransparent }) => {

@@ -61,7 +61,19 @@ export function getImageCropRect(crop: ImageCrop, source: CropSize, output: Crop
   };
 }
 
-export function moveImageCrop(crop: ImageCrop, movement: { x: number; y: number }, source: CropSize, output: CropSize) {
+export interface CropPoint {
+  x: number;
+  y: number;
+}
+
+export interface MoveImageCropOptions {
+  crop: ImageCrop;
+  movement: CropPoint;
+  output: CropSize;
+  source: CropSize;
+}
+
+export function moveImageCrop({ crop, movement, output, source }: MoveImageCropOptions) {
   const constrained = constrainImageCrop(crop, source, output);
   const rect = getImageCropRect(constrained, source, output);
 
@@ -76,13 +88,15 @@ export function moveImageCrop(crop: ImageCrop, movement: { x: number; y: number 
   );
 }
 
-export function zoomImageCrop(
-  crop: ImageCrop,
-  zoom: number,
-  anchor: { x: number; y: number },
-  source: CropSize,
-  output: CropSize
-) {
+export interface ZoomImageCropOptions {
+  anchor: CropPoint;
+  crop: ImageCrop;
+  output: CropSize;
+  source: CropSize;
+  zoom: number;
+}
+
+export function zoomImageCrop({ anchor, crop, output, source, zoom }: ZoomImageCropOptions) {
   const rect = getImageCropRect(crop, source, output);
   const held = {
     x: rect.x + anchor.x * rect.width,

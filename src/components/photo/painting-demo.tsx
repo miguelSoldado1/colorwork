@@ -178,17 +178,31 @@ function planPainting(puzzle: PuzzleDefinition, end: number) {
     stroke.steps.push({ at: time, color });
     const regions = findRegions(puzzle, color);
     while (regions.length > 0 && time < end) {
-      ({ cursor, time } = pencil(takeNearest(regions, cursor, width), color, cursor, time, stroke));
+      ({ cursor, time } = pencil({
+        color,
+        cursor,
+        region: takeNearest(regions, cursor, width),
+        start: time,
+        stroke,
+      }));
     }
   }
 
   return stroke.steps.filter((step) => step.at <= end);
 }
 
-function pencil(region: number[], color: number, cursor: number, start: number, stroke: Stroke) {
+interface PencilOptions {
+  color: number;
+  cursor: number;
+  region: number[];
+  start: number;
+  stroke: Stroke;
+}
+
+function pencil({ color, cursor, region, start, stroke }: PencilOptions) {
   let time = start;
   let previous = cursor;
-  for (const index of traceOrder(region, cursor, stroke.width, stroke.random)) {
+  for (const index of traceOrder({ cursor, random: stroke.random, region, width: stroke.width })) {
     time += cellDistance(previous, index, stroke.width) > 1.5 ? stroke.between(80, 180) : stroke.between(16, 34);
     stroke.steps.push({ at: time, color, index });
     previous = index;
@@ -244,7 +258,14 @@ function takeNearest(regions: number[][], cursor: number, width: number) {
   return regions.splice(best, 1)[0];
 }
 
-function traceOrder(region: number[], cursor: number, width: number, random: () => number) {
+interface TraceOrderOptions {
+  cursor: number;
+  random: () => number;
+  region: number[];
+  width: number;
+}
+
+function traceOrder({ cursor, random, region, width }: TraceOrderOptions) {
   const remaining = new Set(region);
   const order: number[] = [];
   let current = cursor;

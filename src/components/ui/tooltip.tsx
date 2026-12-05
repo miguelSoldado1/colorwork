@@ -110,9 +110,14 @@ export function useTooltip({ label, shortcut }: TooltipOptions) {
     }
 
     setSpot(
-      placeTooltip(trigger.getBoundingClientRect(), tooltip.getBoundingClientRect(), isStacked(trigger), {
-        height: window.innerHeight,
-        width: window.innerWidth,
+      placeTooltip({
+        stacked: isStacked(trigger),
+        tip: tooltip.getBoundingClientRect(),
+        trigger: trigger.getBoundingClientRect(),
+        viewport: {
+          height: window.innerHeight,
+          width: window.innerWidth,
+        },
       })
     );
   }, [open]);
@@ -189,8 +194,15 @@ export function useTooltip({ label, shortcut }: TooltipOptions) {
   return { tooltip, triggerProps };
 }
 
+interface PlaceTooltipOptions {
+  stacked: boolean;
+  tip: Size;
+  trigger: Box;
+  viewport: Size;
+}
+
 // Beside a stacked group, below a row of them — a row's neighbours would cover a side tooltip.
-export function placeTooltip(trigger: Box, tip: Size, stacked: boolean, viewport: Size): Spot {
+export function placeTooltip({ stacked, tip, trigger, viewport }: PlaceTooltipOptions): Spot {
   const centerX = trigger.left + trigger.width / 2;
   const centerY = trigger.top + trigger.height / 2;
 

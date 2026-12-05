@@ -57,7 +57,7 @@ for (const input of ["mouse", "touch"] as const) {
         buttons.map((button) => (button as HTMLButtonElement).style.backgroundColor)
       );
       const color = (number: number) => palette.nth(number - 1);
-      const paint = (x: number, y: number) => paintCell(canvas, input, x, y);
+      const paint = (x: number, y: number) => paintCell(canvas, { input, x, y });
 
       await paint(0, 0);
       await expect(color(1)).toHaveAttribute("aria-pressed", "true");
@@ -146,9 +146,9 @@ test("holds the advance until the stroke lifts", async ({ page }) => {
   const canvas = page.getByRole("img", { name: BOARD_LABEL });
   const palette = page.getByRole("button", { name: COLOR_BUTTON });
   await page.getByRole("button", { name: "Pencil tool" }).click();
-  await paintCell(canvas, "mouse", 0, 0);
-  await paintCell(canvas, "mouse", 0, 1);
-  await paintCell(canvas, "mouse", 0, 2);
+  await paintCell(canvas, { input: "mouse", x: 0, y: 0 });
+  await paintCell(canvas, { input: "mouse", x: 0, y: 1 });
+  await paintCell(canvas, { input: "mouse", x: 0, y: 2 });
   await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
   await page.clock.pauseAt(new Date("2026-01-01T00:00:01Z"));
 
@@ -169,9 +169,9 @@ test("holds the advance until the stroke lifts", async ({ page }) => {
   await page.clock.runFor(1);
   await expect(palette.nth(1)).toHaveAttribute("aria-pressed", "true");
 
-  await paintCell(canvas, "mouse", 1, 0);
-  await paintCell(canvas, "mouse", 1, 1);
-  await paintCell(canvas, "mouse", 1, 2);
+  await paintCell(canvas, { input: "mouse", x: 1, y: 0 });
+  await paintCell(canvas, { input: "mouse", x: 1, y: 1 });
+  await paintCell(canvas, { input: "mouse", x: 1, y: 2 });
   const last = await cellPoint(canvas, 1, 3);
   await page.mouse.move(last.x, last.y);
   await page.mouse.down();
@@ -225,7 +225,13 @@ async function cellPoint(canvas: Locator, x: number, y: number) {
   return { x: box.x + ((x + 0.5) / 4) * box.width, y: box.y + ((y + 0.5) / 4) * box.height };
 }
 
-async function paintCell(canvas: Locator, input: "mouse" | "touch", x: number, y: number) {
+interface PaintCellOptions {
+  input: "mouse" | "touch";
+  x: number;
+  y: number;
+}
+
+async function paintCell(canvas: Locator, { input, x, y }: PaintCellOptions) {
   const box = await canvas.boundingBox();
   if (!box) {
     throw new Error("The board canvas has no layout box.");
