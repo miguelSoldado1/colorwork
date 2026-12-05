@@ -5,11 +5,10 @@ import Link from "@/assets/icons/link.svg?react";
 import Target from "@/assets/icons/target.svg?react";
 import Unlink from "@/assets/icons/unlink.svg?react";
 import { downloadPuzzleModule } from "@/coloring/export-puzzle";
-import { constrainImageCrop, DEFAULT_IMAGE_CROP, type ImageCrop } from "@/coloring/image-crop";
+import { type CropSize, DEFAULT_IMAGE_CROP, type ImageCrop, isSameAspect } from "@/coloring/image-crop";
 import {
   createImageImportPreview,
   createImportedPuzzleId,
-  getCropGridSize,
   getImportName,
   getLargestGridSize,
   getMaximumImportGridSide,
@@ -17,7 +16,12 @@ import {
   type ImageImportSource,
   MAX_IMPORT_GRID_SIDE,
 } from "@/coloring/import-image";
-import { IMPORT_STAGE_CLASS, IMPORT_STAGE_FOOTER_CLASS, ImageCropEditor } from "@/components/import/image-crop-editor";
+import {
+  type CropDraft,
+  IMPORT_STAGE_CLASS,
+  IMPORT_STAGE_FOOTER_CLASS,
+  ImageCropEditor,
+} from "@/components/import/image-crop-editor";
 import { Button } from "@/components/ui/button";
 import { isDebugMode } from "@/debug/debug-mode";
 import { constrainArtworkName, MAX_ARTWORK_NAME_LENGTH } from "@/levels/artwork-name";
@@ -26,7 +30,6 @@ import type { PuzzleDefinition } from "@/coloring/types";
 const MIN_GRID_SIZE = 1;
 const MIN_PALETTE_SIZE = 1;
 const MAX_PALETTE_SIZE = 32;
-// The slider still reaches 32; a board only opens with about as many colours as a catalogued one.
 const DEFAULT_PALETTE_SIZE = 16;
 
 interface ImageImportDialogProps {
@@ -40,7 +43,6 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
   const cropTriggerRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const previewRef = useRef<HTMLCanvasElement>(null);
-  const draftCropRef = useRef<ImageCrop>(DEFAULT_IMAGE_CROP);
   const [name, setName] = useState(() => getImportName(source.fileName));
   const [width, setWidth] = useState(source.defaultGridSize.width);
   const [height, setHeight] = useState(source.defaultGridSize.height);
@@ -49,13 +51,21 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
     source.detectedColorCount <= MAX_PALETTE_SIZE ? MAX_PALETTE_SIZE : DEFAULT_PALETTE_SIZE
   );
   const [crop, setCrop] = useState<ImageCrop>();
+  const [cropAspect, setCropAspect] = useState<CropSize>(() => ({
+    height: source.height / source.pixelScale,
+    width: source.width / source.pixelScale,
+  }));
+  const [cropOriginal, setCropOriginal] = useState(true);
+  const [cropDraft, setCropDraft] = useState<CropDraft>();
   const [dimensionsLinked, setDimensionsLinked] = useState(true);
   const [editingCrop, setEditingCrop] = useState(false);
   const [puzzle, setPuzzle] = useState<PuzzleDefinition | null>(null);
   const [processingError, setProcessingError] = useState("");
+
   const initialName = getImportName(source.fileName);
   const paletteMaximum = Math.min(MAX_PALETTE_SIZE, Math.max(MIN_PALETTE_SIZE, detectedColorCount));
   const paletteSize = Math.min(requestedPaletteSize, paletteMaximum);
+  const resultGrid = cropDraft?.grid ?? { height, width };
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -145,21 +155,23 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
   }
 
   function openCropEditor() {
-    draftCropRef.current = constrainImageCrop(crop ?? DEFAULT_IMAGE_CROP, source, { height, width });
+    setCropDraft(undefined);
     setEditingCrop(true);
   }
 
   function applyCrop() {
-    const nextCrop = draftCropRef.current;
-    const previousZoom = crop?.zoom ?? DEFAULT_IMAGE_CROP.zoom;
-    const nextSize = getCropGridSize({ height, width }, previousZoom, nextCrop.zoom);
+    closeCropEditor();
+    if (!cropDraft) {
+      return;
+    }
 
     setPuzzle(null);
     setProcessingError("");
-    setWidth(nextSize.width);
-    setHeight(nextSize.height);
-    setCrop(nextCrop);
-    closeCropEditor();
+    setWidth(cropDraft.grid.width);
+    setHeight(cropDraft.grid.height);
+    setCropAspect(cropDraft.aspect);
+    setCropOriginal(cropDraft.original);
+    setCrop(cropDraft.crop);
   }
 
   function downloadCurrentPuzzle() {
@@ -207,11 +219,11 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
         <div className={`grid gap-6 p-5 sm:h-full sm:p-6 ${editingCrop ? "" : "sm:grid-cols-[minmax(0,1fr)_17rem]"}`}>
           {editingCrop ? (
             <ImageCropEditor
+              grid={{ height, width }}
+              initialAspect={cropAspect}
               initialCrop={crop ?? DEFAULT_IMAGE_CROP}
-              onDraftChange={(nextCrop) => {
-                draftCropRef.current = nextCrop;
-              }}
-              output={{ height, width }}
+              initialOriginal={cropOriginal}
+              onDraftChange={setCropDraft}
               source={source}
             />
           ) : (
@@ -249,10 +261,15 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
                 </label>
 
                 <GridSizeField
+                  aspect={cropAspect}
                   dimensionsLinked={dimensionsLinked}
                   onChange={(size) => {
                     setWidth(size.width);
                     setHeight(size.height);
+                    if (!dimensionsLinked) {
+                      setCropAspect(size);
+                      setCropOriginal(false);
+                    }
                   }}
                   onToggleLink={() => setDimensionsLinked((linked) => !linked)}
                   source={source}
@@ -308,6 +325,12 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
       <div className="flex shrink-0 flex-col-reverse gap-3 border-border border-t px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
         {editingCrop ? (
           <>
+            <p className="self-center text-muted-foreground text-xs tabular-nums sm:mr-auto">
+              Result{" "}
+              <strong className="font-medium text-foreground">
+                {resultGrid.width} × {resultGrid.height} cells
+              </strong>
+            </p>
             <Button onClick={closeCropEditor} variant="ghost">
               Cancel
             </Button>
@@ -343,6 +366,7 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
 }
 
 interface GridSizeFieldProps {
+  aspect: CropSize;
   dimensionsLinked: boolean;
   onChange: (size: { height: number; width: number }) => void;
   onToggleLink: () => void;
@@ -350,11 +374,13 @@ interface GridSizeFieldProps {
   value: { height: number; width: number };
 }
 
-/** Grid size with an optional ratio lock, so the linked and free cases stay in one place. */
-function GridSizeField({ dimensionsLinked, onChange, onToggleLink, source, value }: GridSizeFieldProps) {
-  const largestSize = dimensionsLinked
-    ? getRecommendedGridSize(source.width / source.pixelScale, source.height / source.pixelScale)
-    : getLargestGridSize(value.width, value.height);
+function GridSizeField({ aspect, dimensionsLinked, onChange, onToggleLink, source, value }: GridSizeFieldProps) {
+  const artWidth = source.width / source.pixelScale;
+  const artHeight = source.height / source.pixelScale;
+  const largestSize =
+    dimensionsLinked && isSameAspect(aspect, { height: artHeight, width: artWidth })
+      ? getRecommendedGridSize(artWidth, artHeight)
+      : getLargestGridSize(value.width, value.height);
 
   function updateWidth(nextWidth: number) {
     const safeWidth = clampGridSize(nextWidth);
@@ -362,7 +388,7 @@ function GridSizeField({ dimensionsLinked, onChange, onToggleLink, source, value
       return onChange(
         getRecommendedGridSize(
           safeWidth,
-          Math.max(MIN_GRID_SIZE, Math.round((safeWidth / source.width) * source.height))
+          Math.max(MIN_GRID_SIZE, Math.round((safeWidth / aspect.width) * aspect.height))
         )
       );
     }
@@ -375,7 +401,7 @@ function GridSizeField({ dimensionsLinked, onChange, onToggleLink, source, value
     if (dimensionsLinked) {
       return onChange(
         getRecommendedGridSize(
-          Math.max(MIN_GRID_SIZE, Math.round((safeHeight / source.height) * source.width)),
+          Math.max(MIN_GRID_SIZE, Math.round((safeHeight / aspect.height) * aspect.width)),
           safeHeight
         )
       );

@@ -1,20 +1,23 @@
 import { describe, expect, it, vi } from "vitest";
+import { DEFAULT_IMAGE_CROP } from "../../src/coloring/image-crop";
 import {
   countPixelColors,
   createImportedPuzzleId,
   createIndexedPixelData,
   DEFAULT_IMPORT_CELL_COUNT,
-  getCropGridSize,
+  getCropCellSize,
   getDefaultGridSize,
   getImportName,
   getLargestGridSize,
   getMaximumImportGridSide,
   getRecommendedGridSize,
+  type ImageImportSource,
   isSourceImageSizeSupported,
   isSupportedImageFile,
   MAX_IMPORT_CELL_COUNT,
   MAX_IMPORT_GRID_SIDE,
   MAX_SOURCE_PIXEL_COUNT,
+  planImportCrop,
 } from "../../src/coloring/import-image";
 import { parseHexColor } from "../../src/coloring/pixel-raster";
 import { LEVELS } from "../../src/levels/level-catalog";
@@ -87,15 +90,60 @@ describe("getLargestGridSize", () => {
   });
 });
 
-describe("getCropGridSize", () => {
-  it("reports the grid that preserves cell density across crop zooms", () => {
-    expect(getCropGridSize({ height: 96, width: 96 }, 1, 2)).toEqual({ height: 48, width: 48 });
-    expect(getCropGridSize({ height: 48, width: 48 }, 2, 4)).toEqual({ height: 24, width: 24 });
-    expect(getCropGridSize({ height: 24, width: 24 }, 4, 1)).toEqual({ height: 96, width: 96 });
+describe("planImportCrop", () => {
+  it("keeps cell density when the crop changes shape", () => {
+    const source = { colorCount: 1000, height: 500, pixelScale: 1, width: 1000 } as ImageImportSource;
+    expect(planImportCrop({ aspect: { height: 1, width: 1 }, cellSize: 5, crop: DEFAULT_IMAGE_CROP, source })).toEqual({
+      grid: { height: 100, width: 100 },
+      rect: { height: 500, width: 500, x: 250, y: 0 },
+    });
   });
 
-  it("keeps the adjusted grid inside the import limits", () => {
-    expect(getCropGridSize({ height: 512, width: 512 }, 4, 1)).toEqual({ height: 256, width: 256 });
+  it("keeps the grid inside the import limits", () => {
+    const source = { colorCount: 1000, height: 4000, pixelScale: 1, width: 4000 } as ImageImportSource;
+    const { grid } = planImportCrop({ aspect: { height: 1, width: 1 }, cellSize: 1, crop: DEFAULT_IMAGE_CROP, source });
+    expect(grid).toEqual({ height: 256, width: 256 });
+  });
+
+  it("lands pixel art crops on whole art pixels", () => {
+    const source = { colorCount: 8, height: 192, pixelScale: 4, width: 256 } as ImageImportSource;
+    const { grid, rect } = planImportCrop({
+      aspect: { height: 3, width: 4 },
+      cellSize: 4,
+      crop: { centerX: 0.43, centerY: 0.61, zoom: 1.7 },
+      source,
+    });
+
+    expect(rect.width).toBe(grid.width * 4);
+    expect(rect.height).toBe(grid.height * 4);
+    expect(rect.x % 4).toBe(0);
+    expect(rect.y % 4).toBe(0);
+  });
+
+  it("keeps every row when pixel art is cropped to its original shape", () => {
+    const source = { colorCount: 8, height: 91, pixelScale: 1, width: 100 } as ImageImportSource;
+    const { grid } = planImportCrop({
+      aspect: { height: 91, width: 100 },
+      cellSize: 1,
+      crop: DEFAULT_IMAGE_CROP,
+      source,
+    });
+
+    expect(grid).toEqual({ height: 91, width: 100 });
+  });
+
+  it("keeps the current grid when pixel art cells cannot cover whole art pixels", () => {
+    const source = { colorCount: 8, height: 101, pixelScale: 1, width: 300 } as ImageImportSource;
+    const cellSize = getCropCellSize({ crop: DEFAULT_IMAGE_CROP, grid: { height: 58, width: 172 }, source });
+    const { grid, rect } = planImportCrop({
+      aspect: { height: 101, width: 300 },
+      cellSize,
+      crop: DEFAULT_IMAGE_CROP,
+      source,
+    });
+
+    expect(grid).toEqual({ height: 58, width: 172 });
+    expect(rect.width).toBeGreaterThan(299);
   });
 });
 

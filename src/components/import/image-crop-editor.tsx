@@ -1,18 +1,20 @@
 import { useEffect, useId, useRef, useState } from "react";
+import Rotate from "@/assets/icons/rotate.svg?react";
 import {
+  CROP_ASPECT_PRESETS,
   type CropRect,
   type CropSize,
   constrainImageCrop,
   DEFAULT_IMAGE_CROP,
   fitCropFrame,
-  getImageCropRect,
   type ImageCrop,
+  isSameAspect,
   MAX_IMAGE_CROP_ZOOM,
   MIN_IMAGE_CROP_ZOOM,
   moveImageCrop,
   zoomImageCrop,
 } from "@/coloring/image-crop";
-import { getCropGridSize, type ImageImportSource } from "@/coloring/import-image";
+import { getCropCellSize, type ImageImportSource, planImportCrop } from "@/coloring/import-image";
 import { getCanvasContext, readThemeColor } from "@/coloring/pixel-raster";
 import { Button } from "@/components/ui/button";
 import type { KeyboardEvent, PointerEvent } from "react";
@@ -22,21 +24,10 @@ const KEYBOARD_STEP = 0.015;
 const FAST_KEYBOARD_STEP = 0.06;
 const KEYBOARD_ZOOM_STEP = 0.08;
 const WHEEL_ZOOM_RATE = 0.0022;
-/** Below this the lattice stops describing cells and becomes a grey wash, so it is not drawn. */
 const MIN_LATTICE_SPACING = 13;
-/**
- * The processed preview and the crop stage share one box, so switching between them cannot reflow
- * the dialog.
- */
-/**
- * The processed preview and the crop stage share one box that fills the artwork column. Its size
- * comes from the dialog rather than from the artwork, so switching modes cannot reflow it. The zero
- * flex basis matters: a canvas reports an intrinsic size, which would otherwise feed back into the
- * column height it is being measured against.
- */
+// basis-0 stops the canvas's intrinsic size from feeding back into the column height.
 export const IMPORT_STAGE_CLASS =
   "min-h-[clamp(12rem,34svh,26rem)] shrink basis-0 grow overflow-hidden rounded-lg border border-border sm:min-h-56";
-/** Both modes reserve the same slot under the box, so the artwork never changes height. */
 export const IMPORT_STAGE_FOOTER_CLASS = "min-h-11";
 
 interface DragPoint {
@@ -45,40 +36,64 @@ interface DragPoint {
   y: number;
 }
 
+export interface CropDraft {
+  aspect: CropSize;
+  crop: ImageCrop;
+  grid: CropSize;
+  original: boolean;
+}
+
 interface ImageCropEditorProps {
+  grid: CropSize;
+  initialAspect: CropSize;
   initialCrop: ImageCrop;
-  /** Reports the settled selection so the dialog footer can apply it. */
-  onDraftChange: (crop: ImageCrop) => void;
-  output: CropSize;
+  initialOriginal: boolean;
+  onDraftChange: (draft: CropDraft) => void;
   source: ImageImportSource;
 }
 
-export function ImageCropEditor({ initialCrop, onDraftChange, output, source }: ImageCropEditorProps) {
+export function ImageCropEditor({
+  grid,
+  initialAspect,
+  initialCrop,
+  initialOriginal,
+  onDraftChange,
+  source,
+}: ImageCropEditorProps) {
   const animationFrameRef = useRef<number | undefined>(undefined);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dragRef = useRef<DragPoint | null>(null);
   const instructionsId = useId();
   const zoomId = useId();
   const wheelRef = useRef<(event: WheelEvent) => void>(() => undefined);
-  const [crop, setCrop] = useState(() => constrainImageCrop(initialCrop, source, output));
-  const [initialZoom] = useState(crop.zoom);
+  const [aspect, setAspect] = useState(initialAspect);
+  const [crop, setCrop] = useState(() => constrainImageCrop(initialCrop, source, initialAspect));
+  const [cellSize] = useState(() => getCropCellSize({ crop: initialCrop, grid, source }));
+  const [portrait, setPortrait] = useState(initialAspect.height > initialAspect.width);
   const cropRef = useRef(crop);
+  const aspectRef = useRef(aspect);
+  const [original, setOriginal] = useState(initialOriginal);
+  const originalRef = useRef(original);
   const [frame, setFrame] = useState({ height: 0, width: 0 });
-  const constrainedCrop = constrainImageCrop(crop, source, output);
-  const cropCenterX = constrainedCrop.centerX;
-  const cropCenterY = constrainedCrop.centerY;
+
+  const originalAspect = { height: source.height / source.pixelScale, width: source.width / source.pixelScale };
+  const constrainedCrop = constrainImageCrop(crop, source, aspect);
   const cropZoom = constrainedCrop.zoom;
   const cropZoomPercent = Math.round(cropZoom * 100);
-  const resultSize = getCropGridSize(output, initialZoom, cropZoom);
-  const resultHeight = resultSize.height;
-  const resultWidth = resultSize.width;
+  const plan = planImportCrop({ aspect, cellSize, crop: constrainedCrop, source });
+  const resultHeight = plan.grid.height;
+  const resultWidth = plan.grid.width;
+  const rectHeight = plan.rect.height;
+  const rectWidth = plan.rect.width;
+  const rectX = plan.rect.x;
+  const rectY = plan.rect.y;
   const frameHeight = frame.height;
   const frameWidth = frame.width;
-  const outputHeight = output.height;
-  const outputWidth = output.width;
+  const presets = CROP_ASPECT_PRESETS.map((preset) =>
+    portrait ? { height: preset.width, width: preset.height } : preset
+  );
 
   useEffect(() => {
-    // The stage is already in view, so taking focus must not scroll the dialog body.
     canvasRef.current?.focus({ preventScroll: true });
     return () => {
       if (animationFrameRef.current !== undefined) {
@@ -106,28 +121,15 @@ export function ImageCropEditor({ initialCrop, onDraftChange, output, source }: 
       return;
     }
 
-    renderCropPreview(
+    renderCropPreview({
       canvas,
+      frame: { height: frameHeight, width: frameWidth },
+      rect: { height: rectHeight, width: rectWidth, x: rectX, y: rectY },
+      result: { height: resultHeight, width: resultWidth },
       source,
-      { height: outputHeight, width: outputWidth },
-      { centerX: cropCenterX, centerY: cropCenterY, zoom: cropZoom },
-      { height: frameHeight, width: frameWidth },
-      { height: resultHeight, width: resultWidth }
-    );
-  }, [
-    cropCenterX,
-    cropCenterY,
-    cropZoom,
-    frameHeight,
-    frameWidth,
-    outputHeight,
-    outputWidth,
-    resultHeight,
-    resultWidth,
-    source,
-  ]);
+    });
+  }, [frameHeight, frameWidth, rectHeight, rectWidth, rectX, rectY, resultHeight, resultWidth, source]);
 
-  /** Pointer and wheel gestures outrun the frame rate, so they settle once per frame. */
   function scheduleCropRender() {
     if (animationFrameRef.current !== undefined) {
       return;
@@ -135,22 +137,46 @@ export function ImageCropEditor({ initialCrop, onDraftChange, output, source }: 
 
     animationFrameRef.current = window.requestAnimationFrame(() => {
       animationFrameRef.current = undefined;
+      reportDraft(cropRef.current, aspectRef.current);
       setCrop(cropRef.current);
     });
   }
 
+  function reportDraft(nextCrop: ImageCrop, nextAspect: CropSize) {
+    const nextPlan = planImportCrop({ aspect: nextAspect, cellSize, crop: nextCrop, source });
+    onDraftChange({ aspect: nextAspect, crop: nextCrop, grid: nextPlan.grid, original: originalRef.current });
+  }
+
   function updateCrop(nextCrop: ImageCrop) {
-    const next = constrainImageCrop(nextCrop, source, output);
+    const next = constrainImageCrop(nextCrop, source, aspectRef.current);
     cropRef.current = next;
-    onDraftChange(next);
+    reportDraft(next, aspectRef.current);
     setCrop(next);
   }
 
   function updateCropBeforeRender(nextCrop: ImageCrop) {
-    const next = constrainImageCrop(nextCrop, source, output);
-    cropRef.current = next;
-    onDraftChange(next);
+    cropRef.current = constrainImageCrop(nextCrop, source, aspectRef.current);
     scheduleCropRender();
+  }
+
+  function updateShape(shape: { aspect: CropSize; original: boolean }) {
+    aspectRef.current = shape.aspect;
+    originalRef.current = shape.original;
+    setAspect(shape.aspect);
+    setOriginal(shape.original);
+    updateCrop(cropRef.current);
+  }
+
+  function flipOrientation() {
+    setPortrait(!portrait);
+    const { height, width } = aspectRef.current;
+    updateShape({ aspect: { height: width, width: height }, original: false });
+  }
+
+  function reset() {
+    setPortrait(originalAspect.height > originalAspect.width);
+    updateShape({ aspect: originalAspect, original: true });
+    updateCrop(DEFAULT_IMAGE_CROP);
   }
 
   function zoomWithWheel(event: WheelEvent) {
@@ -161,7 +187,7 @@ export function ImageCropEditor({ initialCrop, onDraftChange, output, source }: 
 
     event.preventDefault();
     const bounds = canvas.getBoundingClientRect();
-    const cropFrame = getStageCropFrame({ height: bounds.height, width: bounds.width }, output);
+    const cropFrame = getStageCropFrame({ height: bounds.height, width: bounds.width }, plan.grid);
     if (cropFrame.width <= 0 || cropFrame.height <= 0) {
       return;
     }
@@ -176,7 +202,7 @@ export function ImageCropEditor({ initialCrop, onDraftChange, output, source }: 
         cropRef.current.zoom * Math.exp(-event.deltaY * WHEEL_ZOOM_RATE),
         anchor,
         source,
-        output
+        aspectRef.current
       )
     );
   }
@@ -185,7 +211,7 @@ export function ImageCropEditor({ initialCrop, onDraftChange, output, source }: 
     wheelRef.current = zoomWithWheel;
   });
 
-  // React listens for wheel passively, so the zoom gesture needs its own non-passive listener.
+  // React's wheel listener is passive, so it cannot preventDefault.
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) {
@@ -215,7 +241,7 @@ export function ImageCropEditor({ initialCrop, onDraftChange, output, source }: 
       return;
     }
 
-    const cropFrame = getStageCropFrame(frame, output);
+    const cropFrame = getStageCropFrame(frame, plan.grid);
     if (cropFrame.width <= 0 || cropFrame.height <= 0) {
       return;
     }
@@ -231,7 +257,7 @@ export function ImageCropEditor({ initialCrop, onDraftChange, output, source }: 
           y: -deltaY / cropFrame.height,
         },
         source,
-        output
+        aspectRef.current
       )
     );
   }
@@ -263,7 +289,7 @@ export function ImageCropEditor({ initialCrop, onDraftChange, output, source }: 
 
     if (movement) {
       event.preventDefault();
-      updateCrop(moveImageCrop(cropRef.current, movement, source, output));
+      updateCrop(moveImageCrop(cropRef.current, movement, source, aspectRef.current));
       return;
     }
 
@@ -291,28 +317,46 @@ export function ImageCropEditor({ initialCrop, onDraftChange, output, source }: 
           ref={canvasRef}
           tabIndex={0}
         />
+        <p className="sr-only" id={instructionsId}>
+          Drag to move, scroll to zoom, arrow keys to nudge.
+        </p>
       </div>
 
-      <div className={`${IMPORT_STAGE_FOOTER_CLASS} flex flex-wrap items-center justify-between gap-x-10 gap-y-3`}>
-        <div className="min-w-0">
-          <p className="text-xs">
-            <span className="text-muted-foreground">Result</span>{" "}
-            <strong className="font-medium tabular-nums">
-              {resultSize.width} × {resultSize.height} cells
-            </strong>
-          </p>
-          <p className="mt-1 text-muted-foreground text-xs" id={instructionsId}>
-            Drag to move, scroll to zoom, arrow keys to nudge.
-          </p>
-        </div>
+      <div className={`${IMPORT_STAGE_FOOTER_CLASS} flex flex-wrap items-center justify-between gap-x-8 gap-y-2`}>
+        <fieldset className="-ml-2 flex min-w-0 max-w-[calc(100%+0.5rem)] shrink-0 items-center overflow-x-auto">
+          <legend className="sr-only">Crop shape</legend>
+          <AspectButton
+            label="Original"
+            onClick={() => updateShape({ aspect: originalAspect, original: true })}
+            pressed={original}
+          />
+          {presets.map((preset) => (
+            <AspectButton
+              key={`${preset.width}:${preset.height}`}
+              label={`${preset.width}:${preset.height}`}
+              onClick={() => updateShape({ aspect: preset, original: false })}
+              pressed={!original && isSameAspect(aspect, preset)}
+            />
+          ))}
+          <Button
+            aria-label="Rotate crop shape"
+            className="shrink-0"
+            disabled={original}
+            onClick={flipOrientation}
+            size="compact"
+            variant="ghost"
+          >
+            <Rotate className="block" height={18} width={18} />
+          </Button>
+        </fieldset>
 
-        <div className="flex min-w-0 flex-1 items-center justify-end gap-3 text-sm">
-          <label className="shrink-0 text-muted-foreground" htmlFor={zoomId}>
+        <div className="flex min-w-56 flex-1 items-center justify-end gap-3 text-sm">
+          <label className="sr-only" htmlFor={zoomId}>
             Crop zoom
           </label>
           <input
-            aria-valuetext={`${cropZoomPercent}% zoom, ${resultSize.width} by ${resultSize.height} cells`}
-            className="h-6 min-w-0 max-w-72 flex-1 accent-primary"
+            aria-valuetext={`${cropZoomPercent}% zoom, ${resultWidth} by ${resultHeight} cells`}
+            className="h-6 min-w-20 flex-1 accent-primary"
             id={zoomId}
             max={MAX_IMAGE_CROP_ZOOM}
             min={MIN_IMAGE_CROP_ZOOM}
@@ -321,14 +365,10 @@ export function ImageCropEditor({ initialCrop, onDraftChange, output, source }: 
             type="range"
             value={cropZoom}
           />
-          <strong aria-hidden="true" className="w-11 shrink-0 text-right tabular-nums">
+          <span aria-hidden="true" className="w-11 shrink-0 text-right text-muted-foreground tabular-nums">
             {cropZoomPercent}%
-          </strong>
-          <Button
-            className="-mr-3 shrink-0 px-2 text-xs"
-            onClick={() => updateCrop(DEFAULT_IMAGE_CROP)}
-            variant="ghost"
-          >
+          </span>
+          <Button className="-mr-3 shrink-0 px-2 text-xs" onClick={reset} variant="ghost">
             Reset
           </Button>
         </div>
@@ -337,14 +377,35 @@ export function ImageCropEditor({ initialCrop, onDraftChange, output, source }: 
   );
 }
 
-function renderCropPreview(
-  canvas: HTMLCanvasElement,
-  source: ImageImportSource,
-  output: CropSize,
-  crop: ImageCrop,
-  frame: CropSize,
-  result: CropSize
-) {
+interface AspectButtonProps {
+  label: string;
+  onClick: () => void;
+  pressed: boolean;
+}
+
+function AspectButton({ label, onClick, pressed }: AspectButtonProps) {
+  return (
+    <Button
+      aria-pressed={pressed}
+      className="shrink-0 px-2.5 text-sm tabular-nums hover:bg-transparent! aria-pressed:text-foreground aria-pressed:underline aria-pressed:decoration-primary aria-pressed:underline-offset-6"
+      onClick={onClick}
+      size="compact"
+      variant="ghost"
+    >
+      {label}
+    </Button>
+  );
+}
+
+interface CropPreviewOptions {
+  canvas: HTMLCanvasElement;
+  frame: CropSize;
+  rect: CropRect;
+  result: CropSize;
+  source: ImageImportSource;
+}
+
+function renderCropPreview({ canvas, frame, rect: cropRect, result, source }: CropPreviewOptions) {
   const dpr = window.devicePixelRatio || 1;
   const pixelWidth = Math.round(frame.width * dpr);
   const pixelHeight = Math.round(frame.height * dpr);
@@ -361,10 +422,9 @@ function renderCropPreview(
   context.fillStyle = canvasColor;
   context.fillRect(0, 0, frame.width, frame.height);
 
-  const cropFrame = getStageCropFrame(frame, output);
-  const cropRect = getImageCropRect(crop, source, output);
+  const cropFrame = getStageCropFrame(frame, result);
   const scale = cropFrame.width / cropRect.width;
-  // Keep enlarged source pixels crisp while still smoothing large images that must shrink to fit.
+  // Smoothing only applies when a large image shrinks; enlarged pixels stay crisp.
   context.imageSmoothingEnabled = scale < 1;
   context.drawImage(
     source.bitmap,
@@ -397,7 +457,6 @@ function getStageCropFrame(frame: CropSize, output: CropSize): CropRect {
   };
 }
 
-/** Sinks everything outside the selection into the stage, so only the kept pixels carry colour. */
 function drawCropMask(context: CanvasRenderingContext2D, frame: CropSize, cropFrame: CropRect, canvasColor: string) {
   context.save();
   context.fillStyle = canvasColor;
@@ -414,10 +473,6 @@ function drawCropMask(context: CanvasRenderingContext2D, frame: CropSize, cropFr
   context.restore();
 }
 
-/**
- * The selection is divided into the cells the grid will sample, which ties cropping to grid size.
- * Fine grids fall below the legible spacing and get a bare frame instead of a wash.
- */
 function drawCellLattice(
   context: CanvasRenderingContext2D,
   frame: CropRect,
@@ -449,10 +504,6 @@ function drawCellLattice(
   context.restore();
 }
 
-/**
- * A hairline edge plus registration marks that continue the edges into the masked margin. The marks
- * stay off the artwork, so nothing tinted sits on the image itself.
- */
 function drawCropFrame(context: CanvasRenderingContext2D, frame: CropRect, foregroundColor: string, markColor: string) {
   const right = frame.x + frame.width;
   const bottom = frame.y + frame.height;

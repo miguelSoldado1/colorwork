@@ -54,7 +54,11 @@ The hero is the real board running Boo with unsaved progress. On load, it paints
 
 Cropping is optional. The import dialog shows the processed puzzle first, and "Adjust crop" opens the editor on demand.
 
-The dialog holds one fixed size across both modes so toggling crop, wrapping palettes, or showing an error never resizes or shifts the modal. The frame locks to the current grid's aspect ratio while the image moves behind it. Apply returns to the processed preview, Cancel throws away the staged crop, and Reset returns to fitted scale. Changing the grid after cropping keeps the normalized center and zoom, then refits to the new aspect ratio.
+The dialog holds one fixed size across both modes so toggling crop, wrapping palettes, or showing an error never resizes or shifts the modal. The frame stays fixed while the image moves behind it. Apply returns to the processed preview, Cancel throws away the staged crop, and Reset returns to the original shape at fitted scale. Changing the grid after cropping keeps the normalized center and zoom, then refits to the new aspect ratio.
+
+Presets set the crop shape: Original, 1:1, 4:3, 3:2 and 16:9. Rotate flips the current shape between landscape and portrait and is disabled on Original, since that shape is the picture's own. Portrait sources start in portrait. Changing shape or zoom keeps the player's cell density, so a tighter crop gives fewer cells at the same detail. Linked grid size fields keep the crop's shape instead of the source's. We skipped free-form edge handles because they fight the fixed frame and are fiddly on touch.
+
+Pixel art crops snap to whole art pixels, with a whole number of art pixels per cell.
 
 ### Names and downloads
 

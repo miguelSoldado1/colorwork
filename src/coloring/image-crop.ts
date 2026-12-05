@@ -17,6 +17,17 @@ export interface CropRect extends CropSize {
   y: number;
 }
 
+export const CROP_ASPECT_PRESETS: CropSize[] = [
+  { height: 1, width: 1 },
+  { height: 3, width: 4 },
+  { height: 2, width: 3 },
+  { height: 9, width: 16 },
+];
+
+export function isSameAspect(left: CropSize, right: CropSize) {
+  return Math.abs(left.width * right.height - right.width * left.height) < 1e-6 * left.height * right.height;
+}
+
 export const DEFAULT_IMAGE_CROP: ImageCrop = {
   centerX: 0.5,
   centerY: 0.5,
@@ -50,7 +61,6 @@ export function getImageCropRect(crop: ImageCrop, source: CropSize, output: Crop
   };
 }
 
-/** Moves the selected source rectangle by fractions of its current width and height. */
 export function moveImageCrop(crop: ImageCrop, movement: { x: number; y: number }, source: CropSize, output: CropSize) {
   const constrained = constrainImageCrop(crop, source, output);
   const rect = getImageCropRect(constrained, source, output);
@@ -66,10 +76,6 @@ export function moveImageCrop(crop: ImageCrop, movement: { x: number; y: number 
   );
 }
 
-/**
- * Changes zoom while holding one point of the current selection still. The anchor is a fraction of
- * the selected rectangle, so a pointer over the image keeps the pixel it is on.
- */
 export function zoomImageCrop(
   crop: ImageCrop,
   zoom: number,

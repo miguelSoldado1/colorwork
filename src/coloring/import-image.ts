@@ -1,6 +1,6 @@
 import { constrainArtworkName } from "@/levels/artwork-name";
 import { createSimplifiedPuzzleId } from "./export-puzzle";
-import { getImageCropRect, type ImageCrop } from "./image-crop";
+import { type CropRect, type CropSize, getImageCropRect, type ImageCrop } from "./image-crop";
 import { countDistinctColors, greatestCommonDivisor, measurePixelArt, resampleBlocks } from "./image-resample";
 import { fromOklab, type Oklab, oklabDistance, toOklab } from "./oklab";
 import { getCanvasContext, readThemeColor } from "./pixel-raster";
@@ -103,7 +103,6 @@ export function isSourceImageSizeSupported(width: number, height: number) {
   );
 }
 
-// Import defaults and source metadata.
 export function getRecommendedGridSize(sourceWidth: number, sourceHeight: number, cellBudget = MAX_IMPORT_CELL_COUNT) {
   const scale = Math.min(
     1,
@@ -129,13 +128,65 @@ export function getLargestGridSize(width: number, height: number) {
   };
 }
 
-/** Keeps the current cell density as the crop moves between zoom levels. */
-export function getCropGridSize(grid: { height: number; width: number }, previousZoom: number, nextZoom: number) {
-  const scale = previousZoom / nextZoom;
-  return getRecommendedGridSize(
-    Math.max(1, Math.round(grid.width * scale)),
-    Math.max(1, Math.round(grid.height * scale))
+interface ImportCropOptions {
+  crop: ImageCrop;
+  grid: GridSize;
+  source: ImageImportSource;
+}
+
+interface CropPlanOptions {
+  aspect: CropSize;
+  cellSize: number;
+  crop: ImageCrop;
+  source: ImageImportSource;
+}
+
+export function getImportCropRect({ crop, grid, source }: ImportCropOptions) {
+  const rect = getImageCropRect(crop, source, grid);
+  return isPixelArtSource(source) ? snapCropRect({ grid, rect, source }) : rect;
+}
+
+export function getCropCellSize(options: ImportCropOptions) {
+  return getImportCropRect(options).width / options.grid.width;
+}
+
+export function planImportCrop({ aspect, cellSize, crop, source }: CropPlanOptions) {
+  const target = getImageCropRect(crop, source, aspect);
+  const countCells =
+    isPixelArtSource(source) && Number.isInteger(cellSize / source.pixelScale)
+      ? (value: number) => Math.floor(value + 1e-9)
+      : Math.round;
+  const grid = getRecommendedGridSize(
+    Math.max(1, countCells(target.width / cellSize)),
+    Math.max(1, countCells(target.height / cellSize))
   );
+
+  return { grid, rect: getImportCropRect({ crop, grid, source }) };
+}
+
+function snapCropRect({ grid, rect, source }: { grid: GridSize; rect: CropRect; source: ImageImportSource }) {
+  const step = source.pixelScale;
+  const unit = Math.floor(rect.width / grid.width / step + 1e-9) * step;
+  const width = grid.width * unit;
+  const height = grid.height * unit;
+  if (unit < step || rect.width - width >= unit || rect.height - height >= unit) {
+    return rect;
+  }
+
+  return {
+    height,
+    width,
+    x: snapToStep({ limit: source.width - width, start: rect.x + (rect.width - width) / 2, step }),
+    y: snapToStep({ limit: source.height - height, start: rect.y + (rect.height - height) / 2, step }),
+  };
+}
+
+function isPixelArtSource(source: ImageImportSource) {
+  return source.colorCount <= PIXEL_ART_COLOR_LIMIT;
+}
+
+function snapToStep({ limit, start, step }: { limit: number; start: number; step: number }) {
+  return Math.min(Math.max(Math.round(start / step) * step, 0), Math.floor(limit / step) * step);
 }
 
 export function getMaximumImportGridSide(otherSide: number) {
@@ -197,20 +248,23 @@ function isWithinImportLimits({ height, width }: GridSize) {
   return Math.max(width, height) <= MAX_IMPORT_GRID_SIDE && width * height <= MAX_IMPORT_CELL_COUNT;
 }
 
-// Rasterize the source and turn its colors into a canvas-ready puzzle definition.
 export function createPuzzleFromImage(source: ImageImportSource, options: ImageImportOptions): PuzzleDefinition {
-  const data = renderImage({ bitmap: source.bitmap, crop: options.crop, height: options.height, width: options.width });
+  const data = renderImportImage(source, options);
   return createPuzzleFromPixelData(data, options);
 }
 
-/** Also describes the exact rendered crop so import controls can follow its available colors. */
 export function createImageImportPreview(source: ImageImportSource, options: ImageImportOptions): ImageImportPreview {
-  const data = renderImage({ bitmap: source.bitmap, crop: options.crop, height: options.height, width: options.width });
+  const data = renderImportImage(source, options);
 
   return {
     detectedColorCount: countPixelColors(data),
     puzzle: createPuzzleFromPixelData(data, options),
   };
+}
+
+function renderImportImage(source: ImageImportSource, { crop, height, width }: ImageImportOptions) {
+  const rect = crop ? getImportCropRect({ crop, grid: { height, width }, source }) : undefined;
+  return renderImage({ bitmap: source.bitmap, height, rect, width });
 }
 
 function createPuzzleFromPixelData(data: Uint8ClampedArray, options: ImageImportOptions) {
@@ -237,7 +291,6 @@ export function createIndexedPixelData(data: Uint8ClampedArray, paletteSize: num
   }
 
   const colors = collectColors(data);
-  // Preserve exact source colors until the requested palette is smaller than the source palette.
   const quantizedPalette = colors.length <= paletteSize ? undefined : createQuantizedPalette(colors, paletteSize);
   const paletteColors = quantizedPalette?.colors ?? colors.toSorted((left, right) => right.count - left.count);
   const targetPixels = mapPixelsToPalette(data, paletteColors, quantizedPalette?.colorIndexes);
@@ -255,15 +308,13 @@ export function countPixelColors(data: Uint8ClampedArray) {
 
 interface ImageRender {
   bitmap: ImageBitmap;
-  crop?: ImageCrop;
   height: number;
+  rect?: CropRect;
   width: number;
 }
 
-function renderImage({ bitmap, crop, height, width }: ImageRender) {
-  const rect = crop
-    ? getImageCropRect(crop, bitmap, { height, width })
-    : { height: bitmap.height, width: bitmap.width, x: 0, y: 0 };
+function renderImage({ bitmap, height, rect: cropRect, width }: ImageRender) {
+  const rect = cropRect ?? { height: bitmap.height, width: bitmap.width, x: 0, y: 0 };
   const sourceRatio = Math.max(rect.width / width, rect.height / height);
   const factorLimit = Math.floor(Math.sqrt(MAX_SAMPLE_PIXEL_COUNT / (width * height)));
   const factor = Math.max(1, Math.min(factorLimit, Math.ceil(sourceRatio)));
@@ -450,7 +501,6 @@ function getWorstFit(colors: LabColor[], centroids: Oklab[]): Oklab {
   return worst.lab;
 }
 
-// Cache each source color's nearest palette match while producing the row-major pixel array.
 function mapPixelsToPalette(
   data: Uint8ClampedArray,
   palette: WeightedColor[],
