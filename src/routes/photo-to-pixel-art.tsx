@@ -1,7 +1,7 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import ArrowLeft from "@/assets/icons/arrow-left.svg?react";
 import ImagePlus from "@/assets/icons/image-plus.svg?react";
+import { AllArtworksLink } from "@/components/app/all-artworks-link";
 import { SiteFooter } from "@/components/app/site-footer";
 import { useImageImport } from "@/components/import/use-image-import";
 import { PaintingDemo } from "@/components/photo/painting-demo";
@@ -34,13 +34,7 @@ function PhotoToPixelArtRoute() {
       {input}
       <div className="mx-auto flex max-w-6xl flex-col gap-12 sm:gap-16">
         <div>
-          <Link
-            className="-mx-1 inline-flex min-h-11 items-center gap-1.5 rounded px-1 text-[10px] text-muted-foreground uppercase tracking-[0.24em] transition-colors duration-200 ease-out hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
-            to="/"
-          >
-            <ArrowLeft aria-hidden height={13} width={13} />
-            All artworks
-          </Link>
+          <AllArtworksLink />
 
           <section className="mt-6 grid gap-10 sm:mt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-x-16">
             <div className="min-w-0 lg:self-end">
