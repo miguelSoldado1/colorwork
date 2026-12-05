@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import ArrowRight from "@/assets/icons/arrow-right.svg?react";
+import ArrowLeft from "@/assets/icons/arrow-left.svg?react";
 
 export function NotFoundPage() {
   return (
@@ -17,7 +17,7 @@ export function NotFoundPage() {
           to="/"
         >
           Browse artworks
-          <ArrowRight aria-hidden className="-my-1" height={24} width={24} />
+          <ArrowLeft aria-hidden className="-my-1 -scale-x-100" height={24} width={24} />
         </Link>
       </div>
     </main>

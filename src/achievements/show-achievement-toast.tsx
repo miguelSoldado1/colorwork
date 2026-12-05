@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
-import ArrowRight from "@/assets/icons/arrow-right.svg?react";
+import ArrowLeft from "@/assets/icons/arrow-left.svg?react";
 import Sparkle from "@/assets/icons/sparkle.svg?react";
 import { tryCatch } from "@/try-catch";
 import { runAchievementCheck } from "./run-achievement-check";
@@ -76,9 +76,8 @@ export function showAchievementToast({ description, id: achievementId, name }: A
         <span className="mt-1.5 font-semibold text-[15px] leading-tight">{name}</span>
         <span className="mt-1 text-muted-foreground text-xs leading-snug">{description}</span>
       </span>
-      {/* Drawn on fours so an exact halving of the 24px grid lands on whole pixels at 12. */}
-      <ArrowRight
-        className="mt-3.5 shrink-0 text-muted-foreground transition-colors duration-200 ease-out group-hover:text-foreground"
+      <ArrowLeft
+        className="mt-3.5 shrink-0 -scale-x-100 text-muted-foreground transition-colors duration-200 ease-out group-hover:text-foreground"
         height={12}
         width={12}
       />
