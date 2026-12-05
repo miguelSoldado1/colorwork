@@ -1,6 +1,6 @@
 # Colorwork contributor guidance
 
-Read [docs/design-notes.md](docs/design-notes.md) before changing product behavior, board interactions, or the visual language.
+Read [docs/design-notes.md](docs/design-notes.md) before changing product behavior, board interactions, or the visual language. Only update it when behavior or visual language changes in a real way, not for small tweaks.
 
 ## Architecture
 
@@ -31,6 +31,8 @@ Read [docs/design-notes.md](docs/design-notes.md) before changing product behavi
 - Keep button labels unchanged while an action is pending. Use a separate indicator when the loading state needs to be visible.
 - Keep the tool rail horizontally scrollable above the board on phones and vertical beside it from `sm` upward.
 - Give overflowing grid and flex children `min-w-0` so they scroll instead of clipping at their min-content width.
+- Prefer composable, shadcn-style subcomponents over prop-heavy shells.
+- When changing layout or styles, check desktop and mobile views for overlaps and layout shifts.
 
 ## Canvas behavior
 
@@ -63,4 +65,4 @@ pnpm check
 pnpm build
 ```
 
-Run the relevant unit or browser tests for behavior you change.
+Run the relevant unit tests for behavior you change. Do not run Playwright browser tests locally.
