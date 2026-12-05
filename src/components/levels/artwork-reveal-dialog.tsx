@@ -90,7 +90,7 @@ export function ArtworkRevealDialog({ onClose, puzzle }: ArtworkRevealDialogProp
           size="icon"
           variant="ghost"
         >
-          <Close height={22} width={22} />
+          <Close height={24} width={24} />
         </Button>
       </div>
     </dialog>

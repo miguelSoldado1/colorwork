@@ -10,6 +10,14 @@ The interface stays near-colorless warm graphite so the artwork owns every satur
 
 Completion text always uses painted and total cell counts, never a rounded percentage. On a large board, `100%` can show up while cells are still unpainted. Progress bars can use percentages because they only show proportion.
 
+### Icons
+
+Interface icons in `src/assets/icons` are pixel art on a 12 × 12 grid. Each art pixel is a 2 × 2 square in the `24 × 24` viewBox, so every shape starts and ends on even coordinates. Lines are one art pixel thick, and the outer ring of art pixels stays empty. A symbol with a single centered line, like an arrow shaft, sits half an art pixel off center instead of leaving the grid.
+
+Nine older icons use odd coordinates: `download`, `hand`, `link`, `unlink`, `reload`, `rotate`, `sparkle`, `target`, and `trash`. We redrew all nine on the grid and preferred the originals. New icons follow the grid.
+
+Icons render at 24 pixels in controls and 12 pixels beside small text. At other sizes, such as 18 or 22, art pixels land on uneven screen pixels. Every icon sets `shape-rendering="crispEdges"`, fills with `currentColor`, and is `aria-hidden` because its control carries the accessible name.
+
 ## Artwork menu
 
 The menu pairs a dense table with `ArtworkPreviewPanel`. The table holds titles and progress; the panel holds the preview, grid size, and palette. Neither side repeats what the other shows better.

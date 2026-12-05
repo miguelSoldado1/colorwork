@@ -58,7 +58,7 @@ export function ArtworkPreviewPanel({ level }: ArtworkPreviewPanelProps) {
           </Link>
 
           <Button aria-haspopup="dialog" onClick={() => setRevealing(true)} variant="ghost">
-            <Eye height={19} width={19} />
+            <Eye height={24} width={24} />
             See full artwork
           </Button>
 

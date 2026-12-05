@@ -196,7 +196,7 @@ export function RenameArtworkTitle({ editing, name, onEditingChange, onRename }:
         size="icon"
         variant="ghost"
       >
-        <Close height={18} width={18} />
+        <Close height={24} width={24} />
         <span className="hidden sm:inline">Cancel</span>
       </Button>
       <Button
@@ -207,7 +207,7 @@ export function RenameArtworkTitle({ editing, name, onEditingChange, onRename }:
         type="submit"
         variant="secondary"
       >
-        <Check height={18} width={18} />
+        <Check height={24} width={24} />
         <span className="hidden sm:inline">Save</span>
       </Button>
       {failed ? (

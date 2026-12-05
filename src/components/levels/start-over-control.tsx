@@ -34,7 +34,7 @@ export function StartOverControl({ level }: StartOverControlProps) {
           variant="destructiveGhost"
           {...triggerProps}
         >
-          <Reload height={19} width={19} />
+          <Reload height={24} width={24} />
           Start over
         </Button>
       </div>

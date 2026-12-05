@@ -31,7 +31,7 @@ export function ClearAchievementHistoryControl() {
   return (
     <div className="flex shrink-0 flex-col items-end gap-1.5">
       <Button aria-busy={clearing} disabled={clearing} onClick={clearHistory} size="compact" variant="destructiveGhost">
-        <Trash aria-hidden className="shrink-0" height={18} width={18} />
+        <Trash aria-hidden className="shrink-0" height={24} width={24} />
         Clear history
       </Button>
       {error ? (

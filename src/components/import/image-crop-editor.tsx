@@ -346,7 +346,7 @@ export function ImageCropEditor({
             size="compact"
             variant="ghost"
           >
-            <Rotate className="block" height={18} width={18} />
+            <Rotate className="block" height={24} width={24} />
           </Button>
         </fieldset>
 

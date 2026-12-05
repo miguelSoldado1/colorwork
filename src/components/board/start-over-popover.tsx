@@ -60,7 +60,7 @@ export function StartOverPopover({ onStartOver, painted }: StartOverPopoverProps
           labelProps.ref(node);
         }}
       >
-        <Reload height={22} width={22} />
+        <Reload height={24} width={24} />
       </Button>
       {tooltip}
 

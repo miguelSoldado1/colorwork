@@ -47,7 +47,7 @@ function PhotoToPixelArtRoute() {
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
                 <Button className="pr-6 pl-5" onClick={chooseImage} variant="primary">
-                  <ImagePlus aria-hidden height={18} width={18} />
+                  <ImagePlus aria-hidden height={24} width={24} />
                   Choose a photo
                 </Button>
                 <p className="pointer-fine:block hidden text-muted-foreground text-xs">

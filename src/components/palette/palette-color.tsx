@@ -40,7 +40,7 @@ export function PaletteColor({
         variant="secondary"
       >
         <span className="font-bold text-base leading-none">
-          {complete ? <Check className="block" height={20} width={20} /> : colorIndex + 1}
+          {complete ? <Check className="block" height={24} width={24} /> : colorIndex + 1}
         </span>
         {/* The swatch drains as its cells are filled, so the row doubles as ambient progress. */}
         <span

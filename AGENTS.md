@@ -26,6 +26,7 @@ Read [docs/design-notes.md](docs/design-notes.md) before changing product behavi
 - Use the shadcn-style semantic Tailwind colors in `src/styles/index.css`. Reserve `canvas` for the coloring surface and `canvas-edge` for its outline.
 - Do not use Tailwind's generic color palette for interface chrome without first adding an intentional semantic token. Ink computed against arbitrary puzzle swatches is the exception.
 - Prefer hairline borders and tone steps over heavy shadows. The board Canvas is the only lifted surface.
+- Draw interface icons on the 12 × 12 art-pixel grid described in `docs/design-notes.md` and render them only at 24 or 12 pixels.
 - Preserve accessible labels, pressed states, focus states, and touch-friendly control sizes.
 - Keep button labels unchanged while an action is pending. Use a separate indicator when the loading state needs to be visible.
 - Keep the tool rail horizontally scrollable above the board on phones and vertical beside it from `sm` upward.

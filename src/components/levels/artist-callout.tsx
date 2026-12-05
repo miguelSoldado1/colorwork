@@ -45,7 +45,7 @@ export function ArtistCallout() {
       inert={dismissed}
     >
       <span className="hidden size-12 shrink-0 place-items-center rounded-[3px] border border-border border-dashed text-muted-foreground sm:grid">
-        <Pencil aria-hidden height={22} width={22} />
+        <Pencil aria-hidden height={24} width={24} />
       </span>
       <div className="flex min-w-0 flex-1 flex-col sm:contents">
         <p className="min-w-0 flex-1 text-pretty text-muted-foreground text-sm leading-snug">
@@ -67,7 +67,7 @@ export function ArtistCallout() {
         type="button"
       >
         <span className="grid size-7 place-items-center rounded-md transition-[background-color,color,transform] duration-150 ease-out group-hover:bg-foreground/6 group-hover:text-foreground group-focus-visible:outline-2 group-focus-visible:outline-ring group-focus-visible:outline-offset-2 group-active:scale-[0.97]">
-          <Close aria-hidden height={16} width={16} />
+          <Close aria-hidden height={12} width={12} />
         </span>
       </button>
     </aside>

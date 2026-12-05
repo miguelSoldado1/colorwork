@@ -16,7 +16,7 @@ export function DownloadArtworkControl({ complete, puzzle }: DownloadArtworkCont
       onClick={() => downloadPuzzleArtwork(puzzle)}
       variant="secondary"
     >
-      <Download height={19} width={19} />
+      <Download height={24} width={24} />
       Download artwork
     </Button>
   );

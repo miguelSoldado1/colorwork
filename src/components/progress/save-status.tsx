@@ -14,7 +14,7 @@ export function SaveStatus({ status }: SaveStatusProps) {
         } ${status === "idle" ? "scale-95 opacity-0" : "scale-100 opacity-100"}`}
       >
         <span className={status === "saving" ? "animate-pulse motion-reduce:animate-none" : undefined}>
-          <Save height={16} width={16} />
+          <Save height={12} width={12} />
         </span>
         {status === "saving" ? <span className="sr-only">Saving</span> : null}
         {status === "saved" ? <span className="sr-only">Saved locally</span> : null}

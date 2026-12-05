@@ -26,7 +26,7 @@ export function DownloadArtworkButton({ complete, name, puzzle }: DownloadArtwor
         variant="ghost"
         {...triggerProps}
       >
-        <Download height={22} width={22} />
+        <Download height={24} width={24} />
       </Button>
       {tooltip}
     </>

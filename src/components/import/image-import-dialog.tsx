@@ -210,7 +210,7 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
             </p>
           </div>
           <Button aria-label="Cancel image import" className="shrink-0" onClick={onCancel} size="icon" variant="ghost">
-            <Close height={22} width={22} />
+            <Close height={24} width={24} />
           </Button>
         </div>
       </div>
@@ -243,7 +243,7 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
                 </div>
                 <div className={`${IMPORT_STAGE_FOOTER_CLASS} -ml-3 flex items-center`}>
                   <Button onClick={openCropEditor} ref={cropTriggerRef} size="compact" variant="ghost">
-                    <Target className="block shrink-0" height={17} width={17} />
+                    <Target className="block shrink-0" height={24} width={24} />
                     {crop ? "Edit crop" : "Adjust crop"}
                   </Button>
                 </div>
@@ -335,7 +335,7 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
               Cancel
             </Button>
             <Button onClick={applyCrop} variant="primary">
-              <Check className="block shrink-0" height={19} width={19} />
+              <Check className="block shrink-0" height={24} width={24} />
               Apply crop
             </Button>
           </>
@@ -355,7 +355,7 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
               Cancel
             </Button>
             <Button disabled={!puzzle} onClick={confirmPuzzle} variant="primary">
-              <Check className="block shrink-0" height={19} width={19} />
+              <Check className="block shrink-0" height={24} width={24} />
               Import artwork
             </Button>
           </>
@@ -429,7 +429,7 @@ function GridSizeField({ aspect, dimensionsLinked, onChange, onToggleLink, sourc
           size="icon"
           variant="ghost"
         >
-          {dimensionsLinked ? <Link height={19} width={19} /> : <Unlink height={19} width={19} />}
+          {dimensionsLinked ? <Link height={24} width={24} /> : <Unlink height={24} width={24} />}
         </Button>
         <NumberField
           label="Height"

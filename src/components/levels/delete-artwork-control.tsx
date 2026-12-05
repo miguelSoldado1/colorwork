@@ -37,7 +37,7 @@ export function DeleteArtworkControl({ level, onDeleted }: DeleteArtworkControlP
     <div className="grid *:col-start-1 *:row-start-1" {...rootProps}>
       <div className={CONFIRM_LAYER} data-hidden={confirming}>
         <Button className="w-full" tabIndex={confirming ? -1 : undefined} variant="destructiveGhost" {...triggerProps}>
-          <Trash height={19} width={19} />
+          <Trash height={24} width={24} />
           Delete artwork
         </Button>
       </div>
