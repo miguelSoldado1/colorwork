@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
 const DEFAULT_SOCIAL_IMAGE = {
-  alt: "Colorwork color-by-number board with a completed pixel art frog",
+  alt: "Colorwork color-by-number board with a pixel art character half painted and numbered cells left to color",
   path: "/social-preview.png",
 };
 
