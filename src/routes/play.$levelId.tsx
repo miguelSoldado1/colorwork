@@ -54,11 +54,12 @@ function playMetadata({ height, id, width }: PuzzleDefinition, name: string) {
   return {
     description: `Color ${name}, a ${width} by ${height} pixel art color-by-number puzzle, in your browser.`,
     path: `/play/${encodeURIComponent(id)}`,
+    socialImage: findLevel(id) && { alt: `${name} pixel art`, path: `/og/${encodeURIComponent(id)}.png` },
     title: `${name} - Colorwork`,
   };
 }
 
-export const prerenderPages = LEVELS.map((level) => playMetadata(level, level.name));
+export const prerenderPages = LEVELS.map((level) => ({ ...playMetadata(level, level.name), artwork: level }));
 
 function PlayRoute() {
   const { levelId } = Route.useParams();
