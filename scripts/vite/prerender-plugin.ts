@@ -3,31 +3,49 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, extname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { generateSW } from "workbox-build";
+import { renderSocialImage, type SocialImageArtwork } from "./social-image";
 import type { Plugin } from "vite";
 
 const SERVER_ENTRY = "src/entry-server.tsx";
 const SERVER_OUT_DIR = "dist-ssr";
-const SITE_URL = "https://www.playcolorwork.com";
 const SHELL_FILE = "_shell.html";
 const ROOT_ELEMENT = '<div id="root"></div>';
 const TITLE_ELEMENT = /<title>[^<]*<\/title>/;
 const HASHED_ASSET = /^assets\//;
 const FILE_PATH = /\.\w+$/;
 
+interface SocialImage {
+  alt: string;
+  path: string;
+}
+
 interface PrerenderedPage {
   description: string;
   path: string;
+  socialImage?: SocialImage;
   title: string;
 }
 
-interface ServerEntry {
-  prerenderPages: () => Promise<(PrerenderedPage & { html: string })[]>;
+interface RenderPageHtmlOptions {
+  appHtml: string;
+  page: PrerenderedPage;
+  siteUrl: string;
+  template: string;
 }
 
-export function renderPageHtml(template: string, page: PrerenderedPage, appHtml: string) {
-  const canonicalUrl = new URL(page.path, SITE_URL).toString();
+interface PrerenderPluginOptions {
+  siteUrl: string;
+}
+
+interface ServerEntry {
+  prerenderPages: () => Promise<(PrerenderedPage & { artwork?: SocialImageArtwork; html: string })[]>;
+}
+
+export function renderPageHtml({ appHtml, page, siteUrl, template }: RenderPageHtmlOptions) {
+  const canonicalUrl = new URL(page.path, siteUrl).toString();
   let html = replaceOnce(template, ROOT_ELEMENT, `<div id="root">${appHtml}</div>`);
   html = replaceOnce(html, TITLE_ELEMENT, `<title>${escapeHtml(page.title)}</title>`);
+  const socialImageTags = page.socialImage ? socialImageMetaTags(page.socialImage, siteUrl) : [];
 
   for (const [attribute, key, content] of [
     ["name", "description", page.description],
@@ -36,6 +54,7 @@ export function renderPageHtml(template: string, page: PrerenderedPage, appHtml:
     ["property", "og:url", canonicalUrl],
     ["name", "twitter:title", page.title],
     ["name", "twitter:description", page.description],
+    ...socialImageTags,
   ] as const) {
     html = replaceOnce(
       html,
@@ -47,7 +66,7 @@ export function renderPageHtml(template: string, page: PrerenderedPage, appHtml:
   return replaceOnce(html, "</head>", `  <link href="${escapeHtml(canonicalUrl)}" rel="canonical">\n  </head>`);
 }
 
-export function prerenderPlugin() {
+export function prerenderPlugin({ siteUrl }: PrerenderPluginOptions) {
   let root = "";
   let outDir = "";
 
@@ -68,14 +87,19 @@ export function prerenderPlugin() {
             (await entry.prerenderPages()).map(async (page) => {
               const file = resolve(outDir, page.path === "/" ? "index.html" : `.${page.path}.html`);
               await mkdir(dirname(file), { recursive: true });
-              await writeFile(file, renderPageHtml(template, page, page.html));
+              if (page.artwork && page.socialImage) {
+                const image = resolve(outDir, `.${page.socialImage.path}`);
+                await mkdir(dirname(image), { recursive: true });
+                await writeFile(image, renderSocialImage(page.artwork));
+              }
+              await writeFile(file, renderPageHtml({ appHtml: page.html, page, siteUrl, template }));
             })
           );
 
           await generateSW({
             dontCacheBustURLsMatching: HASHED_ASSET,
             globDirectory: outDir,
-            globIgnores: ["social-preview.png"],
+            globIgnores: ["og/**", "social-preview.png"],
             globPatterns: ["**/*.{css,html,ico,js,png,svg,webmanifest,woff2}"],
             inlineWorkboxRuntime: true,
             navigateFallback: `/${SHELL_FILE}`,
@@ -115,6 +139,16 @@ export function prerenderPlugin() {
     },
     name: "prerender",
   } satisfies Plugin;
+}
+
+function socialImageMetaTags({ alt, path }: SocialImage, siteUrl: string) {
+  const url = new URL(path, siteUrl).toString();
+  return [
+    ["property", "og:image", url],
+    ["property", "og:image:alt", alt],
+    ["name", "twitter:image", url],
+    ["name", "twitter:image:alt", alt],
+  ] as const;
 }
 
 function replaceOnce(html: string, pattern: string | RegExp, replacement: string) {

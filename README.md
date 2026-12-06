@@ -18,7 +18,7 @@ pnpm exec playwright install chromium firefox webkit
 ```
 
 The artwork menu is available at `/`. Selecting an artwork opens its board at `/play/$levelId`.
-Production builds also generate a static XML sitemap at `/sitemap.xml` and a matching `/robots.txt` from the built-in puzzle files. On Vercel, the sitemap uses `VERCEL_PROJECT_PRODUCTION_URL`; set `SITE_URL` when building outside Vercel.
+Production builds also generate a static XML sitemap at `/sitemap.xml` and a matching `/robots.txt` from the built-in puzzle files. The sitemap, canonical links and social tags use `VERCEL_PROJECT_PRODUCTION_URL` on Vercel; set `SITE_URL` when building outside Vercel.
 Sitemap `lastmod` dates live in `scripts/vite/sitemap-plugin.ts`. Existing pages use the fixed `2026-09-06` baseline. Keep that baseline unchanged. Artwork pages with an `addedOn` use that date. Add a `YYYY-MM-DD` override for other new pages and for significantly updated ones. When artwork is added or removed, also update the homepage (`/`) override. Pages without an override use the baseline; deployments and player progress do not change dates.
 The static application shell contains the default search and social metadata. The social preview image is served from `/social-preview.png`. Built-in artwork routes set their own title, description, and canonical URL after the application loads.
 

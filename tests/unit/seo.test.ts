@@ -18,7 +18,7 @@ describe("search and social metadata", () => {
     expect(html).toContain('name="twitter:card"');
     expect(html).toContain('name="twitter:image"');
     expect(html).toContain('type="application/ld+json"');
-    expect(html).toContain("https://www.playcolorwork.com/social-preview.png");
+    expect(html).toContain("%VITE_SITE_URL%/social-preview.png");
   });
 
   it("uses a 1200 by 630 PNG social image", () => {

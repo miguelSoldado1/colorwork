@@ -1,16 +1,28 @@
 import { useEffect } from "react";
 
-const SITE_URL = "https://www.playcolorwork.com";
+const DEFAULT_SOCIAL_IMAGE = {
+  alt: "Colorwork color-by-number board with a completed pixel art frog",
+  path: "/social-preview.png",
+};
+
+interface SocialImage {
+  alt: string;
+  path: string;
+}
 
 interface PageMetadata {
   description: string;
   path: string;
+  socialImage?: SocialImage;
   title: string;
 }
 
-export function usePageMetadata({ description, path, title }: PageMetadata) {
+export function usePageMetadata({ description, path, socialImage, title }: PageMetadata) {
+  const { alt: imageAlt, path: imagePath } = socialImage ?? DEFAULT_SOCIAL_IMAGE;
+
   useEffect(() => {
-    const canonicalUrl = new URL(path, SITE_URL).toString();
+    const canonicalUrl = new URL(path, import.meta.env.VITE_SITE_URL).toString();
+    const imageUrl = new URL(imagePath, import.meta.env.VITE_SITE_URL).toString();
 
     document.title = title;
     setMetaContent("name", "description", description);
@@ -19,8 +31,12 @@ export function usePageMetadata({ description, path, title }: PageMetadata) {
     setMetaContent("property", "og:url", canonicalUrl);
     setMetaContent("name", "twitter:title", title);
     setMetaContent("name", "twitter:description", description);
+    setMetaContent("property", "og:image", imageUrl);
+    setMetaContent("property", "og:image:alt", imageAlt);
+    setMetaContent("name", "twitter:image", imageUrl);
+    setMetaContent("name", "twitter:image:alt", imageAlt);
     setCanonicalUrl(canonicalUrl);
-  }, [description, path, title]);
+  }, [description, imageAlt, imagePath, path, title]);
 }
 
 function setMetaContent(attribute: "name" | "property", key: string, content: string) {
