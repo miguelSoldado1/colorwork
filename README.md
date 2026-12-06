@@ -92,4 +92,4 @@ Run the desktop and mobile Safari/WebKit smoke projects with:
 pnpm test:browser --project=webkit-smoke --project=webkit-mobile-smoke
 ```
 
-Set `VITE_DEBUG=1` when starting the development server to show a development-only fill control. It can temporarily complete the current board and restore the preceding progress. Production builds never include the control.
+Set `VITE_DEBUG=1` to show a debug fill control in the development server or in a build. It can temporarily complete the current board and restore the preceding progress. Builds without `VITE_DEBUG` never include the control.

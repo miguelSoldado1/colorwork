@@ -10,10 +10,9 @@ import { resolveSiteUrl } from "./scripts/vite/site-url";
 import { sitemapPlugin } from "./scripts/vite/sitemap-plugin";
 
 // https://vite.dev/config/
-export default defineConfig(({ command, mode }) => {
+export default defineConfig(({ mode }) => {
   const fileEnv = loadEnv(mode, process.cwd(), "VITE_");
-  const debugFillEnabled =
-    command === "serve" && (process.env.VITE_DEBUG !== undefined || fileEnv.VITE_DEBUG !== undefined);
+  const debugFillEnabled = process.env.VITE_DEBUG !== undefined || fileEnv.VITE_DEBUG !== undefined;
   const siteUrl = resolveSiteUrl();
 
   return {
