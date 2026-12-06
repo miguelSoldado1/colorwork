@@ -5,11 +5,12 @@ import { renderPageHtml } from "../../scripts/vite/prerender-plugin";
 
 it("renders a page into the shell with its own head tags", () => {
   const template = readFileSync(resolve(import.meta.dirname, "../../index.html"), "utf8");
-  const html = renderPageHtml(
+  const html = renderPageHtml({
+    appHtml: "<main></main>",
+    page: { description: 'Say "hi" & <go>', path: "/a", title: "A <page>" },
+    siteUrl: "https://www.playcolorwork.com",
     template,
-    { description: 'Say "hi" & <go>', path: "/a", title: "A <page>" },
-    "<main></main>"
-  );
+  });
 
   expect(html).toContain('<div id="root"><main></main></div>');
   expect(html).toContain("<title>A &lt;page&gt;</title>");

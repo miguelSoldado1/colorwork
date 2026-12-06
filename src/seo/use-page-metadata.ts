@@ -1,7 +1,5 @@
 import { useEffect } from "react";
 
-const SITE_URL = "https://www.playcolorwork.com";
-
 interface PageMetadata {
   description: string;
   path: string;
@@ -10,7 +8,7 @@ interface PageMetadata {
 
 export function usePageMetadata({ description, path, title }: PageMetadata) {
   useEffect(() => {
-    const canonicalUrl = new URL(path, SITE_URL).toString();
+    const canonicalUrl = new URL(path, import.meta.env.VITE_SITE_URL).toString();
 
     document.title = title;
     setMetaContent("name", "description", description);

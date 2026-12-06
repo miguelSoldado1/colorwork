@@ -8,8 +8,6 @@ const QUOTED_PROPERTY = (property: string) =>
   new RegExp(`^[ \\t]+${property}:[ \\t]*("(?:\\\\.|[^"\\\\])*")[ \\t]*,?[ \\t]*$`, "m");
 const SITEMAP_NAMESPACE = "http://www.sitemaps.org/schemas/sitemap/0.9";
 const CATALOG_ORDER_PATTERN = /^\s*catalogOrder:\s*(\d+)[ \t]*,?[ \t]*$/m;
-const URL_PROTOCOL_PATTERN = /^[a-z][a-z\d+.-]*:\/\//i;
-const LOCAL_SITE_URL = "http://localhost:4173";
 
 // Keep this baseline fixed; add overrides for undated new pages or significantly updated ones.
 // Adding or removing artwork also needs a homepage override.
@@ -73,28 +71,20 @@ Sitemap: ${siteUrl}/sitemap.xml
 }
 
 interface SitemapPluginOptions {
-  siteUrl?: string;
+  siteUrl: string;
 }
 
-export function sitemapPlugin(options: SitemapPluginOptions) {
+export function sitemapPlugin({ siteUrl }: SitemapPluginOptions) {
   let root: string | undefined;
-  let siteUrl: string | undefined;
 
   return {
     apply: "build",
     configResolved(config) {
       ({ root } = config);
-      siteUrl = normalizeSiteUrl(
-        options.siteUrl ??
-          process.env.VERCEL_PROJECT_PRODUCTION_URL ??
-          process.env.SITE_URL ??
-          process.env.VERCEL_URL ??
-          LOCAL_SITE_URL
-      );
     },
     generateBundle() {
-      if (!(root && siteUrl)) {
-        throw new Error("[sitemap] Vite project root and site URL must be resolved.");
+      if (!root) {
+        throw new Error("[sitemap] Vite project root must be resolved.");
       }
 
       this.emitFile({
@@ -154,17 +144,6 @@ function parseQuotedProperty(rawValue: string, property: string, fileName: strin
 
 function comparePuzzleEntries(first: SitemapPuzzle, second: SitemapPuzzle) {
   return first.catalogOrder - second.catalogOrder || first.id.localeCompare(second.id);
-}
-
-function normalizeSiteUrl(value: string) {
-  const withProtocol = URL_PROTOCOL_PATTERN.test(value) ? value : `https://${value}`;
-  const url = new URL(withProtocol);
-
-  if (url.protocol !== "http:" && url.protocol !== "https:") {
-    throw new Error(`[sitemap] Site URL must use http or https: ${value}`);
-  }
-
-  return url.origin;
 }
 
 function escapeXml(value: string) {
