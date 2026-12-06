@@ -75,7 +75,11 @@ function showUpdateToast(worker: ServiceWorker) {
       window.location.reload();
       return;
     }
-    navigator.serviceWorker.addEventListener("controllerchange", () => window.location.reload(), { once: true });
+    worker.addEventListener("statechange", () => {
+      if (worker.state === "activated") {
+        window.location.reload();
+      }
+    });
     worker.postMessage({ type: "SKIP_WAITING" });
   }
 
