@@ -290,8 +290,10 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
   async function renameArtwork(nextName: string) {
     await renameImportedPuzzle(puzzle.id, nextName);
     persistedArtworkNameRef.current = nextName;
-    if (routeLeftRef.current) {
-      queryClient.setQueryData(artworkQueryKeys.definition(puzzle.id), (cachedPuzzle) =>
+    const definitionKey = artworkQueryKeys.definition(puzzle.id);
+    const boardReopened = Boolean(queryClient.getQueryCache().find({ queryKey: definitionKey })?.getObserversCount());
+    if (routeLeftRef.current && !boardReopened) {
+      queryClient.setQueryData(definitionKey, (cachedPuzzle) =>
         cachedPuzzle ? { ...cachedPuzzle, name: nextName } : cachedPuzzle
       );
     }
