@@ -81,27 +81,11 @@ export function createColoringBoard({
 
   // Puzzle-sized bitmap layers keep per-pixel work out of the main display canvas.
   const totalByColor = countTargetPixelsByColor(puzzle);
-  const paintedLayer = document.createElement("canvas");
-  paintedLayer.width = puzzle.width;
-  paintedLayer.height = puzzle.height;
-  const paintedContext = getCanvasContext(paintedLayer);
-  const paintedImage = paintedContext.createImageData(puzzle.width, puzzle.height);
   const paletteRgba = puzzle.palette.map(parseHexColor);
-  const targetLayer = document.createElement("canvas");
-  targetLayer.width = puzzle.width;
-  targetLayer.height = puzzle.height;
-  const targetContext = getCanvasContext(targetLayer);
-  const targetImage = targetContext.createImageData(puzzle.width, puzzle.height);
-  const selectionLayer = document.createElement("canvas");
-  selectionLayer.width = puzzle.width;
-  selectionLayer.height = puzzle.height;
-  const selectionContext = getCanvasContext(selectionLayer);
-  const selectionImage = selectionContext.createImageData(puzzle.width, puzzle.height);
-  const missingLayer = document.createElement("canvas");
-  missingLayer.width = puzzle.width;
-  missingLayer.height = puzzle.height;
-  const missingContext = getCanvasContext(missingLayer);
-  const missingImage = missingContext.createImageData(puzzle.width, puzzle.height);
+  const { context: paintedContext, image: paintedImage, layer: paintedLayer } = createBitmapLayer(puzzle);
+  const { context: targetContext, image: targetImage, layer: targetLayer } = createBitmapLayer(puzzle);
+  const { context: selectionContext, image: selectionImage, layer: selectionLayer } = createBitmapLayer(puzzle);
+  const { context: missingContext, image: missingImage, layer: missingLayer } = createBitmapLayer(puzzle);
 
   // Build the static grayscale target shared by the minimap and the board's faint guide, then
   // restore any existing painted pixels.
@@ -124,6 +108,13 @@ export function createColoringBoard({
   let selectedColor = initialSelectedColor;
   let selectedTool = initialTool;
   let deferredTool: ColoringTool | undefined;
+  let colorAdvanceTimer: ReturnType<typeof setTimeout> | undefined;
+  let colorAdvanceHeld = false;
+
+  let showGrid = initialGridVisible;
+  let showNumbers = initialNumbersVisible;
+  let highlightMissing = initialHighlightMissing;
+
   let geometry = {
     cellSize: 1,
     height: puzzle.height,
@@ -139,25 +130,23 @@ export function createColoringBoard({
   let availableViewportHeight = 1;
   let fitScale = 1;
   let zoom = 1;
-  let showGrid = initialGridVisible;
-  let showNumbers = initialNumbersVisible;
-  let highlightMissing = initialHighlightMissing;
   let cameraIsSettled = true;
   let wheelSettleTimer: number | undefined;
-  let frameId: number | undefined;
-  let progressFrameId: number | undefined;
-  let colorAdvanceTimer: ReturnType<typeof setTimeout> | undefined;
-  let colorAdvanceHeld = false;
+
   let activePointerId: number | undefined;
   let activeOverviewPointerId: number | undefined;
   const activeTouchPointers = new Map<number, PointerPosition>();
   let pendingTouch: PendingTouch | undefined;
   let pinchGesture: PinchGesture | undefined;
   let touchGestureWasPinch = false;
-  let keyboardCell: Cell | undefined;
-  let keyboardFocused = false;
   let previousCell: Cell | undefined;
   let previousPointerPosition: PointerPosition | undefined;
+
+  let keyboardCell: Cell | undefined;
+  let keyboardFocused = false;
+
+  let frameId: number | undefined;
+  let progressFrameId: number | undefined;
   let destroyed = false;
 
   function rebuildSelectionLayer() {
@@ -1373,6 +1362,15 @@ export function createColoringBoard({
 }
 
 // Low-level canvas and pixel helpers.
+function createBitmapLayer(puzzle: PuzzleDefinition) {
+  const layer = document.createElement("canvas");
+  layer.width = puzzle.width;
+  layer.height = puzzle.height;
+  const context = getCanvasContext(layer);
+  const image = context.createImageData(puzzle.width, puzzle.height);
+  return { context, image, layer };
+}
+
 function getDevicePixelRatio() {
   return Math.min(window.devicePixelRatio || 1, 3);
 }
