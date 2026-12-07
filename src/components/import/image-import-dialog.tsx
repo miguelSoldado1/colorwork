@@ -67,6 +67,7 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
   const paletteMaximum = Math.min(MAX_PALETTE_SIZE, Math.max(MIN_PALETTE_SIZE, detectedColorCount));
   const paletteSize = Math.min(requestedPaletteSize, paletteMaximum);
   const resultGrid = cropDraft?.grid ?? { height, width };
+  const previewCrop = getPreviewCrop(crop, cropOriginal);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -92,7 +93,7 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
     const timeout = window.setTimeout(() => {
       try {
         const preview = createImageImportPreview(source, {
-          crop,
+          crop: previewCrop,
           height,
           name: initialName,
           paletteSize: requestedPaletteSize,
@@ -108,7 +109,7 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
     return () => {
       window.clearTimeout(timeout);
     };
-  }, [crop, height, initialName, requestedPaletteSize, source, width]);
+  }, [previewCrop, height, initialName, requestedPaletteSize, source, width]);
 
   useEffect(() => {
     if (editingCrop) {
@@ -369,6 +370,14 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
       </div>
     </dialog>
   );
+}
+
+function getPreviewCrop(crop: ImageCrop | undefined, cropOriginal: boolean) {
+  if (crop || cropOriginal) {
+    return crop;
+  }
+
+  return DEFAULT_IMAGE_CROP;
 }
 
 interface GridSizeFieldProps {
