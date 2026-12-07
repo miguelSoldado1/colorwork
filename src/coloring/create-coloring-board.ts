@@ -43,6 +43,10 @@ const MAX_ZOOM = 32;
 const MIN_ZOOM = 1;
 const TOUCH_PAINT_THRESHOLD = 6;
 const ZOOM_STEP = 1.8;
+const WHEEL_ZOOM_SPEED = 0.01;
+const MAX_WHEEL_DELTA = 40;
+const WHEEL_LINE_HEIGHT = 16;
+const WHEEL_SETTLE_DELAY = 150;
 const CELL_EDGE_EPSILON = 0.000_001;
 const MAX_CELL_SNAP_LOSS = 0.1;
 
@@ -139,6 +143,7 @@ export function createColoringBoard({
   let showNumbers = initialNumbersVisible;
   let highlightMissing = initialHighlightMissing;
   let cameraIsSettled = true;
+  let wheelSettleTimer: number | undefined;
   let frameId: number | undefined;
   let progressFrameId: number | undefined;
   let colorAdvanceTimer: ReturnType<typeof setTimeout> | undefined;
@@ -253,13 +258,23 @@ export function createColoringBoard({
   }
 
   function zoomAt(factor: number, screenX = viewportWidth / 2, screenY = viewportHeight / 2) {
+    if (!applyZoom(factor, screenX, screenY)) {
+      return;
+    }
+
+    snapCameraToGrid();
+    cameraIsSettled = true;
+    scheduleRender();
+  }
+
+  function applyZoom(factor: number, screenX: number, screenY: number) {
     const worldX = (screenX - geometry.x) / geometry.cellSize;
     const worldY = (screenY - geometry.y) / geometry.cellSize;
     const previousViewportWidth = viewportWidth;
     const previousViewportHeight = viewportHeight;
     const nextZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom * factor));
     if (nextZoom === zoom) {
-      return;
+      return false;
     }
 
     zoom = nextZoom;
@@ -270,9 +285,30 @@ export function createColoringBoard({
     cameraX = worldX - (resizedScreenX - viewportWidth / 2) / nextCellSize;
     cameraY = worldY - (resizedScreenY - viewportHeight / 2) / nextCellSize;
     updateGeometry();
+    return true;
+  }
+
+  function settleWheelZoom() {
+    wheelSettleTimer = undefined;
     snapCameraToGrid();
     cameraIsSettled = true;
     scheduleRender();
+  }
+
+  function handleWheel(event: WheelEvent) {
+    event.preventDefault();
+    const pixelDelta = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? event.deltaY * WHEEL_LINE_HEIGHT : event.deltaY;
+    const clampedDelta = Math.min(MAX_WHEEL_DELTA, Math.max(-MAX_WHEEL_DELTA, pixelDelta));
+    const factor = Math.exp(-clampedDelta * WHEEL_ZOOM_SPEED);
+    const bounds = canvas.getBoundingClientRect();
+    if (!applyZoom(factor, event.clientX - bounds.left, event.clientY - bounds.top)) {
+      return;
+    }
+
+    cameraIsSettled = false;
+    scheduleRender();
+    clearTimeout(wheelSettleTimer);
+    wheelSettleTimer = window.setTimeout(settleWheelZoom, WHEEL_SETTLE_DELAY);
   }
 
   function getPinchGesture() {
@@ -1259,6 +1295,7 @@ export function createColoringBoard({
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(container);
   resizeObserver.observe(overviewCanvas);
+  container.addEventListener("wheel", handleWheel, { passive: false });
   canvas.addEventListener("pointerdown", handlePointerDown);
   canvas.addEventListener("pointermove", handlePointerMove);
   canvas.addEventListener("pointerup", finishPointer);
@@ -1281,6 +1318,8 @@ export function createColoringBoard({
       destroyed = true;
       cancelColorAdvance();
       resizeObserver.disconnect();
+      clearTimeout(wheelSettleTimer);
+      container.removeEventListener("wheel", handleWheel);
       canvas.removeEventListener("pointerdown", handlePointerDown);
       canvas.removeEventListener("pointermove", handlePointerMove);
       canvas.removeEventListener("pointerup", finishPointer);

@@ -95,6 +95,7 @@ export function ControlsSheet({ colorCount }: ControlsSheetProps) {
             </Group>
             <Group title="Pointer">
               <Row gesture="Middle-click" label="Pick a cell's color" />
+              <Row gesture="Scroll" label="Zoom" />
               <Row gesture="Pinch" label="Zoom and move" />
               <Row gesture="Drag overview" label="Move around" />
             </Group>
