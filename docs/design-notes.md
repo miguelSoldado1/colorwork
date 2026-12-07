@@ -44,7 +44,7 @@ Because it's sticky rather than fixed, it settles under the footer at the bottom
 
 Import starts from the menu, saves the puzzle to IndexedDB, and opens it through the normal board route. Menu components read progress through `describeLevel` and never touch storage or raw pixel arrays directly.
 
-New imports default to about 10,000 cells. They used to start at the 65,536-cell limit, and most players never lowered it. In November 2026 only about one started import in six got finished, while small catalog pieces almost always did. Players who want more detail can still turn the grid up. With the aspect ratio locked, the grid stops at the artwork's native resolution so we don't split art pixels into identical cells.
+New imports default to about 10,000 cells. They used to start at the 65,536-cell limit, and most players never lowered it. Players who want more detail can still turn the grid up. With the aspect ratio locked, the grid stops at the artwork's native resolution so we don't split art pixels into identical cells.
 
 Most imports are phone photos, but pixel art has to stay faithful to its pixels and palette. Pixel art opens at its native resolution, or a whole fraction of it near the cell budget, so each cell covers whole art pixels. Sources with up to 32 colors keep every color instead of capping at the default 16.
 
