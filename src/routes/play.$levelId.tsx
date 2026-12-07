@@ -125,6 +125,7 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
   const queryClient = useQueryClient();
   const overviewCanvasRef = useRef<HTMLCanvasElement>(null);
   const persistedArtworkNameRef = useRef(puzzle.name);
+  const routeLeftRef = useRef(false);
   const [artworkName, setArtworkName] = useState(puzzle.name);
   const [renaming, setRenaming] = useState(false);
   const [selectedTool, setSelectedTool] = useState<ColoringTool>("pencil");
@@ -164,8 +165,10 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
 
   useEffect(() => progressSaver.connect(), [progressSaver]);
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    routeLeftRef.current = false;
+    return () => {
+      routeLeftRef.current = true;
       const nextName = persistedArtworkNameRef.current;
       if (nextName === puzzle.name) {
         return;
@@ -176,9 +179,8 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
       queryClient.setQueryData(artworkQueryKeys.definition(puzzle.id), (cachedPuzzle) =>
         cachedPuzzle ? { ...cachedPuzzle, name: nextName } : cachedPuzzle
       );
-    },
-    [puzzle.id, puzzle.name, queryClient]
-  );
+    };
+  }, [puzzle.id, puzzle.name, queryClient]);
 
   useEffect(() => {
     saveUserPreferences(preferences);
@@ -288,6 +290,11 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
   async function renameArtwork(nextName: string) {
     await renameImportedPuzzle(puzzle.id, nextName);
     persistedArtworkNameRef.current = nextName;
+    if (routeLeftRef.current) {
+      queryClient.setQueryData(artworkQueryKeys.definition(puzzle.id), (cachedPuzzle) =>
+        cachedPuzzle ? { ...cachedPuzzle, name: nextName } : cachedPuzzle
+      );
+    }
     setArtworkName(nextName);
     queryClient.setQueryData(artworkDescriptionsQueryOptions().queryKey, (levels) =>
       levels?.map((level) =>
