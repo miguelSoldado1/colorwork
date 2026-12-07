@@ -23,11 +23,11 @@ export function DeleteArtworkControl({ level, onDeleted }: DeleteArtworkControlP
       // The artwork goes first so a failed progress delete leaves an unreachable record, not a reset board.
       onConfirm: async () => {
         await deleteImportedPuzzle(level.puzzle.id);
+        queryClient.removeQueries({ queryKey: artworkQueryKeys.definition(level.puzzle.id) });
         checkAndShowAchievementUnlocks(evaluateImportedPuzzleAchievements);
         await clearPuzzleProgress(level.puzzle);
       },
       onDone: async () => {
-        queryClient.removeQueries({ queryKey: artworkQueryKeys.definition(level.puzzle.id) });
         await queryClient.invalidateQueries({ queryKey: artworkQueryKeys.descriptions });
         onDeleted();
       },
