@@ -40,6 +40,7 @@ interface ImageImportDialogProps {
 }
 
 export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: ImageImportDialogProps) {
+  const cropDraftRef = useRef<CropDraft>(undefined);
   const cropTriggerRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const previewRef = useRef<HTMLCanvasElement>(null);
@@ -162,23 +163,30 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
   }
 
   function openCropEditor() {
+    cropDraftRef.current = undefined;
     setCropDraft(undefined);
     setEditingCrop(true);
   }
 
+  function changeCropDraft(draft: CropDraft) {
+    cropDraftRef.current = draft;
+    setCropDraft(draft);
+  }
+
   function applyCrop() {
     closeCropEditor();
-    if (!cropDraft) {
+    const draft = cropDraftRef.current;
+    if (!draft) {
       return;
     }
 
     setPuzzle(null);
     setProcessingError("");
-    setWidth(cropDraft.grid.width);
-    setHeight(cropDraft.grid.height);
-    setCropAspect(cropDraft.aspect);
-    setCropOriginal(cropDraft.original);
-    setCrop(cropDraft.crop);
+    setWidth(draft.grid.width);
+    setHeight(draft.grid.height);
+    setCropAspect(draft.aspect);
+    setCropOriginal(draft.original);
+    setCrop(draft.crop);
   }
 
   function downloadCurrentPuzzle() {
@@ -230,7 +238,7 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
               initialAspect={cropAspect}
               initialCrop={crop ?? DEFAULT_IMAGE_CROP}
               initialOriginal={cropOriginal}
-              onDraftChange={setCropDraft}
+              onDraftChange={changeCropDraft}
               source={source}
             />
           ) : (

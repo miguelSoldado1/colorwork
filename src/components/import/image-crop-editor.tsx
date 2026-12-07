@@ -137,7 +137,6 @@ export function ImageCropEditor({
 
     animationFrameRef.current = window.requestAnimationFrame(() => {
       animationFrameRef.current = undefined;
-      reportDraft(cropRef.current, aspectRef.current);
       setCrop(cropRef.current);
     });
   }
@@ -156,6 +155,7 @@ export function ImageCropEditor({
 
   function updateCropBeforeRender(nextCrop: ImageCrop) {
     cropRef.current = constrainImageCrop(nextCrop, source, aspectRef.current);
+    reportDraft(cropRef.current, aspectRef.current);
     scheduleCropRender();
   }
 
