@@ -26,6 +26,7 @@ export function useImageImport() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const latestOpenRef = useRef(0);
   const [source, setSource] = useState<ImageImportSource | null>(null);
   const [error, setError] = useState("");
 
@@ -34,6 +35,8 @@ export function useImageImport() {
   }
 
   async function openImage(file: File) {
+    latestOpenRef.current += 1;
+    const openId = latestOpenRef.current;
     setError("");
     if (!isSupportedImageFile(file)) {
       return setError("Choose a PNG, JPG, or WebP image.");
@@ -43,6 +46,10 @@ export function useImageImport() {
     }
 
     const bitmapResult = await tryCatch(createImageBitmap(file));
+    if (openId !== latestOpenRef.current) {
+      bitmapResult.data?.close();
+      return;
+    }
     if (bitmapResult.error) {
       return setError("That image couldn't be opened. Try a PNG, JPG, or WebP file.");
     }
