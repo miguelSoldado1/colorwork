@@ -882,7 +882,9 @@ export function createColoringBoard({
 
   function handleCanvasFocus() {
     keyboardFocused = true;
-    keepKeyboardCellVisible(getKeyboardCell());
+    if (canvas.matches(":focus-visible")) {
+      keepKeyboardCellVisible(getKeyboardCell());
+    }
     scheduleRender();
   }
 
@@ -984,13 +986,17 @@ export function createColoringBoard({
     }
 
     activePointerId = event.pointerId;
+    const cell = eventToCell(event);
+    if (cell) {
+      keyboardCell = cell;
+    }
     if (selectedTool === "pan") {
       cameraIsSettled = false;
       previousPointerPosition = { x: event.clientX, y: event.clientY };
       canvas.style.cursor = "grabbing";
     } else {
       pendingTouch = {
-        cell: eventToCell(event),
+        cell,
         start: { x: event.clientX, y: event.clientY },
       };
     }
