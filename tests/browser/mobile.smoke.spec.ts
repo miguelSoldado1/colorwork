@@ -8,7 +8,7 @@ const PAINTED_ANY = /[1-9][0-9]* of 16 pixels painted/;
 const ZOOMED_IN = /^1\.8/;
 const FIXTURE = {
   buffer: Buffer.from(
-    "iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAFklEQVR4nGOIrvn1H4Q/Ho8GYwbSBQAv3i8R9w9IPAAAAABJRU5ErkJggg==",
+    "iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAG0lEQVR42mOIrvn1H4Y/Ho/+z4DMwS0A44AwACPALxHrkF2UAAAAAElFTkSuQmCC",
     "base64"
   ),
   mimeType: "image/png",

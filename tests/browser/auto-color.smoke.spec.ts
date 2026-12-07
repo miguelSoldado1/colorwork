@@ -17,7 +17,7 @@ for (const input of ["mouse", "touch"] as const) {
       await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
       await page.clock.pauseAt(new Date("2026-01-01T00:00:01Z"));
 
-      await page.keyboard.press("Space");
+      await page.keyboard.press("Enter");
       await page.clock.runFor(249);
       await expect(palette.nth(0)).toHaveAttribute("aria-pressed", "true");
       await page.clock.runFor(1);
@@ -25,7 +25,7 @@ for (const input of ["mouse", "touch"] as const) {
 
       // Click the same swatch during its pause: React must still deliver the selection.
       await page.keyboard.press("ArrowRight");
-      await page.keyboard.press("Space");
+      await page.keyboard.press("Enter");
       await palette.nth(1).dispatchEvent("click");
       await page.clock.runFor(300);
       await expect(palette.nth(1)).toHaveAttribute("aria-pressed", "true");
@@ -33,14 +33,14 @@ for (const input of ["mouse", "touch"] as const) {
       // A different manual selection also takes precedence over the scheduled next color.
       await page.keyboard.press("3");
       await page.keyboard.press("ArrowRight");
-      await page.keyboard.press("Space");
+      await page.keyboard.press("Enter");
       await page.keyboard.press("1");
       await page.clock.runFor(300);
       await expect(palette.nth(0)).toHaveAttribute("aria-pressed", "true");
 
       await page.keyboard.press("4");
       await page.keyboard.press("ArrowRight");
-      await page.keyboard.press("Space");
+      await page.keyboard.press("Enter");
       await page.clock.runFor(16);
       await expect(page.getByRole("status").filter({ hasText: COMPLETE })).toBeAttached();
       await expect(palette.nth(3)).toHaveAttribute("aria-pressed", "true");

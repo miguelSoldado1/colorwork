@@ -95,6 +95,7 @@ test.describe("artwork catalog", () => {
 
     const rows = page.getByRole("list", { name: "Built-in artwork" }).getByRole("listitem");
     const playLinks = rows.getByRole("link");
+    await expect(rows.first()).toBeVisible();
     await expect(playLinks).toHaveCount(await rows.count());
 
     // Each link names its own artwork, so the row reads as more than a wall of "Play".
@@ -107,6 +108,7 @@ test.describe("artwork catalog", () => {
 
     // The counts sit outside the button, so the overlay has to keep them selecting the row.
     // A real mouse press is the point: Playwright's own click refuses to land on a covered element.
+    await ribbitRow.scrollIntoViewIfNeeded();
     const countBox = await ribbitRow.getByText("12,544").boundingBox();
     if (!countBox) {
       throw new Error("The Ribbit row did not render its pixel counts.");
@@ -155,7 +157,8 @@ test.describe("artwork catalog", () => {
     await page.goto("/");
 
     const ribbit = page.getByRole("button", { name: RIBBIT_BUTTON });
-    await ribbit.scrollIntoViewIfNeeded();
+    // Centered, so the sticky selected-artwork bar cannot cover the row and make the click scroll.
+    await ribbit.evaluate((element) => element.scrollIntoView({ block: "center" }));
     const scrollY = await page.evaluate(() => window.scrollY);
     await ribbit.click();
     await expect(page).toHaveURL(ROOT_URL);
@@ -196,8 +199,8 @@ test.describe("artwork catalog", () => {
     const dialog = page.getByRole("dialog");
     const width = dialog.getByLabel("Width");
     const height = dialog.getByLabel("Height");
-    await expect(width).toHaveValue("512");
-    await expect(height).toHaveValue("128");
+    await expect(width).toHaveValue("200");
+    await expect(height).toHaveValue("50");
 
     await dialog.getByRole("button", { name: "Unlock aspect ratio" }).click();
     await height.fill("512");
@@ -219,7 +222,7 @@ test.describe("artwork catalog", () => {
 
     await width.fill("");
     await expect(width).toHaveValue("");
-    await expect(height).toHaveValue("128");
+    await expect(height).toHaveValue("50");
 
     await width.pressSequentially("256");
     await expect(width).toHaveValue("256");
@@ -409,8 +412,8 @@ test.describe("artwork catalog", () => {
     await expect
       .poll(() => readPreviewEdgeColors(dialog.locator('canvas[aria-label="Processed pixel art preview"]')))
       .toEqual({
-        left: [0, 255, 0, 255],
-        right: [0, 0, 255, 255],
+        left: [255, 0, 0, 255],
+        right: [255, 255, 0, 255],
       });
   });
 

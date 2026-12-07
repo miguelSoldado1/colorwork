@@ -7,7 +7,7 @@ const IMPORTED_URL = /\/play\/two-color-smoke-/;
 const TWO_COLOR_SMOKE_BUTTON = /^Two Color Smoke/;
 const FIXTURE = {
   buffer: Buffer.from(
-    "iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAFklEQVR4nGOIrvn1H4Q/Ho8GYwbSBQAv3i8R9w9IPAAAAABJRU5ErkJggg==",
+    "iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAG0lEQVR42mOIrvn1H4Y/Ho/+z4DMwS0A44AwACPALxHrkF2UAAAAAElFTkSuQmCC",
     "base64"
   ),
   mimeType: "image/png",
@@ -145,7 +145,11 @@ test.describe("cross-browser smoke", () => {
     const beforeMove = await canvas.screenshot();
 
     await canvas.focus();
-    await canvas.press("Shift+ArrowRight");
+    // Pixel art crops snap to whole art pixels, so one nudge on this 2-pixel crop rounds back.
+    for (let press = 0; press < 5; press += 1) {
+      // biome-ignore lint/performance/noAwaitInLoops: Keyboard input must preserve user-event order.
+      await canvas.press("Shift+ArrowRight");
+    }
     await expect.poll(async () => Buffer.compare(beforeMove, await canvas.screenshot())).not.toBe(0);
 
     await canvas.press("Escape");

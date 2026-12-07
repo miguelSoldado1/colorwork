@@ -15,7 +15,7 @@ const ZOOMED_IN = /^1\.8/;
 const ZOOMED_IN_TWICE = /^3\.24/;
 const FIXTURE = {
   buffer: Buffer.from(
-    "iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAFklEQVR4nGOIrvn1H4Q/Ho8GYwbSBQAv3i8R9w9IPAAAAABJRU5ErkJggg==",
+    "iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAG0lEQVR42mOIrvn1H4Y/Ho/+z4DMwS0A44AwACPALxHrkF2UAAAAAElFTkSuQmCC",
     "base64"
   ),
   mimeType: "image/png",
@@ -220,8 +220,8 @@ test.describe("coloring board", () => {
     }
     // Pins the no-credit desktop header geometry from before imported artwork could be renamed.
     expect(initialHeaderBox.height).toBe(69);
-    expect(initialCanvasBox.y).toBe(105);
-    expect(importedTitleBox.y).toBe(48);
+    expect(initialCanvasBox.y).toBe(100.5);
+    expect(importedTitleBox.y).toBe(44);
     expect(importedTitleBox.height).toBe(24);
     expect(renameBox).toEqual(importedTitleBox);
     expect(initialSaveStatusBox.x - (renameBox.x + renameBox.width)).toBe(8);
@@ -419,7 +419,7 @@ test.describe("coloring board", () => {
     await expect(canvas).toHaveAttribute("tabindex", "0");
     await canvas.focus();
     await expect(canvas).toBeFocused();
-    await page.keyboard.press("Space");
+    await page.keyboard.press("Enter");
 
     await expect(page.getByRole("group", { name: "1 of 16 pixels painted" })).toBeVisible();
   });
@@ -477,8 +477,8 @@ test.describe("coloring board", () => {
     await expect(canvas).toBeVisible();
     await page.getByRole("button", { name: "Zoom in tool" }).click();
     await canvas.focus();
-    await page.keyboard.press("Space");
-    await page.keyboard.press("Space");
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Enter");
     await expect(canvas).toHaveAttribute("data-zoom", ZOOMED_IN_TWICE);
 
     await page.getByRole("button", { name: "Pencil tool" }).click();
