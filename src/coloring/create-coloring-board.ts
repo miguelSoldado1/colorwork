@@ -1284,30 +1284,32 @@ export function createColoringBoard({
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(container);
   resizeObserver.observe(overviewCanvas);
-  let pixelRatioQuery = watchPixelRatio();
-  container.addEventListener("wheel", handleWheel, { passive: false });
-  canvas.addEventListener("pointerdown", handlePointerDown);
-  canvas.addEventListener("pointermove", handlePointerMove);
-  canvas.addEventListener("pointerup", finishPointer);
-  canvas.addEventListener("pointercancel", finishPointer);
-  canvas.addEventListener("keydown", handleKeyboardDown);
-  canvas.addEventListener("focus", handleCanvasFocus);
-  canvas.addEventListener("blur", handleCanvasBlur);
-  overviewCanvas.addEventListener("pointerdown", handleOverviewPointerDown);
-  overviewCanvas.addEventListener("pointermove", handleOverviewPointerMove);
-  overviewCanvas.addEventListener("pointerup", finishOverviewPointer);
-  overviewCanvas.addEventListener("pointercancel", finishOverviewPointer);
-  overviewCanvas.addEventListener("lostpointercapture", finishOverviewPointer);
+  const listeners = new AbortController();
+  const { signal } = listeners;
+  watchPixelRatio();
+  container.addEventListener("wheel", handleWheel, { passive: false, signal });
+  canvas.addEventListener("pointerdown", handlePointerDown, { signal });
+  canvas.addEventListener("pointermove", handlePointerMove, { signal });
+  canvas.addEventListener("pointerup", finishPointer, { signal });
+  canvas.addEventListener("pointercancel", finishPointer, { signal });
+  canvas.addEventListener("keydown", handleKeyboardDown, { signal });
+  canvas.addEventListener("focus", handleCanvasFocus, { signal });
+  canvas.addEventListener("blur", handleCanvasBlur, { signal });
+  overviewCanvas.addEventListener("pointerdown", handleOverviewPointerDown, { signal });
+  overviewCanvas.addEventListener("pointermove", handleOverviewPointerMove, { signal });
+  overviewCanvas.addEventListener("pointerup", finishOverviewPointer, { signal });
+  overviewCanvas.addEventListener("pointercancel", finishOverviewPointer, { signal });
+  overviewCanvas.addEventListener("lostpointercapture", finishOverviewPointer, { signal });
   overviewCanvas.style.cursor = "grab";
 
   function watchPixelRatio() {
-    const query = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
-    query.addEventListener("change", handlePixelRatioChange, { once: true });
-    return query;
+    window
+      .matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`)
+      .addEventListener("change", handlePixelRatioChange, { once: true, signal });
   }
 
   function handlePixelRatioChange() {
-    pixelRatioQuery = watchPixelRatio();
+    watchPixelRatio();
     resize();
   }
 
@@ -1320,21 +1322,8 @@ export function createColoringBoard({
       destroyed = true;
       cancelColorAdvance();
       resizeObserver.disconnect();
-      pixelRatioQuery.removeEventListener("change", handlePixelRatioChange);
+      listeners.abort();
       clearTimeout(wheelSettleTimer);
-      container.removeEventListener("wheel", handleWheel);
-      canvas.removeEventListener("pointerdown", handlePointerDown);
-      canvas.removeEventListener("pointermove", handlePointerMove);
-      canvas.removeEventListener("pointerup", finishPointer);
-      canvas.removeEventListener("pointercancel", finishPointer);
-      canvas.removeEventListener("keydown", handleKeyboardDown);
-      canvas.removeEventListener("focus", handleCanvasFocus);
-      canvas.removeEventListener("blur", handleCanvasBlur);
-      overviewCanvas.removeEventListener("pointerdown", handleOverviewPointerDown);
-      overviewCanvas.removeEventListener("pointermove", handleOverviewPointerMove);
-      overviewCanvas.removeEventListener("pointerup", finishOverviewPointer);
-      overviewCanvas.removeEventListener("pointercancel", finishOverviewPointer);
-      overviewCanvas.removeEventListener("lostpointercapture", finishOverviewPointer);
       if (frameId !== undefined) {
         cancelAnimationFrame(frameId);
       }
