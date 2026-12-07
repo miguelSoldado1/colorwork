@@ -1284,6 +1284,7 @@ export function createColoringBoard({
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(container);
   resizeObserver.observe(overviewCanvas);
+  let pixelRatioQuery = watchPixelRatio();
   container.addEventListener("wheel", handleWheel, { passive: false });
   canvas.addEventListener("pointerdown", handlePointerDown);
   canvas.addEventListener("pointermove", handlePointerMove);
@@ -1298,6 +1299,18 @@ export function createColoringBoard({
   overviewCanvas.addEventListener("pointercancel", finishOverviewPointer);
   overviewCanvas.addEventListener("lostpointercapture", finishOverviewPointer);
   overviewCanvas.style.cursor = "grab";
+
+  function watchPixelRatio() {
+    const query = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+    query.addEventListener("change", handlePixelRatioChange, { once: true });
+    return query;
+  }
+
+  function handlePixelRatioChange() {
+    pixelRatioQuery = watchPixelRatio();
+    resize();
+  }
+
   updateCursor();
   rebuildSelectionLayer();
   resize();
@@ -1307,6 +1320,7 @@ export function createColoringBoard({
       destroyed = true;
       cancelColorAdvance();
       resizeObserver.disconnect();
+      pixelRatioQuery.removeEventListener("change", handlePixelRatioChange);
       clearTimeout(wheelSettleTimer);
       container.removeEventListener("wheel", handleWheel);
       canvas.removeEventListener("pointerdown", handlePointerDown);
