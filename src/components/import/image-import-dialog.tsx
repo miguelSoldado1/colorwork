@@ -34,7 +34,7 @@ const DEFAULT_PALETTE_SIZE = 16;
 
 interface ImageImportDialogProps {
   onCancel: () => void;
-  onConfirm: (puzzle: PuzzleDefinition) => void;
+  onConfirm: (puzzle: PuzzleDefinition) => Promise<void>;
   saveError?: string;
   source: ImageImportSource;
 }
@@ -61,6 +61,7 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
   const [editingCrop, setEditingCrop] = useState(false);
   const [puzzle, setPuzzle] = useState<PuzzleDefinition | null>(null);
   const [processingError, setProcessingError] = useState("");
+  const [importing, setImporting] = useState(false);
 
   const initialName = getImportName(source.fileName);
   const paletteMaximum = Math.min(MAX_PALETTE_SIZE, Math.max(MIN_PALETTE_SIZE, detectedColorCount));
@@ -138,15 +139,20 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
     context.putImageData(image, 0, 0);
   }, [editingCrop, puzzle]);
 
-  function confirmPuzzle() {
-    if (puzzle) {
-      const finalName = constrainArtworkName(name);
-      onConfirm({
-        ...puzzle,
-        id: createImportedPuzzleId(finalName),
-        name: finalName,
-      });
+  async function confirmPuzzle() {
+    if (!puzzle) {
+      return;
     }
+
+    const finalName = constrainArtworkName(name);
+    setImporting(true);
+    await onConfirm({
+      ...puzzle,
+      id: createImportedPuzzleId(finalName),
+      name: finalName,
+    });
+
+    setImporting(false);
   }
 
   function closeCropEditor() {
@@ -354,7 +360,7 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
             <Button onClick={onCancel} variant="ghost">
               Cancel
             </Button>
-            <Button disabled={!puzzle} onClick={confirmPuzzle} variant="primary">
+            <Button disabled={!puzzle || importing} onClick={confirmPuzzle} variant="primary">
               <Check className="block shrink-0" height={24} width={24} />
               Import artwork
             </Button>
