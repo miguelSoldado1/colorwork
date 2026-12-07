@@ -7,5 +7,7 @@
   width="24"
   xmlns="http://www.w3.org/2000/svg"
 >
-  <path d="M19 21H5v-2h14v2ZM5 19H3v-4h2v4Zm16 0h-2v-4h2v4Zm-8-8h4v2h-2v2h-2v2h-2v-2H9v-2H7v-2h4V3h2v8Z" />
+  <path
+    d="M19 21H5v-2h14v2ZM5 19H3v-4h2v4Zm16 0h-2v-4h2v4ZM11 3h2v10h-2zM7 11h2v2H7zm8 0h2v2h-2zM9 13h6v2H9zm2 2h2v2h-2z"
+  />
 </svg>
