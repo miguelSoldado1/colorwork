@@ -67,7 +67,7 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
   const paletteMaximum = Math.min(MAX_PALETTE_SIZE, Math.max(MIN_PALETTE_SIZE, detectedColorCount));
   const paletteSize = Math.min(requestedPaletteSize, paletteMaximum);
   const resultGrid = cropDraft?.grid ?? { height, width };
-  const previewCrop = getPreviewCrop(crop, cropOriginal);
+  const previewCrop = getPreviewCrop({ crop, cropOriginal, grid: { height, width }, source });
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -372,8 +372,15 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
   );
 }
 
-function getPreviewCrop(crop: ImageCrop | undefined, cropOriginal: boolean) {
-  if (crop || cropOriginal) {
+interface PreviewCropOptions {
+  crop?: ImageCrop;
+  cropOriginal: boolean;
+  grid: CropSize;
+  source: ImageImportSource;
+}
+
+function getPreviewCrop({ crop, cropOriginal, grid, source }: PreviewCropOptions) {
+  if (crop || cropOriginal || isSameAspect(grid, source)) {
     return crop;
   }
 
