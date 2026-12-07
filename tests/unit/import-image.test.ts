@@ -288,6 +288,30 @@ describe("createIndexedPixelData", () => {
     }
   });
 
+  it("orders the palette by target-pixel count when near-identical clusters merge", () => {
+    let seed = 456_973_873;
+    const random = () => {
+      seed = (seed * 16_807) % 2_147_483_647;
+      return seed / 2_147_483_647;
+    };
+    const data = new Uint8ClampedArray(3000 * 4);
+    for (let dataIndex = 0; dataIndex < data.length; dataIndex += 4) {
+      const dark = random() < 0.5;
+      for (let channel = 0; channel < 3; channel += 1) {
+        data[dataIndex + channel] = dark ? Math.floor(random() * 2) : 250 + Math.floor(random() * 6);
+      }
+      data[dataIndex + 3] = 255;
+    }
+
+    const { palette, targetPixels } = createIndexedPixelData(data, 9);
+    const counts = palette.map(() => 0);
+    for (const paletteIndex of targetPixels) {
+      counts[paletteIndex] += 1;
+    }
+
+    expect(counts).toEqual(counts.toSorted((left, right) => right - left));
+  });
+
   it.each([0, -1, 1.5, 256])("rejects invalid palette size %s", (paletteSize) => {
     expect(() => createIndexedPixelData(createPixelData([["#123456", 1]]), paletteSize)).toThrow(RangeError);
   });

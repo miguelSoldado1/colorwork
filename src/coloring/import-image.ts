@@ -374,26 +374,29 @@ function createQuantizedPalette(colors: WeightedColor[], paletteSize: number) {
     clusters = assignToCentroids(labColors, centroids);
   }
 
-  const sortedClusters = clusters
-    .filter((cluster) => cluster.length > 0)
-    .map((cluster) => ({ cluster, population: sumPopulation(cluster) }))
-    .toSorted((left, right) => right.population - left.population);
-  const colorIndexes = new Map<number, number>();
-  const paletteColors: WeightedColor[] = [];
-  const paletteIndexes = new Map<number, number>();
+  const entries = new Map<number, WeightedColor & { members: WeightedColor[] }>();
+  for (const cluster of clusters) {
+    if (cluster.length === 0) {
+      continue;
+    }
 
-  for (const { cluster, population } of sortedClusters) {
     const color = fromOklab(getCentroid(cluster));
     const key = toColorKey(color.red, color.green, color.blue);
-    const paletteIndex = paletteIndexes.get(key) ?? paletteColors.length;
-    if (paletteIndex === paletteColors.length) {
-      paletteIndexes.set(key, paletteIndex);
-      paletteColors.push({ ...color, count: population });
-    }
-    for (const member of cluster) {
-      colorIndexes.set(toColorKey(member.red, member.green, member.blue), paletteIndex);
-    }
+    const entry = entries.get(key) ?? { ...color, count: 0, members: [] };
+    entry.count += sumPopulation(cluster);
+    entry.members.push(...cluster);
+    entries.set(key, entry);
   }
+
+  const colorIndexes = new Map<number, number>();
+  const paletteColors = Array.from(entries.values())
+    .toSorted((left, right) => right.count - left.count)
+    .map(({ members, ...color }, paletteIndex) => {
+      for (const member of members) {
+        colorIndexes.set(toColorKey(member.red, member.green, member.blue), paletteIndex);
+      }
+      return color;
+    });
 
   return { colorIndexes, colors: paletteColors } satisfies QuantizedPalette;
 }
