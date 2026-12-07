@@ -5,7 +5,7 @@ export function useSpaceHeld() {
   const [held, setHeld] = useState(false);
 
   useEffect(() => {
-    let clickedButton: EventTarget | null = null;
+    let clickedButton: HTMLButtonElement | null = null;
 
     function handleFocusIn({ target }: FocusEvent) {
       clickedButton = target instanceof HTMLButtonElement && !target.matches(":focus-visible") ? target : null;
@@ -24,6 +24,7 @@ export function useSpaceHeld() {
       }
       event.preventDefault();
       if (event.type === "keydown") {
+        clickedButton?.blur();
         setHeld(true);
       }
     }
