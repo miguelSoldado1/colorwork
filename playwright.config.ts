@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig, devices } from "@playwright/test";
 
 const usePreview = process.env.PLAYWRIGHT_USE_PREVIEW === "1";
+const includeFirefox = Boolean(process.env.CI) || process.env.PLAYWRIGHT_FIREFOX === "1";
 const baseURL = usePreview ? "http://127.0.0.1:4173" : "http://127.0.0.1:5173";
 
 export default defineConfig({
@@ -13,12 +14,16 @@ export default defineConfig({
       testIgnore: "**/mobile.smoke.spec.ts",
       use: { ...devices["Desktop Chrome"] },
     },
-    {
-      name: "firefox-smoke",
-      testIgnore: "**/mobile.smoke.spec.ts",
-      testMatch: "**/*.smoke.spec.ts",
-      use: { ...devices["Desktop Firefox"] },
-    },
+    ...(includeFirefox
+      ? [
+          {
+            name: "firefox-smoke",
+            testIgnore: "**/mobile.smoke.spec.ts",
+            testMatch: "**/*.smoke.spec.ts",
+            use: { ...devices["Desktop Firefox"] },
+          },
+        ]
+      : []),
     {
       name: "webkit-smoke",
       testIgnore: "**/mobile.smoke.spec.ts",
@@ -45,4 +50,5 @@ export default defineConfig({
     reuseExistingServer: !(process.env.CI || usePreview),
     url: baseURL,
   },
+  workers: process.env.CI ? undefined : 2,
 });
