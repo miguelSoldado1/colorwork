@@ -78,27 +78,23 @@ export function ControlsSheet({ colorCount }: ControlsSheetProps) {
               <Row keys={[TOOL_SHORTCUTS.pencil]} label="Pencil" />
               <Row keys={[TOOL_SHORTCUTS.bucket]} label="Bucket fill" />
               <Row keys={[TOOL_SHORTCUTS.picker]} label="Color picker" />
-              <Row keys={[TOOL_SHORTCUTS["zoom-in"]]} label="Zoom in" />
-              <Row keys={[TOOL_SHORTCUTS["zoom-out"]]} label="Zoom out" />
-              <Row keys={[TOOL_SHORTCUTS.pan]} label="Pan" />
-              <Row keys={["Space"]} label="Hold to pan" />
             </Group>
             <Group title="Colors">
               <Row keys={lastColor > 1 ? ["1", "–", String(lastColor)] : ["1"]} label="Choose a color" />
               <Row keys={["←", "→"]} label="Previous or next" />
+              <Row gesture="Middle-click" label="Pick from the board" />
             </Group>
           </div>
           <div className="flex flex-col gap-5">
+            <Group title="Navigate">
+              <Row keys={[TOOL_SHORTCUTS["zoom-in"], TOOL_SHORTCUTS["zoom-out"]]} label="Zoom in or out" />
+              <Row keys={[TOOL_SHORTCUTS.pan]} label="Pan" />
+              <Row keys={["Space"]} label="Hold to pan" />
+            </Group>
             <Group title="View">
               <Row keys={[TOOLBAR_SHORTCUTS.numbers]} label="Color numbers" />
               <Row keys={[TOOLBAR_SHORTCUTS.grid]} label="Grid" />
               <Row keys={[TOOLBAR_SHORTCUTS.missing]} label="Highlight missing cells" />
-            </Group>
-            <Group title="Pointer">
-              <Row gesture="Middle-click" label="Pick a cell's color" />
-              <Row gesture="Scroll" label="Zoom" />
-              <Row gesture="Pinch" label="Zoom and move" />
-              <Row gesture="Drag overview" label="Move around" />
             </Group>
           </div>
         </div>
