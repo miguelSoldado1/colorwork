@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import Check from "@/assets/icons/check.svg?react";
 import { readableInk } from "@/coloring/readable-ink";
 import { Button } from "@/components/ui/button";
@@ -21,13 +22,21 @@ export function PaletteColor({
   selected,
   total,
 }: PaletteColorProps) {
+  const itemRef = useRef<HTMLLIElement>(null);
+
+  useEffect(() => {
+    if (selected) {
+      itemRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+  }, [selected]);
+
   const complete = total > 0 && painted === total;
   const filled = total === 0 ? 0 : (painted / total) * 100;
   const ink = readableInk(color);
   const shortcut = colorIndex < 9 ? String(colorIndex + 1) : undefined;
 
   return (
-    <li>
+    <li ref={itemRef}>
       <Button
         aria-keyshortcuts={shortcut}
         aria-label={`Color ${colorIndex + 1}: ${painted} of ${total} cells painted`}

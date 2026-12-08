@@ -85,6 +85,7 @@ export function ControlsSheet({ colorCount }: ControlsSheetProps) {
             </Group>
             <Group title="Colors">
               <Row keys={lastColor > 1 ? ["1", "–", String(lastColor)] : ["1"]} label="Choose a color" />
+              <Row keys={["←", "→"]} label="Previous or next" />
             </Group>
           </div>
           <div className="flex flex-col gap-5">

@@ -14,3 +14,8 @@ export const TOOLBAR_SHORTCUTS = {
   missing: "m",
   numbers: "n",
 } as const;
+
+export const PALETTE_SHORTCUTS = {
+  next: "ArrowRight",
+  previous: "ArrowLeft",
+} as const;

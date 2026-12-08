@@ -30,7 +30,7 @@ import { Palette } from "@/components/palette/palette";
 import { ProgressDisplay } from "@/components/progress/progress-display";
 import { SaveStatus } from "@/components/progress/save-status";
 import { ToolPicker } from "@/components/toolbar/tool-picker";
-import { TOOL_SHORTCUTS, TOOLBAR_SHORTCUTS } from "@/keyboard/game-shortcuts";
+import { PALETTE_SHORTCUTS, TOOL_SHORTCUTS, TOOLBAR_SHORTCUTS } from "@/keyboard/game-shortcuts";
 import { useKeyboardShortcuts } from "@/keyboard/use-keyboard-shortcuts";
 import { useSpaceHeld } from "@/keyboard/use-space-held";
 import { renameImportedPuzzle } from "@/levels/imported-levels";
@@ -191,6 +191,11 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
     setColorSelection({ colorIndex });
   }
 
+  function stepSelectedColor(step: number) {
+    const colorCount = puzzle.palette.length;
+    setSelectedColor((selectedColor + step + colorCount) % colorCount);
+  }
+
   function toggleNumbers() {
     setPreferences((current) => ({ ...current, showNumbers: !current.showNumbers }));
   }
@@ -208,6 +213,8 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
       key: String(colorIndex + 1),
       onTrigger: () => setSelectedColor(colorIndex),
     })),
+    { key: PALETTE_SHORTCUTS.previous, onTrigger: () => stepSelectedColor(-1) },
+    { key: PALETTE_SHORTCUTS.next, onTrigger: () => stepSelectedColor(1) },
     { key: TOOL_SHORTCUTS.pencil, onTrigger: () => setSelectedTool("pencil") },
     { key: TOOL_SHORTCUTS.bucket, onTrigger: () => setSelectedTool("bucket") },
     { key: TOOL_SHORTCUTS.picker, onTrigger: () => setSelectedTool("picker") },
