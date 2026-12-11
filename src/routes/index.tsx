@@ -39,18 +39,18 @@ function IndexRoute() {
     return <LevelsMenuLoadError onRetry={retry} />;
   }
 
-  const preview =
-    levelsQuery.data.find((level) => level.puzzle.id === previewId) ??
-    levelsQuery.data.find((level) => level.puzzle.id === lastPaintedId && !level.finished) ??
-    levelsQuery.data[0];
+  const pending = levelsQuery.isPlaceholderData;
+  const selectedLevel = levelsQuery.data.find((level) => level.puzzle.id === previewId);
+  const unfinishedLastPainted = levelsQuery.data.find((level) => level.puzzle.id === lastPaintedId && !level.finished);
+  const preview = pending ? undefined : (selectedLevel ?? unfinishedLastPainted ?? levelsQuery.data[0]);
   const catalog = levelsQuery.data.filter((level) => level.source === "catalog");
   const imported = levelsQuery.data.filter((level) => level.source === "imported");
 
   return (
-    <LevelsMenuFrame summary={summarizeCatalog(levelsQuery.data)}>
+    <LevelsMenuFrame summary={pending ? "Your local artwork collection" : summarizeCatalog(levelsQuery.data)}>
       <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-8">
         <div className="flex min-w-0 flex-col gap-6">
-          <CatalogMenu levels={catalog} onSelect={setPreviewId} selectedId={preview?.puzzle.id} />
+          <CatalogMenu levels={catalog} onSelect={setPreviewId} pending={pending} selectedId={preview?.puzzle.id} />
           <ImportedMenu levels={imported} onSelect={setPreviewId} selectedId={preview?.puzzle.id} />
         </div>
         {preview ? <ArtworkPreviewPanel level={preview} /> : null}

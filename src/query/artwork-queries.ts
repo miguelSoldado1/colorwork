@@ -25,6 +25,7 @@ export function artworkDefinitionQueryOptions(artworkId: string) {
 
 export function artworkDescriptionsQueryOptions() {
   return queryOptions({
+    placeholderData: () => LEVELS.map((puzzle) => ({ ...describeLevel(puzzle, undefined, "catalog"), isNew: false })),
     queryFn: loadArtworkDescriptions,
     queryKey: artworkQueryKeys.descriptions,
   });

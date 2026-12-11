@@ -56,7 +56,7 @@ Each cell samples a block of source pixels rather than one. Sources with 256 col
 
 The hero is the real board running Boo with unsaved progress. On load, it paints itself partway in rough pencil strokes, most-used color first, then stops with the next color selected so visitors can paint the rest. Boo is small on purpose so each cell is big enough to read every stroke. Reduced motion jumps straight to the stopped state.
 
-`/`, `/achievements`, `/photo-to-pixel-art`, `/privacy`, and catalog `/play` routes are prerendered at build time so crawlers and link previews get real HTML and head tags without JavaScript. Because Canvas can't draw at build time, the photo hero renders its first frame as an inline SVG underneath.
+`/`, `/achievements`, `/photo-to-pixel-art`, `/privacy`, and catalog `/play` routes are prerendered at build time so crawlers and link previews get real HTML and head tags without JavaScript. Because Canvas can't draw at build time, the photo hero renders its first frame as an inline SVG underneath. The menu's first render lists the catalog without stored data, and progress counts, the preview, imported artwork and "New" badges appear once storage loads.
 
 ### Cropping
 

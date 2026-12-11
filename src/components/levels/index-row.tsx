@@ -75,7 +75,7 @@ export function IndexRow({ level, onSelect, selected }: IndexRowProps) {
       {/* The button's label already reports the counts. */}
       <span
         aria-hidden
-        className="text-right text-sm tabular-nums data-[finished=true]:text-primary data-[started=false]:text-muted-foreground"
+        className="text-right text-sm tabular-nums group-aria-busy:invisible data-[finished=true]:text-primary data-[started=false]:text-muted-foreground"
         data-finished={finished}
         data-started={level.started}
       >
