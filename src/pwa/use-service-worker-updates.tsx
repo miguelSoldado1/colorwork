@@ -38,29 +38,27 @@ function subscribeToServiceWorkerUpdates() {
     }
   }
 
-  navigator.serviceWorker
-    .register("/sw.js")
-    .then((registered) => {
-      if (signal.aborted) {
-        return;
-      }
-      registration = registered;
-      if (registered.waiting) {
-        showUpdateToast(registered.waiting);
-      } else if (registered.installing && navigator.serviceWorker.controller) {
-        offerWhenInstalled(registered.installing);
-      }
-      registered.addEventListener(
-        "updatefound",
-        () => {
-          if (registered.installing && navigator.serviceWorker.controller) {
-            offerWhenInstalled(registered.installing);
-          }
-        },
-        { signal }
-      );
-    })
-    .catch(() => undefined);
+  async function watchRegistration() {
+    const registered = await navigator.serviceWorker.register("/sw.js");
+    await registered.update().catch(() => undefined);
+    if (signal.aborted) {
+      return;
+    }
+    registration = registered;
+    const pageVersion = registered.installing ?? registered.waiting;
+    registered.addEventListener(
+      "updatefound",
+      () => {
+        const worker = registered.installing;
+        if (worker && worker !== pageVersion && navigator.serviceWorker.controller) {
+          offerWhenInstalled(worker);
+        }
+      },
+      { signal }
+    );
+  }
+
+  watchRegistration().catch(() => undefined);
 
   document.addEventListener("visibilitychange", checkForUpdate, { signal });
   window.addEventListener("focus", checkForUpdate, { signal });

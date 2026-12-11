@@ -126,7 +126,7 @@ Cards run one per row in catalog order. Grouping earned and unearned moved a car
 
 ## Installing, updates, and analytics
 
-Colorwork installs as an offline PWA. A new version waits rather than reloading mid-session, showing a neutral Reload toast with no timer. The app checks for updates whenever the player returns to it.
+Colorwork installs as an offline PWA. Pages come from the network when it is available, so a refresh loads the newest version, and the cached app shell is only the offline fallback. The app never reloads mid-session. It checks for updates whenever the player returns to it, and a version that arrives while a session is open shows a neutral Reload toast with no timer. A version found while the page loads gets no toast. It waits until every tab closes, so older open tabs keep their cached code.
 
 Analytics only run in production, using cookieless PostHog. Events never include imported image data, pixel data, or per-cell events. An imported board's id and URL come from its name, and we keep them so one board can be followed from import to completion. Alongside open, start, complete, and reset, a board sends milestone events as painting crosses 25, 50, and 75 percent so we can see where players drop off. Starting over lets milestones fire again.
 
