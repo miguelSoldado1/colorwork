@@ -15,9 +15,9 @@ export const Route = createFileRoute("/")({ component: IndexRoute });
 
 const metadata = {
   description:
-    "Paint pixel art by number, free in your browser. Pick an artwork from the catalog or turn your own photo into one.",
+    "Color pixel art by number, free in your browser. Pick an artwork or turn a photo into a pixel coloring board.",
   path: "/",
-  title: "Colorwork - Pixel Art Coloring",
+  title: "Pixel Coloring by Number - Colorwork",
 };
 
 export const prerenderPages = [metadata];
