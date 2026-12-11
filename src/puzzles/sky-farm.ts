@@ -577,7 +577,7 @@ export default {
     name: "Not Jam",
     url: "https://not-jam.itch.io/sky-farms-asset-pack",
   },
-  catalogOrder: 130,
+  catalogOrder: 140,
   height: 133,
   id: "sky-farm",
   name: "Sky Farm",
