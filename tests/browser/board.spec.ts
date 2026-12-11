@@ -301,7 +301,7 @@ test.describe("coloring board", () => {
     await page.keyboard.press("Enter");
 
     await expect(rename).toHaveText("Evening Tiles");
-    await expect(page).toHaveTitle("Evening Tiles - Colorwork");
+    await expect(page).toHaveTitle("Evening Tiles Pixel Art - Colorwork");
     await expect(page).toHaveURL(artworkUrl);
     await expect(canvas).toHaveAttribute("data-zoom", ZOOMED_IN);
     await expect(rename).toBeFocused();

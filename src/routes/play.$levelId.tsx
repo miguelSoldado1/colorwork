@@ -55,7 +55,7 @@ function playMetadata({ height, id, width }: PuzzleDefinition, name: string) {
     description: `Color ${name}, a ${width} by ${height} pixel art color-by-number puzzle, in your browser.`,
     path: `/play/${encodeURIComponent(id)}`,
     socialImage: findLevel(id) && { alt: `${name} pixel art`, path: `/og/${encodeURIComponent(id)}.png` },
-    title: `${name} - Colorwork`,
+    title: `${name} Pixel Art - Colorwork`,
   };
 }
 
