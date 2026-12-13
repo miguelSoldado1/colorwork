@@ -29,6 +29,7 @@ import { DebugFillControl } from "@/components/debug/debug-fill-control";
 import { Palette } from "@/components/palette/palette";
 import { ProgressDisplay } from "@/components/progress/progress-display";
 import { SaveStatus } from "@/components/progress/save-status";
+import { SelectedToolHint } from "@/components/toolbar/selected-tool-hint";
 import { ToolPicker } from "@/components/toolbar/tool-picker";
 import { PALETTE_SHORTCUTS, TOOL_SHORTCUTS, TOOLBAR_SHORTCUTS } from "@/keyboard/game-shortcuts";
 import { useKeyboardShortcuts } from "@/keyboard/use-keyboard-shortcuts";
@@ -385,19 +386,24 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
       </BoardHeader>
 
       <div className="flex min-h-0 min-w-0 flex-col gap-3 sm:flex-row sm:gap-4">
-        {/* Scrolls horizontally above the board on phones; a fixed rail beside it on desktop. */}
-        <aside className="scrollbar-none min-h-0 w-full min-w-0 self-start overflow-x-auto overscroll-contain rounded-xl border border-border bg-card/80 p-2 sm:max-h-full sm:w-auto sm:shrink-0 sm:self-center sm:overflow-y-auto">
-          <ToolPicker
-            gridVisible={preferences.showGrid}
-            highlightMissing={highlightMissing}
-            numbersVisible={preferences.showNumbers}
-            onSelect={setSelectedTool}
-            onToggleGrid={toggleGrid}
-            onToggleMissing={toggleMissingHighlight}
-            onToggleNumbers={toggleNumbers}
-            selectedTool={activeTool}
-          />
-        </aside>
+        <div className="flex min-w-0 flex-col gap-1.5 sm:contents">
+          {/* Scrolls horizontally above the board on phones; a fixed rail beside it on desktop. */}
+          <aside className="scrollbar-none min-h-0 w-full min-w-0 self-start overflow-x-auto overscroll-contain rounded-xl border border-border bg-card/80 p-2 sm:max-h-full sm:w-auto sm:shrink-0 sm:self-center sm:overflow-y-auto">
+            <ToolPicker
+              gridVisible={preferences.showGrid}
+              highlightMissing={highlightMissing}
+              numbersVisible={preferences.showNumbers}
+              onSelect={setSelectedTool}
+              onToggleGrid={toggleGrid}
+              onToggleMissing={toggleMissingHighlight}
+              onToggleNumbers={toggleNumbers}
+              selectedTool={activeTool}
+            />
+          </aside>
+          <div className="hidden max-sm:pointer-coarse:block">
+            <SelectedToolHint tool={activeTool} />
+          </div>
+        </div>
 
         {/* The page shell clips viewport overflow; this stays visible so Safari does not crop the burst. */}
         <section className="min-h-0 min-w-0 flex-1 overflow-visible">
@@ -438,7 +444,10 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
             summary={summary}
           />
         </div>
-        <div className="shrink-0 max-sm:hidden">
+        <div className="hidden shrink-0 sm:pointer-coarse:block">
+          <SelectedToolHint tool={activeTool} />
+        </div>
+        <div className="pointer-coarse:hidden shrink-0">
           <ControlsSheet colorCount={puzzle.palette.length} />
         </div>
       </aside>

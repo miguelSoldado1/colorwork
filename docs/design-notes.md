@@ -86,7 +86,7 @@ Pencil strokes stop at the Canvas edge and never bridge a gap while the pointer 
 
 ### Controls
 
-`?` opens a controls card from the right end of the palette bar. We dropped a first-time tutorial because the board guide and selected-color wash already teach the loop. Putting `?` in the header made it look like an artwork action, and putting it under the tool rail pushed the last tool off an 800-pixel-tall window. Phones skip it since they have no keyboard.
+`?` opens a controls card from the right end of the palette bar. We dropped a first-time tutorial because the board guide and selected-color wash already teach the loop. Putting `?` in the header made it look like an artwork action, and putting it under the tool rail pushed the last tool off an 800-pixel-tall window. Touch screens skip it since they rarely have a keyboard or hover. They name the selected tool and a one-line hint instead, under the tool rail on phones and in the palette bar on tablets.
 
 Holding Space pans until release. Space used to paint alongside Enter, which turned into a trap depending on what had focus, so only Enter paints now. Keyboard tool changes and Space-pan wait for the active stroke to end before switching.
 
