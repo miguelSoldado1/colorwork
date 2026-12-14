@@ -27,7 +27,7 @@ export function CropStep({ grid, onApply, onCancel, settings, source }: CropStep
 
   return (
     <>
-      <ImportDialogBody>
+      <ImportDialogBody className="h-full">
         <ImageCropEditor
           grid={grid}
           initialAspect={settings.aspect}
@@ -38,7 +38,7 @@ export function CropStep({ grid, onApply, onCancel, settings, source }: CropStep
         />
       </ImportDialogBody>
       <ImportDialogFooter>
-        <p className="self-center text-muted-foreground text-xs tabular-nums sm:mr-auto">
+        <p className="self-center text-muted-foreground text-xs tabular-nums max-sm:basis-full sm:mr-auto">
           Result{" "}
           <strong className="font-medium text-foreground">
             {resultGrid.width} × {resultGrid.height} cells

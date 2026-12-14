@@ -24,7 +24,7 @@ export function PaletteSizeField({ detectedColorCount, max, onChange, value }: P
         type="range"
         value={value}
       />
-      <span className="text-muted-foreground text-xs">
+      <span className="text-muted-foreground text-xs max-sm:hidden">
         Detected {detectedColorCount.toLocaleString()} {detectedColorCount === 1 ? "color" : "colors"} in the current
         preview.
       </span>

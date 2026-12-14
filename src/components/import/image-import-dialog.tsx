@@ -175,7 +175,7 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
     <dialog
       aria-describedby="import-description"
       aria-labelledby="import-title"
-      className="dialog-surface m-auto flex h-[min(44rem,calc(100svh-2rem))] w-[min(56rem,calc(100%-2rem))] flex-col rounded-xl border border-border bg-card p-0 text-card-foreground shadow-[0_32px_90px_-24px_rgba(0,0,0,0.85)] backdrop:bg-background/75 backdrop:backdrop-blur-sm"
+      className="dialog-surface m-auto flex h-[calc(100svh-1rem)] max-h-none w-[min(56rem,calc(100%-1rem))] max-w-none flex-col rounded-xl border border-border bg-card p-0 text-card-foreground shadow-[0_32px_90px_-24px_rgba(0,0,0,0.85)] backdrop:bg-background/75 backdrop:backdrop-blur-sm sm:h-[min(44rem,calc(100svh-2rem))] sm:w-[min(56rem,calc(100%-2rem))]"
       onCancel={handleEscape}
       ref={dialogRef}
     >
@@ -185,9 +185,11 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
         <CropStep grid={grid} onApply={applyCrop} onCancel={closeCropEditor} settings={cropSettings} source={source} />
       ) : (
         <>
-          <ImportDialogBody className="sm:grid-cols-[minmax(0,1fr)_17rem]">
-            <div className="flex min-w-0 flex-col gap-3">
-              <div className={`${IMPORT_STAGE_CLASS} flex items-center justify-center bg-canvas p-4`}>
+          <ImportDialogBody className="h-full grid-rows-[auto_minmax(0,1fr)] sm:grid-cols-[minmax(0,1fr)_17rem] sm:grid-rows-none">
+            <div className="flex min-w-0 flex-col gap-2 sm:gap-3">
+              <div
+                className={`${IMPORT_STAGE_CLASS} flex items-center justify-center bg-canvas p-4 max-sm:min-h-[25svh]`}
+              >
                 <ImportPreview error={processingError} puzzle={puzzle} />
               </div>
               <div className={`${IMPORT_STAGE_FOOTER_CLASS} flex flex-wrap items-center sm:-ml-3`}>
@@ -214,7 +216,10 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
               </div>
             </div>
 
-            <div className="flex flex-col gap-5 sm:min-h-0 sm:overflow-y-auto" hidden={showingAdvanced}>
+            <div
+              className="-mb-4 flex min-h-0 flex-col gap-4 overflow-y-auto pb-4 sm:mb-0 sm:gap-5 sm:pb-0"
+              hidden={showingAdvanced}
+            >
               <label className="grid gap-2 text-sm">
                 <span className="text-muted-foreground">Artwork name</span>
                 <input
@@ -249,7 +254,7 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
 
           <ImportDialogFooter>
             {saveError ? (
-              <p className="self-center text-destructive text-xs sm:mr-auto" role="alert">
+              <p className="self-center text-destructive text-xs max-sm:basis-full sm:mr-auto" role="alert">
                 {saveError}
               </p>
             ) : null}

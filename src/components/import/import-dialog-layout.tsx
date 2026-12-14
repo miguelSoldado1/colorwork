@@ -8,11 +8,11 @@ interface ImportDialogHeaderProps {
 
 export function ImportDialogHeader({ onCancel }: ImportDialogHeaderProps) {
   return (
-    <div className="shrink-0 border-border border-b px-5 py-4 sm:px-6">
+    <div className="shrink-0 border-border border-b px-4 py-3 sm:px-6 sm:py-4">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-[10px] text-muted-foreground uppercase tracking-[0.2em]">New artwork</p>
-          <h2 className="mt-1 text-2xl" id="import-title">
+          <p className="text-[10px] text-muted-foreground uppercase tracking-[0.2em] max-sm:hidden">New artwork</p>
+          <h2 className="text-xl sm:mt-1 sm:text-2xl" id="import-title">
             Tune your pixel grid
           </h2>
           <p className="text-muted-foreground text-xs" id="import-description">
@@ -35,14 +35,14 @@ interface ImportDialogBodyProps {
 export function ImportDialogBody({ children, className }: ImportDialogBodyProps) {
   return (
     <div className="min-h-0 flex-1 overflow-y-auto sm:overflow-hidden">
-      <div className={`grid gap-6 p-5 sm:h-full sm:p-6 ${className ?? ""}`}>{children}</div>
+      <div className={`grid gap-4 p-4 sm:h-full sm:gap-6 sm:p-6 ${className ?? ""}`}>{children}</div>
     </div>
   );
 }
 
 export function ImportDialogFooter({ children }: { children: ReactNode }) {
   return (
-    <div className="flex shrink-0 flex-col-reverse gap-3 border-border border-t px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+    <div className="flex shrink-0 flex-wrap justify-end gap-3 border-border border-t px-4 py-3 sm:px-6 sm:py-4">
       {children}
     </div>
   );

@@ -25,7 +25,10 @@ export function AdvancedImportSettingsPanel({
     settings.speckCleanup === DEFAULT_ADVANCED_SETTINGS.speckCleanup;
 
   return (
-    <div className="flex flex-col gap-5 sm:-m-4 sm:min-h-0 sm:overflow-y-auto sm:p-4" hidden={hidden}>
+    <div
+      className="-mx-4 -mb-4 flex min-h-0 flex-col gap-4 overflow-y-auto px-4 pb-4 sm:-mt-4 sm:gap-5 sm:pt-4"
+      hidden={hidden}
+    >
       <div className="flex items-center justify-between gap-3">
         <h3 className="text-muted-foreground text-sm">Advanced settings</h3>
         <Button
@@ -48,7 +51,7 @@ export function AdvancedImportSettingsPanel({
         />
         <span className="grid gap-1">
           <span>Clean up specks</span>
-          <span className="text-muted-foreground text-xs">
+          <span className="text-muted-foreground text-xs max-sm:hidden">
             Merges lone cells into the colors around them, so there are fewer single cells to paint.
           </span>
         </span>
