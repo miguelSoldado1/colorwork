@@ -19,7 +19,7 @@ export function LevelSpecs({ level }: LevelSpecsProps) {
           <PaletteStrip className="justify-end" palette={puzzle.palette} />
         </SpecRow>
         <SpecRow label="Painted">
-          {paintedCount.toLocaleString()} | {totalPixels.toLocaleString()}
+          {paintedCount.toLocaleString()} / {totalPixels.toLocaleString()}
         </SpecRow>
       </dl>
       <span aria-hidden className="mt-3 block h-0.5 overflow-hidden rounded-full bg-foreground/10">

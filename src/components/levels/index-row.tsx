@@ -82,7 +82,7 @@ export function IndexRow({ level, onSelect, selected }: IndexRowProps) {
         data-finished={finished}
         data-started={level.started}
       >
-        {paintedCount.toLocaleString()} | {totalPixels.toLocaleString()}
+        {paintedCount.toLocaleString()} / {totalPixels.toLocaleString()}
       </span>
     </li>
   );
