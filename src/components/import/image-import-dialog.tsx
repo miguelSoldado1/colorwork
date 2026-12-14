@@ -22,13 +22,14 @@ import { Button } from "@/components/ui/button";
 import { isDebugMode } from "@/debug/debug-mode";
 import { constrainArtworkName, MAX_ARTWORK_NAME_LENGTH } from "@/levels/artwork-name";
 import type { PuzzleDefinition } from "@/coloring/types";
+import type { AdvancedImportSettings } from "@/components/import/advanced-import-settings";
 
 const MAX_PALETTE_SIZE = 32;
 const DEFAULT_PALETTE_SIZE = 16;
 
 interface ImageImportDialogProps {
   onCancel: () => void;
-  onConfirm: (puzzle: PuzzleDefinition) => Promise<void>;
+  onConfirm: (puzzle: PuzzleDefinition, settings: AdvancedImportSettings) => Promise<void>;
   saveError?: string;
   source: ImageImportSource;
 }
@@ -111,12 +112,8 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
 
     const finalName = constrainArtworkName(name);
     setImporting(true);
-    await onConfirm({
-      ...puzzle,
-      id: createImportedPuzzleId(finalName),
-      name: finalName,
-    });
 
+    await onConfirm({ ...puzzle, id: createImportedPuzzleId(finalName), name: finalName }, advancedSettings);
     setImporting(false);
   }
 

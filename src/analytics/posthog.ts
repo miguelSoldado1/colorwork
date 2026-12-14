@@ -107,11 +107,14 @@ export function trackArtistInvitation(action: "dismissed" | "email_clicked") {
 }
 
 interface CustomArtworkImported {
+  contrast: number;
   pixelScale: number;
   puzzle: PuzzleDefinition;
+  saturation: number;
   sourceColorCount: number;
   sourceHeight: number;
   sourceWidth: number;
+  speckCleanup: boolean;
 }
 
 export function trackCustomArtworkImported(props: CustomArtworkImported) {
@@ -121,14 +124,17 @@ export function trackCustomArtworkImported(props: CustomArtworkImported) {
   capture("custom_artwork_imported", {
     artwork_id: props.puzzle.id,
     cell_count: cellCount,
+    contrast: props.contrast,
     grid_height: props.puzzle.height,
     grid_width: props.puzzle.width,
     palette_size: props.puzzle.palette.length,
     pixel_scale: props.pixelScale,
+    saturation: props.saturation,
     single_cell_share: Math.round((singleCells * 1000) / cellCount) / 1000,
     source_color_count: props.sourceColorCount,
     source_height: props.sourceHeight,
     source_width: props.sourceWidth,
+    speck_cleanup: props.speckCleanup,
   });
 }
 
