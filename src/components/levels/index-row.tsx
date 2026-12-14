@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { LevelPreview } from "@/components/levels/level-preview";
 import type { LevelDescription } from "@/levels/describe-level";
 
@@ -35,6 +35,8 @@ interface IndexRowProps {
 }
 
 export function IndexRow({ level, onSelect, selected }: IndexRowProps) {
+  const navigate = useNavigate();
+
   const { completedColors, finished, isNew, paintedCount, puzzle, totalPixels } = level;
 
   return (
@@ -48,6 +50,7 @@ export function IndexRow({ level, onSelect, selected }: IndexRowProps) {
         aria-pressed={selected}
         className="col-span-2 grid cursor-pointer grid-cols-subgrid items-center py-3.5 text-left after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-ring focus-visible:-outline-offset-2"
         onClick={() => onSelect(puzzle.id)}
+        onDoubleClick={() => navigate({ params: { levelId: puzzle.id }, to: "/play/$levelId" })}
         type="button"
       >
         <LevelPreview className="size-12 overflow-hidden rounded-[3px] bg-canvas" colored={finished} puzzle={puzzle} />
