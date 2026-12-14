@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { type Ref, useEffect, useRef, useState } from "react";
+import ArrowLeft from "@/assets/icons/arrow-left.svg?react";
 import Check from "@/assets/icons/check.svg?react";
 import Close from "@/assets/icons/close.svg?react";
 import Link from "@/assets/icons/link.svg?react";
@@ -14,6 +15,7 @@ import {
   getMaximumImportGridSide,
   getRecommendedGridSize,
   type ImageImportSource,
+  isPixelArtSource,
   MAX_IMPORT_GRID_SIDE,
 } from "@/coloring/import-image";
 import {
@@ -42,6 +44,8 @@ interface ImageImportDialogProps {
 export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: ImageImportDialogProps) {
   const cropDraftRef = useRef<CropDraft>(undefined);
   const cropTriggerRef = useRef<HTMLButtonElement>(null);
+  const advancedTriggerRef = useRef<HTMLButtonElement>(null);
+  const advancedBackRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const previewRef = useRef<HTMLCanvasElement>(null);
   const [name, setName] = useState(() => getImportName(source.fileName));
@@ -60,6 +64,8 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
   const [cropDraft, setCropDraft] = useState<CropDraft>();
   const [dimensionsLinked, setDimensionsLinked] = useState(true);
   const [editingCrop, setEditingCrop] = useState(false);
+  const [showingAdvanced, setShowingAdvanced] = useState(false);
+  const [speckCleanup, setSpeckCleanup] = useState(false);
   const [puzzle, setPuzzle] = useState<PuzzleDefinition | null>(null);
   const [processingError, setProcessingError] = useState("");
   const [importing, setImporting] = useState(false);
@@ -98,6 +104,7 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
           height,
           name: initialName,
           paletteSize: requestedPaletteSize,
+          speckCleanup,
           width,
         });
         setDetectedColorCount(preview.detectedColorCount);
@@ -110,7 +117,7 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
     return () => {
       window.clearTimeout(timeout);
     };
-  }, [previewCrop, height, initialName, requestedPaletteSize, source, width]);
+  }, [previewCrop, height, initialName, requestedPaletteSize, source, speckCleanup, width]);
 
   useEffect(() => {
     if (editingCrop) {
@@ -162,6 +169,16 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
     window.requestAnimationFrame(() => cropTriggerRef.current?.focus());
   }
 
+  function openAdvanced() {
+    setShowingAdvanced(true);
+    window.requestAnimationFrame(() => advancedBackRef.current?.focus());
+  }
+
+  function closeAdvanced() {
+    setShowingAdvanced(false);
+    window.requestAnimationFrame(() => advancedTriggerRef.current?.focus());
+  }
+
   function openCropEditor() {
     cropDraftRef.current = undefined;
     setCropDraft(undefined);
@@ -207,6 +224,11 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
         if (editingCrop) {
           event.preventDefault();
           closeCropEditor();
+          return;
+        }
+        if (showingAdvanced) {
+          event.preventDefault();
+          closeAdvanced();
           return;
         }
         onCancel();
@@ -264,7 +286,7 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
                 </div>
               </div>
 
-              <div className="flex flex-col gap-5 sm:min-h-0 sm:overflow-y-auto">
+              <div className="flex flex-col gap-5 sm:min-h-0 sm:overflow-y-auto" hidden={showingAdvanced}>
                 <label className="grid gap-2 text-sm">
                   <span className="text-muted-foreground">Artwork name</span>
                   <input
@@ -328,10 +350,29 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
                   </div>
                 </div>
 
+                <Button
+                  className="-ml-3 self-start"
+                  onClick={openAdvanced}
+                  ref={advancedTriggerRef}
+                  size="compact"
+                  variant="ghost"
+                >
+                  Advanced settings
+                </Button>
+
                 <p className="mt-auto text-muted-foreground text-xs">
                   {(width * height).toLocaleString()} cells · {source.fileName}
                 </p>
               </div>
+
+              <AdvancedSettings
+                backRef={advancedBackRef}
+                hidden={!showingAdvanced}
+                onBack={closeAdvanced}
+                onSpeckCleanupChange={setSpeckCleanup}
+                source={source}
+                speckCleanup={speckCleanup}
+              />
             </>
           )}
         </div>
@@ -377,6 +418,55 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
         )}
       </div>
     </dialog>
+  );
+}
+
+interface AdvancedSettingsProps {
+  backRef: Ref<HTMLButtonElement>;
+  hidden: boolean;
+  onBack: () => void;
+  onSpeckCleanupChange: (speckCleanup: boolean) => void;
+  source: ImageImportSource;
+  speckCleanup: boolean;
+}
+
+function AdvancedSettings({
+  backRef,
+  hidden,
+  onBack,
+  onSpeckCleanupChange,
+  source,
+  speckCleanup,
+}: AdvancedSettingsProps) {
+  const pixelArt = isPixelArtSource(source);
+
+  return (
+    <div className="flex flex-col gap-5 sm:min-h-0 sm:overflow-y-auto" hidden={hidden}>
+      <div className="-ml-3 flex items-center gap-1">
+        <Button aria-label="Back to import settings" onClick={onBack} ref={backRef} size="icon" variant="ghost">
+          <ArrowLeft height={24} width={24} />
+        </Button>
+        <h3 className="text-sm">Advanced settings</h3>
+      </div>
+
+      <label className={`flex gap-3 text-sm ${pixelArt ? "" : "cursor-pointer"}`}>
+        <input
+          checked={speckCleanup && !pixelArt}
+          className="mt-0.5 size-4 shrink-0 accent-primary"
+          disabled={pixelArt}
+          onChange={(event) => onSpeckCleanupChange(event.target.checked)}
+          type="checkbox"
+        />
+        <span className="grid gap-1">
+          <span>Clean up specks</span>
+          <span className="text-muted-foreground text-xs">
+            {pixelArt
+              ? "Pixel art keeps every cell as drawn."
+              : "Merges lone cells into the colors around them, so there are fewer single cells to paint."}
+          </span>
+        </span>
+      </label>
+    </div>
   );
 }
 

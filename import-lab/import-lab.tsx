@@ -152,7 +152,7 @@ function LabRow({ run, source }: LabRowProps) {
   }
 
   return (
-    <section className="grid grid-cols-[repeat(3,240px)] gap-4 border-border border-b pb-4">
+    <section className="grid grid-cols-[repeat(4,240px)] gap-4 border-border border-b pb-4">
       <figure className="grid gap-1">
         <BitmapPreview bitmap={source.bitmap} />
         <figcaption className="text-xs">

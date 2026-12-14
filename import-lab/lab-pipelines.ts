@@ -36,7 +36,7 @@ export interface LabResult {
   singleCells: number;
 }
 
-export const LAB_PIPELINES = ["Previous", "Importer"] as const;
+export const LAB_PIPELINES = ["Previous", "Importer", "Clean specks"] as const;
 export type LabPipeline = (typeof LAB_PIPELINES)[number];
 
 export interface LabRun {
@@ -67,30 +67,42 @@ export function runLabPipelines(source: LabSource, settings: LabSettings): LabRu
   };
   const previousTime = performance.now() - previousStart;
 
+  const importSource = {
+    bitmap: source.bitmap,
+    colorCount: measurement.colorCount,
+    defaultGridSize: importerGrid,
+    detectedColorCount: 0,
+    fileName: source.name,
+    height: source.bitmap.height,
+    pixelScale: measurement.pixelScale,
+    width: source.bitmap.width,
+  };
+  const importOptions = { ...importerGrid, name: source.name, paletteSize: settings.paletteSize };
+
   const importerStart = performance.now();
-  const importer = createImageImportPreview(
-    {
-      bitmap: source.bitmap,
-      colorCount: measurement.colorCount,
-      defaultGridSize: importerGrid,
-      detectedColorCount: 0,
-      fileName: source.name,
-      height: source.bitmap.height,
-      pixelScale: measurement.pixelScale,
-      width: source.bitmap.width,
-    },
-    { ...importerGrid, name: source.name, paletteSize: settings.paletteSize }
-  ).puzzle;
+  const importer = createImageImportPreview(importSource, importOptions).puzzle;
   const importerTime = performance.now() - importerStart;
+
+  const cleanStart = performance.now();
+  const clean = createImageImportPreview(importSource, { ...importOptions, speckCleanup: true }).puzzle;
+  const cleanTime = performance.now() - cleanStart;
+
+  const importerReference = renderReference(source.bitmap, importerGrid);
 
   return {
     colorCount: measurement.colorCount,
     pixelScale: measurement.pixelScale,
     results: {
+      "Clean specks": describeResult({
+        milliseconds: cleanTime,
+        puzzle: clean,
+        reference: importerReference,
+        source,
+      }),
       Importer: describeResult({
         milliseconds: importerTime,
         puzzle: importer,
-        reference: renderReference(source.bitmap, importerGrid),
+        reference: importerReference,
         source,
       }),
       Previous: describeResult({

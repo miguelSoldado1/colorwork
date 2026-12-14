@@ -4,6 +4,7 @@ import { type CropRect, type CropSize, getImageCropRect, type ImageCrop } from "
 import { countDistinctColors, greatestCommonDivisor, measurePixelArt, resampleBlocks } from "./image-resample";
 import { fromOklab, type Oklab, oklabDistance, toOklab } from "./oklab";
 import { getCanvasContext, readThemeColor } from "./pixel-raster";
+import { cleanUpSpecks } from "./speck-cleanup";
 import type { PuzzleDefinition } from "./types";
 
 export const MAX_IMPORT_CELL_COUNT = 65_536;
@@ -70,7 +71,14 @@ export interface ImageImportOptions {
   height: number;
   name: string;
   paletteSize: number;
+  speckCleanup?: boolean;
   width: number;
+}
+
+interface PuzzleRender {
+  data: Uint8ClampedArray;
+  options: ImageImportOptions;
+  source: ImageImportSource;
 }
 
 export interface ImageImportPreview {
@@ -181,7 +189,7 @@ function snapCropRect({ grid, rect, source }: { grid: GridSize; rect: CropRect; 
   };
 }
 
-function isPixelArtSource(source: ImageImportSource) {
+export function isPixelArtSource(source: ImageImportSource) {
   return source.colorCount <= PIXEL_ART_COLOR_LIMIT;
 }
 
@@ -250,7 +258,7 @@ function isWithinImportLimits({ height, width }: GridSize) {
 
 export function createPuzzleFromImage(source: ImageImportSource, options: ImageImportOptions): PuzzleDefinition {
   const data = renderImportImage(source, options);
-  return createPuzzleFromPixelData(data, options);
+  return createPuzzleFromRender({ data, options, source });
 }
 
 export function createImageImportPreview(source: ImageImportSource, options: ImageImportOptions): ImageImportPreview {
@@ -258,7 +266,7 @@ export function createImageImportPreview(source: ImageImportSource, options: Ima
 
   return {
     detectedColorCount: countPixelColors(data),
-    puzzle: createPuzzleFromPixelData(data, options),
+    puzzle: createPuzzleFromRender({ data, options, source }),
   };
 }
 
@@ -267,8 +275,12 @@ function renderImportImage(source: ImageImportSource, { crop, height, width }: I
   return renderImage({ bitmap: source.bitmap, height, rect, width });
 }
 
-function createPuzzleFromPixelData(data: Uint8ClampedArray, options: ImageImportOptions) {
-  const indexedPixels = createIndexedPixelData(data, options.paletteSize);
+function createPuzzleFromRender({ data, options, source }: PuzzleRender) {
+  const quantized = createIndexedPixelData(data, options.paletteSize);
+  const cleansSpecks = options.speckCleanup && !isPixelArtSource(source);
+  const indexedPixels = cleansSpecks
+    ? cleanUpSpecks({ ...quantized, data, height: options.height, width: options.width })
+    : quantized;
   const name = constrainArtworkName(options.name);
 
   return {
