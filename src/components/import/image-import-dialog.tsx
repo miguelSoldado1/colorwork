@@ -80,9 +80,6 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
   }, []);
 
   useEffect(() => {
-    setPuzzle(null);
-    setProcessingError("");
-
     const timeout = window.setTimeout(() => {
       try {
         const preview = createImageImportPreview(source, {
@@ -95,7 +92,9 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
         });
         setDetectedColorCount(preview.detectedColorCount);
         setPuzzle(preview.puzzle);
+        setProcessingError("");
       } catch (error) {
+        setPuzzle(null);
         return setProcessingError(error instanceof Error ? error.message : "The image could not be processed.");
       }
     }, 80);
