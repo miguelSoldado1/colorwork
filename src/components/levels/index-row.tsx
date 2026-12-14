@@ -58,7 +58,7 @@ export function IndexRow({ level, onSelect, selected }: IndexRowProps) {
         <span className="flex min-w-0 flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2">
           <span className="min-w-0 max-w-full truncate text-sm">{puzzle.name}</span>
           {isNew ? (
-            <span className="shrink-0 rounded-[3px] border border-primary/30 bg-primary/10 py-[3px] pr-[4px] pl-[6px] text-[10px] text-primary uppercase leading-none tracking-[0.2em]">
+            <span className="shrink-0 rounded-[3px] border border-primary/30 bg-primary/10 py-0.75 pr-1 pl-1.5 text-[10px] text-primary uppercase leading-none tracking-[0.2em]">
               New
             </span>
           ) : null}
