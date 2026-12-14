@@ -14,6 +14,7 @@ import {
   getLargestGridSize,
   getMaximumImportGridSide,
   getRecommendedGridSize,
+  type ImageImportOptions,
   type ImageImportSource,
   isPixelArtSource,
   MAX_IMPORT_GRID_SIDE,
@@ -33,6 +34,9 @@ const MIN_GRID_SIZE = 1;
 const MIN_PALETTE_SIZE = 1;
 const MAX_PALETTE_SIZE = 32;
 const DEFAULT_PALETTE_SIZE = 16;
+const DEFAULT_ADVANCED_SETTINGS: AdvancedImportSettings = { contrast: 1, saturation: 1, speckCleanup: false };
+
+type AdvancedImportSettings = Required<Pick<ImageImportOptions, "contrast" | "saturation" | "speckCleanup">>;
 
 interface ImageImportDialogProps {
   onCancel: () => void;
@@ -63,7 +67,7 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
   const [dimensionsLinked, setDimensionsLinked] = useState(true);
   const [editingCrop, setEditingCrop] = useState(false);
   const [showingAdvanced, setShowingAdvanced] = useState(false);
-  const [speckCleanup, setSpeckCleanup] = useState(false);
+  const [advancedSettings, setAdvancedSettings] = useState(DEFAULT_ADVANCED_SETTINGS);
   const [puzzle, setPuzzle] = useState<PuzzleDefinition | null>(null);
   const [processingError, setProcessingError] = useState("");
   const [importing, setImporting] = useState(false);
@@ -98,11 +102,11 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
     const timeout = window.setTimeout(() => {
       try {
         const preview = createImageImportPreview(source, {
+          ...advancedSettings,
           crop: previewCrop,
           height,
           name: initialName,
           paletteSize: requestedPaletteSize,
-          speckCleanup,
           width,
         });
         setDetectedColorCount(preview.detectedColorCount);
@@ -115,7 +119,7 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
     return () => {
       window.clearTimeout(timeout);
     };
-  }, [previewCrop, height, initialName, requestedPaletteSize, source, speckCleanup, width]);
+  }, [advancedSettings, previewCrop, height, initialName, requestedPaletteSize, source, width]);
 
   useEffect(() => {
     if (editingCrop) {
@@ -338,21 +342,7 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
                   </span>
                 </label>
 
-                <div>
-                  <p className="mb-2 text-muted-foreground text-sm">
-                    Palette {puzzle ? `(${puzzle.palette.length})` : ""}
-                  </p>
-                  <div className="flex min-h-8 flex-wrap gap-1.5">
-                    {puzzle?.palette.map((color) => (
-                      <span
-                        className="size-7 rounded-sm border border-foreground/15 shadow-inner"
-                        key={color}
-                        style={{ backgroundColor: color }}
-                        title={color}
-                      />
-                    ))}
-                  </div>
-                </div>
+                <PaletteSwatches palette={puzzle?.palette} />
 
                 <p className="mt-auto text-muted-foreground text-xs">
                   {(width * height).toLocaleString()} cells · {source.fileName}
@@ -361,9 +351,10 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
 
               <AdvancedSettings
                 hidden={!showingAdvanced}
-                onSpeckCleanupChange={setSpeckCleanup}
-                source={source}
-                speckCleanup={speckCleanup}
+                onChange={setAdvancedSettings}
+                palette={puzzle?.palette}
+                pixelArt={isPixelArtSource(source)}
+                settings={advancedSettings}
               />
             </>
           )}
@@ -415,36 +406,121 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
 
 interface AdvancedSettingsProps {
   hidden: boolean;
-  onSpeckCleanupChange: (speckCleanup: boolean) => void;
-  source: ImageImportSource;
-  speckCleanup: boolean;
+  onChange: (settings: AdvancedImportSettings) => void;
+  palette?: readonly string[];
+  pixelArt: boolean;
+  settings: AdvancedImportSettings;
 }
 
-function AdvancedSettings({ hidden, onSpeckCleanupChange, source, speckCleanup }: AdvancedSettingsProps) {
-  const pixelArt = isPixelArtSource(source);
+function AdvancedSettings({ hidden, onChange, palette, pixelArt, settings }: AdvancedSettingsProps) {
+  const unchanged =
+    settings.contrast === DEFAULT_ADVANCED_SETTINGS.contrast &&
+    settings.saturation === DEFAULT_ADVANCED_SETTINGS.saturation &&
+    settings.speckCleanup === DEFAULT_ADVANCED_SETTINGS.speckCleanup;
 
   return (
-    <div className="flex flex-col gap-5 sm:min-h-0 sm:overflow-y-auto" hidden={hidden}>
-      <h3 className="text-muted-foreground text-sm">Advanced settings</h3>
+    <div className="flex flex-col gap-5 sm:-m-4 sm:min-h-0 sm:overflow-y-auto sm:p-4" hidden={hidden}>
+      <div className="grid gap-1">
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="text-muted-foreground text-sm">Advanced settings</h3>
+          <Button
+            className="-my-3 -mr-3"
+            disabled={pixelArt || unchanged}
+            onClick={() => onChange(DEFAULT_ADVANCED_SETTINGS)}
+            size="compact"
+            variant="ghost"
+          >
+            Reset
+          </Button>
+        </div>
+        {pixelArt ? (
+          <p className="text-muted-foreground text-xs">Pixel art keeps every cell and color as drawn.</p>
+        ) : null}
+      </div>
 
       <label className={`flex gap-3 text-sm ${pixelArt ? "" : "cursor-pointer"}`}>
         <input
-          checked={speckCleanup && !pixelArt}
+          checked={settings.speckCleanup && !pixelArt}
           className="mt-0.5 size-4 shrink-0 accent-primary"
           disabled={pixelArt}
-          onChange={(event) => onSpeckCleanupChange(event.target.checked)}
+          onChange={(event) => onChange({ ...settings, speckCleanup: event.target.checked })}
           type="checkbox"
         />
         <span className="grid gap-1">
           <span>Clean up specks</span>
           <span className="text-muted-foreground text-xs">
-            {pixelArt
-              ? "Pixel art keeps every cell as drawn."
-              : "Merges lone cells into the colors around them, so there are fewer single cells to paint."}
+            Merges lone cells into the colors around them, so there are fewer single cells to paint.
           </span>
         </span>
       </label>
+
+      <AdjustmentSlider
+        disabled={pixelArt}
+        label="Contrast"
+        max={1.5}
+        min={0.5}
+        onChange={(contrast) => onChange({ ...settings, contrast })}
+        value={settings.contrast}
+      />
+      <AdjustmentSlider
+        disabled={pixelArt}
+        label="Saturation"
+        max={2}
+        min={0}
+        onChange={(saturation) => onChange({ ...settings, saturation })}
+        value={settings.saturation}
+      />
+
+      <PaletteSwatches palette={palette} />
     </div>
+  );
+}
+
+function PaletteSwatches({ palette }: { palette?: readonly string[] }) {
+  return (
+    <div>
+      <p className="mb-2 text-muted-foreground text-sm">Palette {palette ? `(${palette.length})` : ""}</p>
+      <div className="flex min-h-8 flex-wrap gap-1.5">
+        {palette?.map((color) => (
+          <span
+            className="size-7 rounded-sm border border-foreground/15 shadow-inner"
+            key={color}
+            style={{ backgroundColor: color }}
+            title={color}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+interface AdjustmentSliderProps {
+  disabled: boolean;
+  label: string;
+  max: number;
+  min: number;
+  onChange: (value: number) => void;
+  value: number;
+}
+
+function AdjustmentSlider({ disabled, label, max, min, onChange, value }: AdjustmentSliderProps) {
+  return (
+    <label className="grid gap-2 text-sm">
+      <span className="flex items-center justify-between gap-3 text-muted-foreground">
+        <span>{label}</span>
+        <strong className="text-foreground tabular-nums">{disabled ? "1.00" : value.toFixed(2)}×</strong>
+      </span>
+      <input
+        className="h-6 w-full accent-primary"
+        disabled={disabled}
+        max={max}
+        min={min}
+        onChange={(event) => onChange(event.target.valueAsNumber)}
+        step={0.05}
+        type="range"
+        value={disabled ? 1 : value}
+      />
+    </label>
   );
 }
 

@@ -7,10 +7,18 @@ import type { LabResult, LabRun, LabSettings, LabSource } from "./lab-pipelines"
 
 const CELL_BUDGETS = [2500, 5000, 10_000, 20_000, 65_536];
 const PREVIEW_SIZE = 240;
+const CONTRAST_STEPS = [0.5, 0.75, 1, 1.1, 1.2, 1.3, 1.5];
+const SATURATION_STEPS = [0, 0.5, 1, 1.15, 1.3, 1.5, 2];
 
 export function ImportLab() {
   const [sources, setSources] = useState<LabSource[]>([]);
-  const [settings, setSettings] = useState<LabSettings>({ cellBudget: 10_000, nativeGrid: false, paletteSize: 16 });
+  const [settings, setSettings] = useState<LabSettings>({
+    cellBudget: 10_000,
+    contrast: 1.2,
+    nativeGrid: false,
+    paletteSize: 16,
+    saturation: 1.3,
+  });
   const [results, setResults] = useState(new Map<string, LabRun>());
   const [loading, setLoading] = useState(true);
 
@@ -104,6 +112,18 @@ export function ImportLab() {
             value={settings.paletteSize}
           />
         </label>
+        <StepSelect
+          label="Contrast"
+          onChange={(contrast) => setSettings({ ...settings, contrast })}
+          steps={CONTRAST_STEPS}
+          value={settings.contrast}
+        />
+        <StepSelect
+          label="Saturation"
+          onChange={(saturation) => setSettings({ ...settings, saturation })}
+          steps={SATURATION_STEPS}
+          value={settings.saturation}
+        />
         <label className="flex h-9 items-center gap-2 text-muted-foreground text-sm">
           <input
             checked={settings.nativeGrid}
@@ -138,6 +158,32 @@ export function ImportLab() {
   );
 }
 
+interface StepSelectProps {
+  label: string;
+  onChange: (value: number) => void;
+  steps: number[];
+  value: number;
+}
+
+function StepSelect({ label, onChange, steps, value }: StepSelectProps) {
+  return (
+    <label className="grid gap-1 text-muted-foreground text-xs">
+      {label}
+      <select
+        className="h-9 rounded border border-border bg-card px-2 text-foreground text-sm"
+        onChange={(event) => onChange(Number(event.target.value))}
+        value={value}
+      >
+        {steps.map((step) => (
+          <option key={step} value={step}>
+            {step}×
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 interface LabRowProps {
   run?: LabRun;
   source: LabSource;
@@ -152,7 +198,7 @@ function LabRow({ run, source }: LabRowProps) {
   }
 
   return (
-    <section className="grid grid-cols-[repeat(4,240px)] gap-4 border-border border-b pb-4">
+    <section className="grid grid-cols-[repeat(5,240px)] gap-4 border-border border-b pb-4">
       <figure className="grid gap-1">
         <BitmapPreview bitmap={source.bitmap} />
         <figcaption className="text-xs">
@@ -191,7 +237,7 @@ function ResultStats({ result }: { result: LabResult }) {
   return (
     <span className="block tabular-nums">
       {result.puzzle.palette.length} colors · {result.singleCells.toLocaleString()} single ({singlePercent.toFixed(1)}%)
-      · ΔE {result.colorError.toFixed(1)}
+      · ΔE {result.colorError.toFixed(1)} · spread {result.paletteSpread.toFixed(1)}
       {match} · {result.milliseconds.toFixed(0)} ms
     </span>
   );

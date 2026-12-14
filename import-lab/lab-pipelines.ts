@@ -23,8 +23,10 @@ export interface LabSource {
 
 export interface LabSettings {
   cellBudget: number;
+  contrast: number;
   nativeGrid: boolean;
   paletteSize: number;
+  saturation: number;
 }
 
 export interface LabResult {
@@ -32,11 +34,12 @@ export interface LabResult {
   matchesOriginal?: boolean;
   milliseconds: number;
   note: string;
+  paletteSpread: number;
   puzzle: PuzzleDefinition;
   singleCells: number;
 }
 
-export const LAB_PIPELINES = ["Previous", "Importer", "Clean specks"] as const;
+export const LAB_PIPELINES = ["Previous", "Importer", "Clean specks", "Adjusted"] as const;
 export type LabPipeline = (typeof LAB_PIPELINES)[number];
 
 export interface LabRun {
@@ -89,10 +92,24 @@ export function runLabPipelines(source: LabSource, settings: LabSettings): LabRu
 
   const importerReference = renderReference(source.bitmap, importerGrid);
 
+  const adjustedStart = performance.now();
+  const adjusted = createImageImportPreview(importSource, {
+    ...importOptions,
+    contrast: settings.contrast,
+    saturation: settings.saturation,
+  }).puzzle;
+  const adjustedTime = performance.now() - adjustedStart;
+
   return {
     colorCount: measurement.colorCount,
     pixelScale: measurement.pixelScale,
     results: {
+      Adjusted: describeResult({
+        milliseconds: adjustedTime,
+        puzzle: adjusted,
+        reference: importerReference,
+        source,
+      }),
       "Clean specks": describeResult({
         milliseconds: cleanTime,
         puzzle: clean,
@@ -152,6 +169,7 @@ function describeResult({ milliseconds, puzzle, reference, source }: ResultDescr
     matchesOriginal: source.original ? matchesPuzzle(puzzle, source.original) : undefined,
     milliseconds,
     note: `${puzzle.width}×${puzzle.height}`,
+    paletteSpread: measurePaletteSpread(puzzle.palette),
     puzzle,
     singleCells: countSingleCells(puzzle.targetPixels, puzzle.width, puzzle.height),
   };
@@ -171,6 +189,21 @@ function measureColorError(puzzle: PuzzleDefinition, reference: Uint8ClampedArra
   }
 
   return (total / puzzle.targetPixels.length) * 100;
+}
+
+function measurePaletteSpread(palette: readonly string[]) {
+  const labs = palette.map((color) => {
+    const [red, green, blue] = parseHexColor(color);
+    return toOklab(red, green, blue);
+  });
+  if (labs.length < 2) {
+    return 0;
+  }
+
+  const nearest = labs.map((lab, index) =>
+    Math.min(...labs.filter((_, other) => other !== index).map((otherLab) => oklabDistance(lab, otherLab)))
+  );
+  return (nearest.reduce((total, distance) => total + distance, 0) / nearest.length) * 100;
 }
 
 function matchesPuzzle(puzzle: PuzzleDefinition, original: PuzzleDefinition) {
