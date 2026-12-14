@@ -1,5 +1,5 @@
-import { PaletteSwatches } from "@/components/import/palette-swatches";
 import { Button } from "@/components/ui/button";
+import type { ReactNode } from "react";
 import type { ImageImportOptions } from "@/coloring/import-image";
 
 export type AdvancedImportSettings = Required<Pick<ImageImportOptions, "contrast" | "saturation" | "speckCleanup">>;
@@ -7,17 +7,17 @@ export type AdvancedImportSettings = Required<Pick<ImageImportOptions, "contrast
 export const DEFAULT_ADVANCED_SETTINGS: AdvancedImportSettings = { contrast: 1, saturation: 1, speckCleanup: false };
 
 interface AdvancedImportSettingsPanelProps {
+  children: ReactNode;
   hidden: boolean;
   onChange: (settings: AdvancedImportSettings) => void;
-  palette?: readonly string[];
   pixelArt: boolean;
   settings: AdvancedImportSettings;
 }
 
 export function AdvancedImportSettingsPanel({
+  children,
   hidden,
   onChange,
-  palette,
   pixelArt,
   settings,
 }: AdvancedImportSettingsPanelProps) {
@@ -79,7 +79,7 @@ export function AdvancedImportSettingsPanel({
         value={settings.saturation}
       />
 
-      <PaletteSwatches palette={palette} />
+      {children}
     </div>
   );
 }

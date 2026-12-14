@@ -160,6 +160,18 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
     onCancel();
   }
 
+  const paletteControls = (
+    <>
+      <PaletteSizeField
+        detectedColorCount={detectedColorCount}
+        max={paletteMaximum}
+        onChange={setRequestedPaletteSize}
+        value={paletteSize}
+      />
+      <PaletteSwatches palette={puzzle?.palette} />
+    </>
+  );
+
   return (
     <dialog
       aria-describedby="import-description"
@@ -221,13 +233,7 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
                 source={source}
                 value={grid}
               />
-              <PaletteSizeField
-                detectedColorCount={detectedColorCount}
-                max={paletteMaximum}
-                onChange={setRequestedPaletteSize}
-                value={paletteSize}
-              />
-              <PaletteSwatches palette={puzzle?.palette} />
+              {paletteControls}
               <p className="mt-auto text-muted-foreground text-xs">
                 {(width * height).toLocaleString()} cells · {source.fileName}
               </p>
@@ -236,10 +242,11 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
             <AdvancedImportSettingsPanel
               hidden={!showingAdvanced}
               onChange={setAdvancedSettings}
-              palette={puzzle?.palette}
               pixelArt={isPixelArtSource(source)}
               settings={advancedSettings}
-            />
+            >
+              {paletteControls}
+            </AdvancedImportSettingsPanel>
           </ImportDialogBody>
 
           <ImportDialogFooter>
