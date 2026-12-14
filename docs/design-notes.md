@@ -16,6 +16,8 @@ Interface icons in `src/assets/icons` are pixel art on a 12 × 12 grid. Each art
 
 Nine older icons use odd coordinates: `download`, `hand`, `link`, `unlink`, `reload`, `rotate`, `sparkle`, `target`, and `trash`. We redrew all nine on the grid and preferred the originals. New icons follow the grid.
 
+`settings` comes unchanged from [Pixelarticons](https://pixelarticons.com/icon/settings-2/) (MIT, license beside the icons). Its shapes already sit on our grid.
+
 Icons render at 24 pixels in controls and 12 pixels beside small text. At other sizes, such as 18 or 22, art pixels land on uneven screen pixels. Every icon sets `shape-rendering="crispEdges"`, fills with `currentColor`, and is `aria-hidden` because its control carries the accessible name.
 
 ## Artwork menu
@@ -66,7 +68,7 @@ The dialog holds one fixed size across both modes so toggling crop, wrapping pal
 
 ### Advanced settings
 
-Options most players never need live behind "Advanced settings", which swaps the side panel and keeps the preview in view so each change shows at once. A second dialog would hide the preview. Everything there is off by default, so the importer's output only changes when a player asks.
+Options most players never need live behind "Advanced", a toggle beside "Adjust crop" that swaps the side panel and keeps the preview in view so each change shows at once. It sits under the preview because the side panel scrolls and clips hover boxes at its edges. A second dialog would hide the preview. Everything there is off by default, so the importer's output only changes when a player asks.
 
 "Clean up specks" reassigns cells that sit almost halfway between two palette colors to match their neighbors, which cut single cells by about four fifths on test photos while keeping faces sharp. Merging specks after quantization looked blotchy, and smoothing the photo first blurred detail without removing many specks. Pixel art never gets it.
 

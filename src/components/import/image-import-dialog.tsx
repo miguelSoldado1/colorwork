@@ -1,8 +1,8 @@
-import { type Ref, useEffect, useRef, useState } from "react";
-import ArrowLeft from "@/assets/icons/arrow-left.svg?react";
+import { useEffect, useRef, useState } from "react";
 import Check from "@/assets/icons/check.svg?react";
 import Close from "@/assets/icons/close.svg?react";
 import Link from "@/assets/icons/link.svg?react";
+import Settings from "@/assets/icons/settings.svg?react";
 import Target from "@/assets/icons/target.svg?react";
 import Unlink from "@/assets/icons/unlink.svg?react";
 import { downloadPuzzleModule } from "@/coloring/export-puzzle";
@@ -44,8 +44,6 @@ interface ImageImportDialogProps {
 export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: ImageImportDialogProps) {
   const cropDraftRef = useRef<CropDraft>(undefined);
   const cropTriggerRef = useRef<HTMLButtonElement>(null);
-  const advancedTriggerRef = useRef<HTMLButtonElement>(null);
-  const advancedBackRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const previewRef = useRef<HTMLCanvasElement>(null);
   const [name, setName] = useState(() => getImportName(source.fileName));
@@ -169,16 +167,6 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
     window.requestAnimationFrame(() => cropTriggerRef.current?.focus());
   }
 
-  function openAdvanced() {
-    setShowingAdvanced(true);
-    window.requestAnimationFrame(() => advancedBackRef.current?.focus());
-  }
-
-  function closeAdvanced() {
-    setShowingAdvanced(false);
-    window.requestAnimationFrame(() => advancedTriggerRef.current?.focus());
-  }
-
   function openCropEditor() {
     cropDraftRef.current = undefined;
     setCropDraft(undefined);
@@ -228,7 +216,7 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
         }
         if (showingAdvanced) {
           event.preventDefault();
-          closeAdvanced();
+          setShowingAdvanced(false);
           return;
         }
         onCancel();
@@ -278,10 +266,26 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
                     <p className="text-muted-foreground text-sm">{processingError || "Building preview…"}</p>
                   )}
                 </div>
-                <div className={`${IMPORT_STAGE_FOOTER_CLASS} -ml-3 flex items-center`}>
-                  <Button onClick={openCropEditor} ref={cropTriggerRef} size="compact" variant="ghost">
+                <div className={`${IMPORT_STAGE_FOOTER_CLASS} flex flex-wrap items-center sm:-ml-3`}>
+                  <Button
+                    className="grow whitespace-nowrap sm:grow-0"
+                    onClick={openCropEditor}
+                    ref={cropTriggerRef}
+                    size="compact"
+                    variant="ghost"
+                  >
                     <Target className="block shrink-0" height={24} width={24} />
                     {crop ? "Edit crop" : "Adjust crop"}
+                  </Button>
+                  <Button
+                    aria-pressed={showingAdvanced}
+                    className="grow whitespace-nowrap aria-pressed:bg-foreground/6 aria-pressed:text-foreground sm:grow-0"
+                    onClick={() => setShowingAdvanced((showing) => !showing)}
+                    size="compact"
+                    variant="ghost"
+                  >
+                    <Settings className="block shrink-0" height={24} width={24} />
+                    Advanced
                   </Button>
                 </div>
               </div>
@@ -350,25 +354,13 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
                   </div>
                 </div>
 
-                <Button
-                  className="-ml-3 self-start"
-                  onClick={openAdvanced}
-                  ref={advancedTriggerRef}
-                  size="compact"
-                  variant="ghost"
-                >
-                  Advanced settings
-                </Button>
-
                 <p className="mt-auto text-muted-foreground text-xs">
                   {(width * height).toLocaleString()} cells · {source.fileName}
                 </p>
               </div>
 
               <AdvancedSettings
-                backRef={advancedBackRef}
                 hidden={!showingAdvanced}
-                onBack={closeAdvanced}
                 onSpeckCleanupChange={setSpeckCleanup}
                 source={source}
                 speckCleanup={speckCleanup}
@@ -422,32 +414,18 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
 }
 
 interface AdvancedSettingsProps {
-  backRef: Ref<HTMLButtonElement>;
   hidden: boolean;
-  onBack: () => void;
   onSpeckCleanupChange: (speckCleanup: boolean) => void;
   source: ImageImportSource;
   speckCleanup: boolean;
 }
 
-function AdvancedSettings({
-  backRef,
-  hidden,
-  onBack,
-  onSpeckCleanupChange,
-  source,
-  speckCleanup,
-}: AdvancedSettingsProps) {
+function AdvancedSettings({ hidden, onSpeckCleanupChange, source, speckCleanup }: AdvancedSettingsProps) {
   const pixelArt = isPixelArtSource(source);
 
   return (
     <div className="flex flex-col gap-5 sm:min-h-0 sm:overflow-y-auto" hidden={hidden}>
-      <div className="-ml-3 flex items-center gap-1">
-        <Button aria-label="Back to import settings" onClick={onBack} ref={backRef} size="icon" variant="ghost">
-          <ArrowLeft height={24} width={24} />
-        </Button>
-        <h3 className="text-sm">Advanced settings</h3>
-      </div>
+      <h3 className="text-muted-foreground text-sm">Advanced settings</h3>
 
       <label className={`flex gap-3 text-sm ${pixelArt ? "" : "cursor-pointer"}`}>
         <input
