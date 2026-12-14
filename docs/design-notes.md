@@ -16,8 +16,6 @@ Interface icons in `src/assets/icons` are pixel art on a 12 × 12 grid. Each art
 
 Nine older icons use odd coordinates: `download`, `hand`, `link`, `unlink`, `reload`, `rotate`, `sparkle`, `target`, and `trash`. We redrew all nine on the grid and preferred the originals. New icons follow the grid.
 
-`settings` comes unchanged from [Pixelarticons](https://pixelarticons.com/icon/settings-2/) (MIT, license beside the icons). Its shapes already sit on our grid.
-
 Icons render at 24 pixels in controls and 12 pixels beside small text. At other sizes, such as 18 or 22, art pixels land on uneven screen pixels. Every icon sets `shape-rendering="crispEdges"`, fills with `currentColor`, and is `aria-hidden` because its control carries the accessible name.
 
 ## Artwork menu
