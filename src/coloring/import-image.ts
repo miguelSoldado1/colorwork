@@ -81,7 +81,6 @@ export interface ImageImportOptions {
 interface PuzzleRender {
   data: Uint8ClampedArray;
   options: ImageImportOptions;
-  source: ImageImportSource;
 }
 
 export interface ImageImportPreview {
@@ -261,7 +260,7 @@ function isWithinImportLimits({ height, width }: GridSize) {
 
 export function createPuzzleFromImage(source: ImageImportSource, options: ImageImportOptions): PuzzleDefinition {
   const data = renderImportImage(source, options);
-  return createPuzzleFromRender({ data, options, source });
+  return createPuzzleFromRender({ data, options });
 }
 
 export function createImageImportPreview(source: ImageImportSource, options: ImageImportOptions): ImageImportPreview {
@@ -269,7 +268,7 @@ export function createImageImportPreview(source: ImageImportSource, options: Ima
 
   return {
     detectedColorCount: countPixelColors(data),
-    puzzle: createPuzzleFromRender({ data, options, source }),
+    puzzle: createPuzzleFromRender({ data, options }),
   };
 }
 
@@ -278,12 +277,10 @@ function renderImportImage(source: ImageImportSource, { crop, height, width }: I
   return renderImage({ bitmap: source.bitmap, height, rect, width });
 }
 
-function createPuzzleFromRender({ data: render, options, source }: PuzzleRender) {
-  const photo = !isPixelArtSource(source);
-  const data = photo ? adjustImportColors(render, options) : render;
+function createPuzzleFromRender({ data: render, options }: PuzzleRender) {
+  const data = adjustImportColors(render, options);
   const quantized = createIndexedPixelData(data, options.paletteSize);
-  const cleansSpecks = photo && options.speckCleanup;
-  const indexedPixels = cleansSpecks
+  const indexedPixels = options.speckCleanup
     ? cleanUpSpecks({ ...quantized, data, height: options.height, width: options.width })
     : quantized;
   const name = constrainArtworkName(options.name);

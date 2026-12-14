@@ -10,7 +10,6 @@ interface AdvancedImportSettingsPanelProps {
   children: ReactNode;
   hidden: boolean;
   onChange: (settings: AdvancedImportSettings) => void;
-  pixelArt: boolean;
   settings: AdvancedImportSettings;
 }
 
@@ -18,7 +17,6 @@ export function AdvancedImportSettingsPanel({
   children,
   hidden,
   onChange,
-  pixelArt,
   settings,
 }: AdvancedImportSettingsPanelProps) {
   const unchanged =
@@ -28,29 +26,23 @@ export function AdvancedImportSettingsPanel({
 
   return (
     <div className="flex flex-col gap-5 sm:-m-4 sm:min-h-0 sm:overflow-y-auto sm:p-4" hidden={hidden}>
-      <div className="grid gap-1">
-        <div className="flex items-center justify-between gap-3">
-          <h3 className="text-muted-foreground text-sm">Advanced settings</h3>
-          <Button
-            className="-my-3 -mr-3"
-            disabled={pixelArt || unchanged}
-            onClick={() => onChange(DEFAULT_ADVANCED_SETTINGS)}
-            size="compact"
-            variant="ghost"
-          >
-            Reset
-          </Button>
-        </div>
-        {pixelArt ? (
-          <p className="text-muted-foreground text-xs">Pixel art keeps every cell and color as drawn.</p>
-        ) : null}
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="text-muted-foreground text-sm">Advanced settings</h3>
+        <Button
+          className="-my-3 -mr-3"
+          disabled={unchanged}
+          onClick={() => onChange(DEFAULT_ADVANCED_SETTINGS)}
+          size="compact"
+          variant="ghost"
+        >
+          Reset
+        </Button>
       </div>
 
-      <label className={`flex gap-3 text-sm ${pixelArt ? "" : "cursor-pointer"}`}>
+      <label className="flex cursor-pointer gap-3 text-sm">
         <input
-          checked={settings.speckCleanup && !pixelArt}
+          checked={settings.speckCleanup}
           className="mt-0.5 size-4 shrink-0 accent-primary"
-          disabled={pixelArt}
           onChange={(event) => onChange({ ...settings, speckCleanup: event.target.checked })}
           type="checkbox"
         />
@@ -63,7 +55,6 @@ export function AdvancedImportSettingsPanel({
       </label>
 
       <AdjustmentSlider
-        disabled={pixelArt}
         label="Contrast"
         max={1.5}
         min={0.5}
@@ -71,7 +62,6 @@ export function AdvancedImportSettingsPanel({
         value={settings.contrast}
       />
       <AdjustmentSlider
-        disabled={pixelArt}
         label="Saturation"
         max={2}
         min={0}
@@ -85,7 +75,6 @@ export function AdvancedImportSettingsPanel({
 }
 
 interface AdjustmentSliderProps {
-  disabled: boolean;
   label: string;
   max: number;
   min: number;
@@ -93,22 +82,21 @@ interface AdjustmentSliderProps {
   value: number;
 }
 
-function AdjustmentSlider({ disabled, label, max, min, onChange, value }: AdjustmentSliderProps) {
+function AdjustmentSlider({ label, max, min, onChange, value }: AdjustmentSliderProps) {
   return (
     <label className="grid gap-2 text-sm">
       <span className="flex items-center justify-between gap-3 text-muted-foreground">
         <span>{label}</span>
-        <strong className="text-foreground tabular-nums">{disabled ? "1.00" : value.toFixed(2)}×</strong>
+        <strong className="text-foreground tabular-nums">{value.toFixed(2)}×</strong>
       </span>
       <input
         className="h-6 w-full accent-primary"
-        disabled={disabled}
         max={max}
         min={min}
         onChange={(event) => onChange(event.target.valueAsNumber)}
         step={0.05}
         type="range"
-        value={disabled ? 1 : value}
+        value={value}
       />
     </label>
   );

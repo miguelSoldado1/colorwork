@@ -9,7 +9,6 @@ import {
   createImportedPuzzleId,
   getImportName,
   type ImageImportSource,
-  isPixelArtSource,
 } from "@/coloring/import-image";
 import { AdvancedImportSettingsPanel, DEFAULT_ADVANCED_SETTINGS } from "@/components/import/advanced-import-settings";
 import { type CropSettings, CropStep } from "@/components/import/crop-step";
@@ -242,7 +241,6 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
             <AdvancedImportSettingsPanel
               hidden={!showingAdvanced}
               onChange={setAdvancedSettings}
-              pixelArt={isPixelArtSource(source)}
               settings={advancedSettings}
             >
               {paletteControls}
