@@ -203,7 +203,7 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
                 </Button>
                 <Button
                   aria-pressed={showingAdvanced}
-                  className="grow whitespace-nowrap aria-pressed:bg-foreground/6 aria-pressed:text-foreground sm:grow-0"
+                  className="grow whitespace-nowrap aria-pressed:border-primary/40 aria-pressed:bg-primary/16 aria-pressed:text-primary sm:grow-0"
                   onClick={() => setShowingAdvanced((showing) => !showing)}
                   size="compact"
                   variant="ghost"
