@@ -75,11 +75,6 @@ export interface ImageImportOptions {
   width: number;
 }
 
-interface PuzzleRender {
-  data: Uint8ClampedArray;
-  options: ImageImportOptions;
-}
-
 export interface ImageImportPreview {
   detectedColorCount: number;
   puzzle: PuzzleDefinition;
@@ -257,7 +252,7 @@ function isWithinImportLimits({ height, width }: GridSize) {
 
 export function createPuzzleFromImage(source: ImageImportSource, options: ImageImportOptions): PuzzleDefinition {
   const data = renderImportImage(source, options);
-  return createPuzzleFromRender({ data, options });
+  return createPuzzleFromPixelData(data, options);
 }
 
 export function createImageImportPreview(source: ImageImportSource, options: ImageImportOptions): ImageImportPreview {
@@ -265,7 +260,7 @@ export function createImageImportPreview(source: ImageImportSource, options: Ima
 
   return {
     detectedColorCount: countPixelColors(data),
-    puzzle: createPuzzleFromRender({ data, options }),
+    puzzle: createPuzzleFromPixelData(data, options),
   };
 }
 
@@ -274,7 +269,7 @@ function renderImportImage(source: ImageImportSource, { crop, height, width }: I
   return renderImage({ bitmap: source.bitmap, height, rect, width });
 }
 
-function createPuzzleFromRender({ data, options }: PuzzleRender) {
+function createPuzzleFromPixelData(data: Uint8ClampedArray, options: ImageImportOptions) {
   const quantized = createIndexedPixelData(data, options.paletteSize);
   const indexedPixels = options.speckCleanup
     ? cleanUpSpecks({ ...quantized, data, height: options.height, width: options.width })
