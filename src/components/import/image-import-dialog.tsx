@@ -169,14 +169,8 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
               >
                 <ImportPreview error={processingError} puzzle={puzzle} />
               </div>
-              <div className={`${IMPORT_STAGE_FOOTER_CLASS} flex flex-wrap items-center sm:-ml-3`}>
-                <Button
-                  className="grow whitespace-nowrap sm:grow-0"
-                  onClick={() => setEditingCrop(true)}
-                  ref={cropTriggerRef}
-                  size="compact"
-                  variant="ghost"
-                >
+              <div className={`${IMPORT_STAGE_FOOTER_CLASS} -ml-3 flex items-center`}>
+                <Button onClick={() => setEditingCrop(true)} ref={cropTriggerRef} size="compact" variant="ghost">
                   <Target className="block shrink-0" height={24} width={24} />
                   {crop ? "Edit crop" : "Adjust crop"}
                 </Button>
