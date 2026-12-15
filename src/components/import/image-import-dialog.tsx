@@ -41,8 +41,7 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
   const [dimensionsLinked, setDimensionsLinked] = useState(true);
   const [editingCrop, setEditingCrop] = useState(false);
   const [speckCleanup, setSpeckCleanup] = useState(false);
-  const [puzzle, setPuzzle] = useState<PuzzleDefinition | null>(null);
-  const [processingError, setProcessingError] = useState("");
+  const [preview, setPreview] = useState<PreviewResult | null>(null);
   const [importing, setImporting] = useState(false);
   const [cropSettings, setCropSettings] = useState<CropSettings>(() => ({
     aspect: { height: source.height / source.pixelScale, width: source.width / source.pixelScale },
@@ -58,6 +57,17 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
   const paletteMaximum = Math.min(MAX_PALETTE_SIZE, Math.max(MIN_PALETTE_SIZE, detectedColorCount));
   const paletteSize = Math.min(requestedPaletteSize, paletteMaximum);
   const previewCrop = getPreviewCrop({ crop, cropOriginal: cropSettings.original, grid, source });
+  const previewKey = JSON.stringify({
+    crop: previewCrop,
+    height,
+    paletteSize: requestedPaletteSize,
+    speckCleanup,
+    width,
+  });
+  const previewCurrent = preview?.key === previewKey;
+  const puzzle = preview?.puzzle ?? null;
+  const readyPuzzle = previewCurrent ? puzzle : null;
+  const processingError = previewCurrent ? preview.error : "";
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -79,7 +89,7 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
   useEffect(() => {
     const timeout = window.setTimeout(() => {
       try {
-        const preview = createImageImportPreview(source, {
+        const result = createImageImportPreview(source, {
           crop: previewCrop,
           height,
           name: initialName,
@@ -87,29 +97,28 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
           speckCleanup,
           width,
         });
-        setDetectedColorCount(preview.detectedColorCount);
-        setPuzzle(preview.puzzle);
-        setProcessingError("");
+        setDetectedColorCount(result.detectedColorCount);
+        setPreview({ error: "", key: previewKey, puzzle: result.puzzle });
       } catch (error) {
-        setPuzzle(null);
-        return setProcessingError(error instanceof Error ? error.message : "The image could not be processed.");
+        const message = error instanceof Error ? error.message : "The image could not be processed.";
+        setPreview({ error: message, key: previewKey, puzzle: null });
       }
     }, 80);
 
     return () => {
       window.clearTimeout(timeout);
     };
-  }, [previewCrop, height, initialName, requestedPaletteSize, source, speckCleanup, width]);
+  }, [previewCrop, previewKey, height, initialName, requestedPaletteSize, source, speckCleanup, width]);
 
   async function confirmPuzzle() {
-    if (!puzzle) {
+    if (!readyPuzzle) {
       return;
     }
 
     const finalName = constrainArtworkName(name);
     setImporting(true);
 
-    await onConfirm({ ...puzzle, id: createImportedPuzzleId(finalName), name: finalName }, speckCleanup);
+    await onConfirm({ ...readyPuzzle, id: createImportedPuzzleId(finalName), name: finalName }, speckCleanup);
     setImporting(false);
   }
 
@@ -132,9 +141,9 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
   }
 
   function downloadCurrentPuzzle() {
-    if (puzzle) {
+    if (readyPuzzle) {
       downloadPuzzleModule({
-        ...puzzle,
+        ...readyPuzzle,
         name: constrainArtworkName(name),
       });
     }
@@ -231,14 +240,14 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
               </p>
             ) : null}
             {isDebugMode ? (
-              <Button className="sm:mr-auto" disabled={!puzzle} onClick={downloadCurrentPuzzle} variant="outline">
+              <Button className="sm:mr-auto" disabled={!readyPuzzle} onClick={downloadCurrentPuzzle} variant="outline">
                 Download .ts module
               </Button>
             ) : null}
             <Button onClick={onCancel} variant="ghost">
               Cancel
             </Button>
-            <Button disabled={!puzzle || importing} onClick={confirmPuzzle} variant="primary">
+            <Button disabled={!readyPuzzle || importing} onClick={confirmPuzzle} variant="primary">
               <Check className="block shrink-0" height={24} width={24} />
               Import artwork
             </Button>
@@ -247,6 +256,12 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
       )}
     </dialog>
   );
+}
+
+interface PreviewResult {
+  error: string;
+  key: string;
+  puzzle: PuzzleDefinition | null;
 }
 
 interface PreviewCropOptions {
