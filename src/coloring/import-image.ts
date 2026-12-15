@@ -1,5 +1,4 @@
 import { constrainArtworkName } from "@/levels/artwork-name";
-import { adjustColors } from "./color-adjust";
 import { createSimplifiedPuzzleId } from "./export-puzzle";
 import { type CropRect, type CropSize, getImageCropRect, type ImageCrop } from "./image-crop";
 import { countDistinctColors, greatestCommonDivisor, measurePixelArt, resampleBlocks } from "./image-resample";
@@ -68,12 +67,10 @@ interface SourceMeasurement {
 }
 
 export interface ImageImportOptions {
-  contrast?: number;
   crop?: ImageCrop;
   height: number;
   name: string;
   paletteSize: number;
-  saturation?: number;
   speckCleanup?: boolean;
   width: number;
 }
@@ -277,8 +274,7 @@ function renderImportImage(source: ImageImportSource, { crop, height, width }: I
   return renderImage({ bitmap: source.bitmap, height, rect, width });
 }
 
-function createPuzzleFromRender({ data: render, options }: PuzzleRender) {
-  const data = adjustImportColors(render, options);
+function createPuzzleFromRender({ data, options }: PuzzleRender) {
   const quantized = createIndexedPixelData(data, options.paletteSize);
   const indexedPixels = options.speckCleanup
     ? cleanUpSpecks({ ...quantized, data, height: options.height, width: options.width })
@@ -292,11 +288,6 @@ function createPuzzleFromRender({ data: render, options }: PuzzleRender) {
     ...indexedPixels,
     width: options.width,
   };
-}
-
-function adjustImportColors(data: Uint8ClampedArray, { contrast = 1, saturation = 1 }: ImageImportOptions) {
-  const neutral = contrast === 1 && saturation === 1;
-  return neutral ? data : adjustColors({ contrast, data, saturation });
 }
 
 export function createImportedPuzzleId(name: string) {

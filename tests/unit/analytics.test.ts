@@ -56,10 +56,8 @@ describe("import events", () => {
     const speckled = { ...puzzle, targetPixels: new Uint8Array([0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]) };
 
     analytics.trackCustomArtworkImported({
-      contrast: 1,
       pixelScale: 4,
       puzzle: speckled,
-      saturation: 1.3,
       sourceColorCount: 257,
       sourceHeight: 16,
       sourceWidth: 16,
@@ -72,7 +70,6 @@ describe("import events", () => {
       expect.objectContaining({
         artwork_id: "custom-secret-name-mabc",
         pixel_scale: 4,
-        saturation: 1.3,
         single_cell_share: 0.125,
         source_color_count: 257,
         speck_cleanup: true,

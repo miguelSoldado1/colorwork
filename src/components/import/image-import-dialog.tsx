@@ -1,6 +1,5 @@
 import { type SyntheticEvent, useEffect, useRef, useState } from "react";
 import Check from "@/assets/icons/check.svg?react";
-import Settings from "@/assets/icons/settings.svg?react";
 import Target from "@/assets/icons/target.svg?react";
 import { downloadPuzzleModule } from "@/coloring/export-puzzle";
 import { type CropSize, DEFAULT_IMAGE_CROP, type ImageCrop, isSameAspect } from "@/coloring/image-crop";
@@ -9,8 +8,8 @@ import {
   createImportedPuzzleId,
   getImportName,
   type ImageImportSource,
+  isPixelArtSource,
 } from "@/coloring/import-image";
-import { AdvancedImportSettingsPanel, DEFAULT_ADVANCED_SETTINGS } from "@/components/import/advanced-import-settings";
 import { type CropSettings, CropStep } from "@/components/import/crop-step";
 import { GridSizeField } from "@/components/import/grid-size-field";
 import { type CropDraft, IMPORT_STAGE_CLASS, IMPORT_STAGE_FOOTER_CLASS } from "@/components/import/image-crop-editor";
@@ -22,14 +21,13 @@ import { Button } from "@/components/ui/button";
 import { isDebugMode } from "@/debug/debug-mode";
 import { constrainArtworkName, MAX_ARTWORK_NAME_LENGTH } from "@/levels/artwork-name";
 import type { PuzzleDefinition } from "@/coloring/types";
-import type { AdvancedImportSettings } from "@/components/import/advanced-import-settings";
 
 const MAX_PALETTE_SIZE = 32;
 const DEFAULT_PALETTE_SIZE = 16;
 
 interface ImageImportDialogProps {
   onCancel: () => void;
-  onConfirm: (puzzle: PuzzleDefinition, settings: AdvancedImportSettings) => Promise<void>;
+  onConfirm: (puzzle: PuzzleDefinition, speckCleanup: boolean) => Promise<void>;
   saveError?: string;
   source: ImageImportSource;
 }
@@ -42,8 +40,7 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
   const [detectedColorCount, setDetectedColorCount] = useState(source.detectedColorCount);
   const [dimensionsLinked, setDimensionsLinked] = useState(true);
   const [editingCrop, setEditingCrop] = useState(false);
-  const [showingAdvanced, setShowingAdvanced] = useState(false);
-  const [advancedSettings, setAdvancedSettings] = useState(DEFAULT_ADVANCED_SETTINGS);
+  const [speckCleanup, setSpeckCleanup] = useState(false);
   const [puzzle, setPuzzle] = useState<PuzzleDefinition | null>(null);
   const [processingError, setProcessingError] = useState("");
   const [importing, setImporting] = useState(false);
@@ -83,11 +80,11 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
     const timeout = window.setTimeout(() => {
       try {
         const preview = createImageImportPreview(source, {
-          ...advancedSettings,
           crop: previewCrop,
           height,
           name: initialName,
           paletteSize: requestedPaletteSize,
+          speckCleanup,
           width,
         });
         setDetectedColorCount(preview.detectedColorCount);
@@ -102,7 +99,7 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
     return () => {
       window.clearTimeout(timeout);
     };
-  }, [advancedSettings, previewCrop, height, initialName, requestedPaletteSize, source, width]);
+  }, [previewCrop, height, initialName, requestedPaletteSize, source, speckCleanup, width]);
 
   async function confirmPuzzle() {
     if (!puzzle) {
@@ -112,7 +109,7 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
     const finalName = constrainArtworkName(name);
     setImporting(true);
 
-    await onConfirm({ ...puzzle, id: createImportedPuzzleId(finalName), name: finalName }, advancedSettings);
+    await onConfirm({ ...puzzle, id: createImportedPuzzleId(finalName), name: finalName }, speckCleanup);
     setImporting(false);
   }
 
@@ -148,24 +145,8 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
       event.preventDefault();
       return closeCropEditor();
     }
-    if (showingAdvanced) {
-      event.preventDefault();
-      return setShowingAdvanced(false);
-    }
     onCancel();
   }
-
-  const paletteControls = (
-    <>
-      <PaletteSizeField
-        detectedColorCount={detectedColorCount}
-        max={paletteMaximum}
-        onChange={setRequestedPaletteSize}
-        value={paletteSize}
-      />
-      <PaletteSwatches palette={puzzle?.palette} />
-    </>
-  );
 
   return (
     <dialog
@@ -199,23 +180,10 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
                   <Target className="block shrink-0" height={24} width={24} />
                   {crop ? "Edit crop" : "Adjust crop"}
                 </Button>
-                <Button
-                  aria-pressed={showingAdvanced}
-                  className="grow whitespace-nowrap aria-pressed:border-primary/40 aria-pressed:bg-primary/16 aria-pressed:text-primary sm:grow-0"
-                  onClick={() => setShowingAdvanced((showing) => !showing)}
-                  size="compact"
-                  variant="ghost"
-                >
-                  <Settings className="block shrink-0" height={24} width={24} />
-                  Advanced
-                </Button>
               </div>
             </div>
 
-            <div
-              className="-mb-4 flex min-h-0 flex-col gap-4 overflow-y-auto pb-4 sm:mb-0 sm:gap-5 sm:pb-0"
-              hidden={showingAdvanced}
-            >
+            <div className="-mx-4 -mb-4 flex min-h-0 flex-col gap-4 overflow-y-auto px-4 pb-4 sm:-mt-4 sm:gap-5 sm:pt-4">
               <label className="grid gap-2 text-sm">
                 <span className="text-muted-foreground">Artwork name</span>
                 <input
@@ -233,19 +201,33 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
                 source={source}
                 value={grid}
               />
-              {paletteControls}
+              <PaletteSizeField
+                detectedColorCount={detectedColorCount}
+                max={paletteMaximum}
+                onChange={setRequestedPaletteSize}
+                value={paletteSize}
+              />
+              <PaletteSwatches palette={puzzle?.palette} />
+              {isPixelArtSource(source) ? null : (
+                <label className="flex cursor-pointer gap-3 text-sm">
+                  <input
+                    checked={speckCleanup}
+                    className="mt-0.5 size-4 shrink-0 accent-primary"
+                    onChange={(event) => setSpeckCleanup(event.target.checked)}
+                    type="checkbox"
+                  />
+                  <span className="grid gap-1">
+                    <span>Clean up specks</span>
+                    <span className="text-muted-foreground">
+                      Merges lone cells into nearby colors, leaving fewer to paint.
+                    </span>
+                  </span>
+                </label>
+              )}
               <p className="mt-auto text-muted-foreground text-xs">
                 {(width * height).toLocaleString()} cells · {source.fileName}
               </p>
             </div>
-
-            <AdvancedImportSettingsPanel
-              hidden={!showingAdvanced}
-              onChange={setAdvancedSettings}
-              settings={advancedSettings}
-            >
-              {paletteControls}
-            </AdvancedImportSettingsPanel>
           </ImportDialogBody>
 
           <ImportDialogFooter>
