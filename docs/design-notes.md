@@ -64,6 +64,12 @@ Cropping is optional. The import dialog shows the processed puzzle first, and "A
 
 The dialog holds one fixed size across both modes so toggling crop, wrapping palettes, or showing an error never resizes or shifts the modal. The frame stays fixed while the image moves behind it. Apply returns to the processed preview, Cancel throws away the staged crop, and Reset returns to the original shape at fitted scale. Changing the grid after cropping keeps the normalized center and zoom, then refits to the new aspect ratio.
 
+### Speck cleanup
+
+"Clean up specks" is a checkbox under the palette for photos and starts off. It gives cells almost halfway between two palette colors the color of their neighbors. On test photos, it cut single cells by about four fifths and kept faces sharp. Merging specks after quantization looked blotchy, and smoothing the photo first blurred detail and removed few specks. It stays off because a blind test was a tie. Portraits looked better with it, and food, flowers and landscapes looked better without it. Pixel art does not get it, because its single cells are drawn on purpose, like eyes, and cleanup erases them. A source with 256 colors or fewer counts as pixel art, so photos always get the checkbox.
+
+We tried contrast and saturation sliders in an "Advanced" panel and removed them. Few players import photos, and a phone's photo editor already does both.
+
 Presets set the crop shape: Original, 1:1, 4:3, 3:2 and 16:9. Rotate flips the current shape between landscape and portrait and is disabled on Original, since that shape is the picture's own. Portrait sources start in portrait. Changing shape or zoom keeps the player's cell density, so a tighter crop gives fewer cells at the same detail. Linked grid size fields keep the crop's shape instead of the source's. We skipped free-form edge handles because they fight the fixed frame and are fiddly on touch.
 
 Pixel art crops snap to whole art pixels, with a whole number of art pixels per cell.

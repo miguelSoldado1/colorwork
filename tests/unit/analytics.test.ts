@@ -61,6 +61,7 @@ describe("import events", () => {
       sourceColorCount: 257,
       sourceHeight: 16,
       sourceWidth: 16,
+      speckCleanup: true,
     });
 
     await vi.waitFor(() => expect(posthogMocks.capture).toHaveBeenCalledTimes(1));
@@ -71,6 +72,7 @@ describe("import events", () => {
         pixel_scale: 4,
         single_cell_share: 0.125,
         source_color_count: 257,
+        speck_cleanup: true,
       }),
     ]);
   });

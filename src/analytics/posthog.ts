@@ -112,6 +112,7 @@ interface CustomArtworkImported {
   sourceColorCount: number;
   sourceHeight: number;
   sourceWidth: number;
+  speckCleanup: boolean;
 }
 
 export function trackCustomArtworkImported(props: CustomArtworkImported) {
@@ -129,6 +130,7 @@ export function trackCustomArtworkImported(props: CustomArtworkImported) {
     source_color_count: props.sourceColorCount,
     source_height: props.sourceHeight,
     source_width: props.sourceWidth,
+    speck_cleanup: props.speckCleanup,
   });
 }
 

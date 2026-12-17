@@ -95,7 +95,7 @@ export function useImageImport() {
     setSource(null);
   }
 
-  async function openPuzzle(puzzle: PuzzleDefinition) {
+  async function openPuzzle(puzzle: PuzzleDefinition, speckCleanup: boolean) {
     const importSource = source;
     if (!importSource) {
       return setError("The image import expired. Choose the image again.");
@@ -114,6 +114,7 @@ export function useImageImport() {
       sourceColorCount: importSource.colorCount,
       sourceHeight: importSource.height,
       sourceWidth: importSource.width,
+      speckCleanup,
     });
 
     const filters = { queryKey: artworkQueryKeys.descriptions, refetchType: "none" as const };

@@ -4,6 +4,7 @@ import { type CropRect, type CropSize, getImageCropRect, type ImageCrop } from "
 import { countDistinctColors, greatestCommonDivisor, measurePixelArt, resampleBlocks } from "./image-resample";
 import { fromOklab, type Oklab, oklabDistance, toOklab } from "./oklab";
 import { getCanvasContext, readThemeColor } from "./pixel-raster";
+import { cleanUpSpecks } from "./speck-cleanup";
 import type { PuzzleDefinition } from "./types";
 
 export const MAX_IMPORT_CELL_COUNT = 65_536;
@@ -70,6 +71,7 @@ export interface ImageImportOptions {
   height: number;
   name: string;
   paletteSize: number;
+  speckCleanup?: boolean;
   width: number;
 }
 
@@ -181,7 +183,7 @@ function snapCropRect({ grid, rect, source }: { grid: GridSize; rect: CropRect; 
   };
 }
 
-function isPixelArtSource(source: ImageImportSource) {
+export function isPixelArtSource(source: ImageImportSource) {
   return source.colorCount <= PIXEL_ART_COLOR_LIMIT;
 }
 
@@ -268,7 +270,10 @@ function renderImportImage(source: ImageImportSource, { crop, height, width }: I
 }
 
 function createPuzzleFromPixelData(data: Uint8ClampedArray, options: ImageImportOptions) {
-  const indexedPixels = createIndexedPixelData(data, options.paletteSize);
+  const quantized = createIndexedPixelData(data, options.paletteSize);
+  const indexedPixels = options.speckCleanup
+    ? cleanUpSpecks({ ...quantized, data, height: options.height, width: options.width })
+    : quantized;
   const name = constrainArtworkName(options.name);
 
   return {
