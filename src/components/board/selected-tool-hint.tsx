@@ -3,7 +3,7 @@ import type { ColoringTool } from "@/coloring/types";
 const TOOL_HINTS = {
   bucket: { hint: "Tap to fill connected cells", name: "Bucket fill" },
   pan: { hint: "Drag to move the artwork", name: "Pan" },
-  pencil: { hint: "Drag over cells to paint them", name: "Pencil" },
+  pencil: { hint: "Drag over cells to paint. Pinch to get closer.", name: "Pencil" },
   picker: { hint: "Tap a cell to select its color", name: "Color picker" },
   "zoom-in": { hint: "Tap to zoom in, or pinch", name: "Zoom in" },
   "zoom-out": { hint: "Tap to zoom out, or pinch", name: "Zoom out" },
