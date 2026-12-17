@@ -30,7 +30,7 @@ function PrivacyRoute() {
             No accounts, no cloud sync, and no cookies. Here&apos;s what Colorwork keeps on your device and what it
             sends for analytics.
           </p>
-          <p className="mt-3 text-muted-foreground text-xs">Last updated: December 4, 2026</p>
+          <p className="mt-3 text-muted-foreground text-xs">Last updated: December 17, 2026</p>
         </header>
 
         <section aria-labelledby="data-boundary-heading" className="py-7 sm:py-10">
@@ -51,7 +51,10 @@ function PrivacyRoute() {
               IndexedDB. An imported artwork is saved as its name, size, palette, and converted pixels. The original
               image is never uploaded.
             </p>
-            <p>Local storage remembers whether the grid and cell numbers are on, and which artwork you painted last.</p>
+            <p>
+              Local storage remembers whether the grid and cell numbers are on, which artwork you painted last, and
+              whether you closed the artist invitation.
+            </p>
           </div>
         </div>
 

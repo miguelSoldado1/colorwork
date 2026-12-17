@@ -38,7 +38,7 @@ The palette strip in the preview always shows true colors with no progress state
 
 A sticky strip near the bottom of the menu invites pixel artists to email their work. It's styled like one more row of the artwork list so it reads as an empty slot in the collection. Earlier we tried a floating corner card (it cut through thumbnails) and a full-width strip (it looked like a cookie banner).
 
-Because it's sticky rather than fixed, it settles under the footer at the bottom of the page instead of covering it. Dismissing it lasts until reload, with nothing written to storage. The menu copy only promises credit and a link back; terms live in the prefilled email draft instead of cluttering the page.
+Because it's sticky rather than fixed, it settles under the footer at the bottom of the page instead of covering it. Dismissing it hides it for good in that browser, and "Submit art" in the footer opens the same email draft. The menu copy only promises credit and a link back; terms live in the prefilled email draft instead of cluttering the page.
 
 ## Importing artwork
 

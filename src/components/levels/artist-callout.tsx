@@ -1,37 +1,40 @@
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { trackArtistInvitation } from "@/analytics/posthog";
+import { ARTIST_CONTACT_EMAIL, SUBMISSION_HREF } from "@/artist-submission";
 import Close from "@/assets/icons/close.svg?react";
 import Pencil from "@/assets/icons/pencil.svg?react";
 
-const ARTIST_CONTACT_EMAIL = "art@playcolorwork.com";
+const STORAGE_KEY = "color-byte:artist-invitation-dismissed:v1";
 
-const SUBMISSION_BODY = `Hey Colorwork,
+function loadDismissed() {
+  try {
+    return localStorage.getItem(STORAGE_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
 
-Name to credit:
-Link for the credit (portfolio, itch.io, socials):
+function saveDismissed() {
+  try {
+    localStorage.setItem(STORAGE_KEY, "true");
+  } catch {
+    // Without storage the invitation returns with the next menu visit.
+  }
+}
 
-My artwork is attached as a PNG. (Small grids with flat colors and no anti-aliasing work best.)
-
-By sending this, I confirm that:
-- I made this artwork and have the right to share it.
-- I still own it. Colorwork gets non-exclusive permission to use it.
-- Colorwork may turn it into a color-by-number puzzle, which can mean resizing it and reducing its colors.
-- Colorwork may show it in the game and in posts or videos about the game, credited to me with a link.
-- I'm sharing it for free and don't expect payment.
-- Nothing is published until Colorwork confirms by email, and I can ask for it to be removed at any time.
-`;
-
-const SUBMISSION_HREF = `mailto:${ARTIST_CONTACT_EMAIL}?subject=${encodeURIComponent("Artwork for Colorwork")}&body=${encodeURIComponent(SUBMISSION_BODY)}`;
-
-let dismissedThisPageLoad = false;
+function subscribe() {
+  return () => undefined;
+}
 
 export function ArtistCallout() {
-  const [dismissed, setDismissed] = useState(dismissedThisPageLoad);
+  const dismissedBefore = useSyncExternalStore(subscribe, loadDismissed, () => true);
+  const [dismissedNow, setDismissedNow] = useState(false);
+  const dismissed = dismissedBefore || dismissedNow;
 
   function dismiss() {
     trackArtistInvitation("dismissed");
-    dismissedThisPageLoad = true;
-    setDismissed(true);
+    saveDismissed();
+    setDismissedNow(true);
   }
 
   return (
