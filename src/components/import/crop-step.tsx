@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Check from "@/assets/icons/check.svg?react";
 import { type CropSize, DEFAULT_IMAGE_CROP, type ImageCrop } from "@/coloring/image-crop";
 import { type CropDraft, ImageCropEditor } from "@/components/import/image-crop-editor";
@@ -22,8 +22,22 @@ interface CropStepProps {
 
 export function CropStep({ grid, onApply, onCancel, settings, source }: CropStepProps) {
   const [draft, setDraft] = useState<CropDraft>();
+  const latestDraftRef = useRef<CropDraft>(undefined);
 
   const resultGrid = draft?.grid ?? grid;
+
+  function changeDraft(nextDraft: CropDraft) {
+    latestDraftRef.current = nextDraft;
+    setDraft(nextDraft);
+  }
+
+  function applyLatestDraft() {
+    if (!latestDraftRef.current) {
+      return onCancel();
+    }
+
+    onApply(latestDraftRef.current);
+  }
 
   return (
     <>
@@ -33,7 +47,7 @@ export function CropStep({ grid, onApply, onCancel, settings, source }: CropStep
           initialAspect={settings.aspect}
           initialCrop={settings.crop ?? DEFAULT_IMAGE_CROP}
           initialOriginal={settings.original}
-          onDraftChange={setDraft}
+          onDraftChange={changeDraft}
           source={source}
         />
       </ImportDialogBody>
@@ -47,7 +61,7 @@ export function CropStep({ grid, onApply, onCancel, settings, source }: CropStep
         <Button onClick={onCancel} variant="ghost">
           Cancel
         </Button>
-        <Button onClick={() => (draft ? onApply(draft) : onCancel())} variant="primary">
+        <Button onClick={applyLatestDraft} variant="primary">
           <Check className="block shrink-0" height={24} width={24} />
           Apply crop
         </Button>
