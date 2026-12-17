@@ -1,4 +1,5 @@
-import { resampleBlocks } from "@/coloring/image-resample";
+import { getCanvasContext, parseHexColor, readThemeColor } from "@/coloring/pixel-raster";
+import { resampleBlocks } from "@/image-import/image-resample";
 import {
   createImageImportPreview,
   createIndexedPixelData,
@@ -6,10 +7,9 @@ import {
   getRecommendedGridSize,
   measureImageSource,
   measureRenderedColors,
-} from "@/coloring/import-image";
-import { oklabDistance, toOklab } from "@/coloring/oklab";
-import { getCanvasContext, parseHexColor, readThemeColor } from "@/coloring/pixel-raster";
-import { countSingleCells } from "@/coloring/regions";
+} from "@/image-import/import-image";
+import { oklabDistance, toOklab } from "@/image-import/oklab";
+import { countSingleCells } from "@/image-import/regions";
 import type { PuzzleDefinition } from "@/coloring/types";
 
 const MAX_SAMPLE_FACTOR = 16;

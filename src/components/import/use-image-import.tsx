@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { evaluateImportedPuzzleAchievements } from "@/achievements/process-achievements";
 import { checkAndShowAchievementUnlocks } from "@/achievements/show-achievement-toast";
 import { trackCustomArtworkImported } from "@/analytics/posthog";
+import { ImageImportDialog } from "@/components/import/image-import-dialog";
 import {
   DEFAULT_IMPORT_CELL_COUNT,
   getDefaultGridSize,
@@ -13,14 +14,13 @@ import {
   MAX_IMPORT_FILE_BYTES,
   measureImageSource,
   measureRenderedColors,
-} from "@/coloring/import-image";
-import { ImageImportDialog } from "@/components/import/image-import-dialog";
+} from "@/image-import/import-image";
 import { saveImportedPuzzle } from "@/levels/imported-levels";
 import { artworkQueryKeys } from "@/query/artwork-queries";
 import { tryCatch } from "@/try-catch";
 import type { ChangeEvent } from "react";
-import type { ImageImportSource } from "@/coloring/import-image";
 import type { PuzzleDefinition } from "@/coloring/types";
+import type { ImageImportSource } from "@/image-import/import-image";
 
 export function useImageImport() {
   const navigate = useNavigate();

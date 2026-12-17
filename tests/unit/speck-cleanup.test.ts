@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanUpSpecks } from "../../src/coloring/speck-cleanup";
+import { cleanUpSpecks } from "../../src/image-import/speck-cleanup";
 
 function createCenteredSpeck(center: readonly number[]) {
   const data = new Uint8ClampedArray(9 * 4);

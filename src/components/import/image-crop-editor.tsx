@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Rotate from "@/assets/icons/rotate.svg?react";
+import { getCanvasContext, readThemeColor } from "@/coloring/pixel-raster";
+import { Button } from "@/components/ui/button";
 import {
   CROP_ASPECT_PRESETS,
   type CropRect,
@@ -13,10 +15,8 @@ import {
   MIN_IMAGE_CROP_ZOOM,
   moveImageCrop,
   zoomImageCrop,
-} from "@/coloring/image-crop";
-import { getCropCellSize, type ImageImportSource, planImportCrop } from "@/coloring/import-image";
-import { getCanvasContext, readThemeColor } from "@/coloring/pixel-raster";
-import { Button } from "@/components/ui/button";
+} from "@/image-import/image-crop";
+import { getCropCellSize, type ImageImportSource, planImportCrop } from "@/image-import/import-image";
 import type { KeyboardEvent, PointerEvent } from "react";
 
 const FRAME_PADDING = 26;

@@ -1,5 +1,5 @@
+import { parseHexColor } from "@/coloring/pixel-raster";
 import { type Oklab, oklabDistance, toOklab } from "./oklab";
-import { parseHexColor } from "./pixel-raster";
 
 const NEIGHBOR_WEIGHT = 0.03;
 const MAX_PASSES = 6;

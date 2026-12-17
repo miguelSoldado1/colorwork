@@ -1,10 +1,10 @@
 import { useRef, useState } from "react";
 import Check from "@/assets/icons/check.svg?react";
-import { type CropSize, DEFAULT_IMAGE_CROP, type ImageCrop } from "@/coloring/image-crop";
 import { type CropDraft, ImageCropEditor } from "@/components/import/image-crop-editor";
 import { ImportDialogBody, ImportDialogFooter } from "@/components/import/import-dialog-layout";
 import { Button } from "@/components/ui/button";
-import type { ImageImportSource } from "@/coloring/import-image";
+import { type CropSize, DEFAULT_IMAGE_CROP, type ImageCrop } from "@/image-import/image-crop";
+import type { ImageImportSource } from "@/image-import/import-image";
 
 export interface CropSettings {
   aspect: CropSize;

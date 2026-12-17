@@ -1,11 +1,11 @@
+import { createSimplifiedPuzzleId } from "@/coloring/export-puzzle";
+import { getCanvasContext, readThemeColor } from "@/coloring/pixel-raster";
 import { constrainArtworkName } from "@/levels/artwork-name";
-import { createSimplifiedPuzzleId } from "./export-puzzle";
 import { type CropRect, type CropSize, getImageCropRect, type ImageCrop } from "./image-crop";
 import { countDistinctColors, greatestCommonDivisor, measurePixelArt, resampleBlocks } from "./image-resample";
 import { fromOklab, type Oklab, oklabDistance, toOklab } from "./oklab";
-import { getCanvasContext, readThemeColor } from "./pixel-raster";
 import { cleanUpSpecks } from "./speck-cleanup";
-import type { PuzzleDefinition } from "./types";
+import type { PuzzleDefinition } from "@/coloring/types";
 
 export const MAX_IMPORT_CELL_COUNT = 65_536;
 export const DEFAULT_IMPORT_CELL_COUNT = 10_000;

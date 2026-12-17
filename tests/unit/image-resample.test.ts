@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { countDistinctColors, measurePixelArt, resampleBlocks } from "../../src/coloring/image-resample";
-import { countSingleCells } from "../../src/coloring/regions";
+import { countDistinctColors, measurePixelArt, resampleBlocks } from "../../src/image-import/image-resample";
+import { countSingleCells } from "../../src/image-import/regions";
 
 function createImage(width: number, height: number, colorAt: (x: number, y: number) => readonly number[]) {
   const data = new Uint8ClampedArray(width * height * 4);

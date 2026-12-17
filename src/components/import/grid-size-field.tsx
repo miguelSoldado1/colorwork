@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
 import Link from "@/assets/icons/link.svg?react";
 import Unlink from "@/assets/icons/unlink.svg?react";
-import { type CropSize, isSameAspect } from "@/coloring/image-crop";
+import { Button } from "@/components/ui/button";
+import { type CropSize, isSameAspect } from "@/image-import/image-crop";
 import {
   getLargestGridSize,
   getMaximumImportGridSide,
   getRecommendedGridSize,
   type ImageImportSource,
   MAX_IMPORT_GRID_SIDE,
-} from "@/coloring/import-image";
-import { Button } from "@/components/ui/button";
+} from "@/image-import/import-image";
 
 const MIN_GRID_SIZE = 1;
 

@@ -2,15 +2,6 @@ import { type SyntheticEvent, useEffect, useRef, useState } from "react";
 import Check from "@/assets/icons/check.svg?react";
 import Target from "@/assets/icons/target.svg?react";
 import { downloadPuzzleModule } from "@/coloring/export-puzzle";
-import { type CropSize, DEFAULT_IMAGE_CROP, type ImageCrop, isSameAspect } from "@/coloring/image-crop";
-import {
-  createImageImportPreview,
-  createImportedPuzzleId,
-  getImportName,
-  type ImageImportSource,
-  isPixelArtSource,
-  MAX_PALETTE_SIZE,
-} from "@/coloring/import-image";
 import { type CropSettings, CropStep } from "@/components/import/crop-step";
 import { GridSizeField } from "@/components/import/grid-size-field";
 import { type CropDraft, IMPORT_STAGE_CLASS, IMPORT_STAGE_FOOTER_CLASS } from "@/components/import/image-crop-editor";
@@ -20,6 +11,15 @@ import { MIN_PALETTE_SIZE, PaletteSizeField } from "@/components/import/palette-
 import { PaletteSwatches } from "@/components/import/palette-swatches";
 import { Button } from "@/components/ui/button";
 import { isDebugMode } from "@/debug/debug-mode";
+import { type CropSize, DEFAULT_IMAGE_CROP, type ImageCrop, isSameAspect } from "@/image-import/image-crop";
+import {
+  createImageImportPreview,
+  createImportedPuzzleId,
+  getImportName,
+  type ImageImportSource,
+  isPixelArtSource,
+  MAX_PALETTE_SIZE,
+} from "@/image-import/import-image";
 import { constrainArtworkName, MAX_ARTWORK_NAME_LENGTH } from "@/levels/artwork-name";
 import type { PuzzleDefinition } from "@/coloring/types";
 

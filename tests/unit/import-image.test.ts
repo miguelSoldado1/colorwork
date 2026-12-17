@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { DEFAULT_IMAGE_CROP } from "../../src/coloring/image-crop";
+import { DEFAULT_IMAGE_CROP } from "../../src/image-import/image-crop";
 import {
   countPixelColors,
   createImportedPuzzleId,
@@ -18,7 +18,7 @@ import {
   MAX_SOURCE_PIXEL_COUNT,
   planImportCrop,
   suggestPaletteSize,
-} from "../../src/coloring/import-image";
+} from "../../src/image-import/import-image";
 
 const HEX_COLOR_PATTERN = /^#[\da-f]{6}$/;
 const SKEWED_COLORS: ColorCount[] = [

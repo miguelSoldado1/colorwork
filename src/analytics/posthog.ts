@@ -1,4 +1,4 @@
-import { countSingleCells } from "@/coloring/regions";
+import { countSingleCells } from "@/image-import/regions";
 import type { PostHog } from "posthog-js/dist/module.no-external";
 import type { PuzzleDefinition } from "@/coloring/types";
 import type { LevelSource } from "@/levels/describe-level";
