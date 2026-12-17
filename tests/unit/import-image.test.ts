@@ -16,8 +16,10 @@ import {
   isSupportedImageFile,
   MAX_IMPORT_CELL_COUNT,
   MAX_IMPORT_GRID_SIDE,
+  MAX_PALETTE_SIZE,
   MAX_SOURCE_PIXEL_COUNT,
   planImportCrop,
+  suggestPaletteSize,
 } from "../../src/coloring/import-image";
 import { parseHexColor } from "../../src/coloring/pixel-raster";
 import { LEVELS } from "../../src/levels/level-catalog";
@@ -374,6 +376,38 @@ function createPixelData(colors: ColorCount[]) {
   }
 
   return data;
+}
+
+describe("suggestPaletteSize", () => {
+  it("keeps every color when the source fits the palette limit", () => {
+    const grays = Array.from({ length: MAX_PALETTE_SIZE }, (_, index) => [index, index, index]);
+    expect(suggestPaletteSize(toPixelData(grays))).toBe(MAX_PALETTE_SIZE);
+  });
+
+  it("suggests the minimum when every shade looks nearly the same", () => {
+    const shades = Array.from({ length: 20 }, (_, index) => [
+      [200 + index, 30, 30],
+      [30, 30, 200 + index],
+    ]).flat();
+    expect(suggestPaletteSize(toPixelData(shades))).toBe(8);
+  });
+
+  it("ignores rare edge shades in flat artwork", () => {
+    const flat = Array.from({ length: 30_000 }, (_, index) => (index % 2 === 0 ? [255, 255, 255] : [220, 30, 30]));
+    const levels = [0, 85, 170, 255];
+    const edges = levels.flatMap((red) => levels.flatMap((green) => levels.map((blue) => [red, green, blue])));
+    expect(suggestPaletteSize(toPixelData([...flat, ...edges]))).toBe(8);
+  });
+
+  it("stops at the maximum for a very colorful image", () => {
+    const levels = [0, 85, 170, 255];
+    const varied = levels.flatMap((red) => levels.flatMap((green) => levels.map((blue) => [red, green, blue])));
+    expect(suggestPaletteSize(toPixelData(varied))).toBe(24);
+  });
+});
+
+function toPixelData(colors: number[][]) {
+  return new Uint8ClampedArray(colors.flatMap(([red, green, blue]) => [red, green, blue, 255]));
 }
 
 describe("getDefaultGridSize", () => {

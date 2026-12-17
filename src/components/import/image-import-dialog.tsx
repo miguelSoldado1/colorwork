@@ -9,6 +9,7 @@ import {
   getImportName,
   type ImageImportSource,
   isPixelArtSource,
+  MAX_PALETTE_SIZE,
 } from "@/coloring/import-image";
 import { type CropSettings, CropStep } from "@/components/import/crop-step";
 import { GridSizeField } from "@/components/import/grid-size-field";
@@ -21,9 +22,6 @@ import { Button } from "@/components/ui/button";
 import { isDebugMode } from "@/debug/debug-mode";
 import { constrainArtworkName, MAX_ARTWORK_NAME_LENGTH } from "@/levels/artwork-name";
 import type { PuzzleDefinition } from "@/coloring/types";
-
-const MAX_PALETTE_SIZE = 32;
-const DEFAULT_PALETTE_SIZE = 16;
 
 interface ImageImportDialogProps {
   onCancel: () => void;
@@ -43,13 +41,11 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
   const [speckCleanup, setSpeckCleanup] = useState(false);
   const [preview, setPreview] = useState<PreviewResult | null>(null);
   const [importing, setImporting] = useState(false);
+  const [requestedPaletteSize, setRequestedPaletteSize] = useState(source.suggestedPaletteSize);
   const [cropSettings, setCropSettings] = useState<CropSettings>(() => ({
     aspect: { height: source.height / source.pixelScale, width: source.width / source.pixelScale },
     original: true,
   }));
-  const [requestedPaletteSize, setRequestedPaletteSize] = useState(
-    source.detectedColorCount <= MAX_PALETTE_SIZE ? MAX_PALETTE_SIZE : DEFAULT_PALETTE_SIZE
-  );
 
   const { height, width } = grid;
   const { crop } = cropSettings;

@@ -5,7 +5,6 @@ import { evaluateImportedPuzzleAchievements } from "@/achievements/process-achie
 import { checkAndShowAchievementUnlocks } from "@/achievements/show-achievement-toast";
 import { trackCustomArtworkImported } from "@/analytics/posthog";
 import {
-  countRenderedImageColors,
   DEFAULT_IMPORT_CELL_COUNT,
   getDefaultGridSize,
   IMPORT_ACCEPT,
@@ -13,6 +12,7 @@ import {
   isSupportedImageFile,
   MAX_IMPORT_FILE_BYTES,
   measureImageSource,
+  measureRenderedColors,
 } from "@/coloring/import-image";
 import { ImageImportDialog } from "@/components/import/image-import-dialog";
 import { saveImportedPuzzle } from "@/levels/imported-levels";
@@ -63,14 +63,14 @@ export function useImageImport() {
     try {
       const measurement = measureImageSource(bitmap);
       const defaultGridSize = getDefaultGridSize({ cellBudget: DEFAULT_IMPORT_CELL_COUNT, measurement });
-      const detectedColorCount = countRenderedImageColors({ bitmap, ...defaultGridSize });
+      const renderedColors = measureRenderedColors({ bitmap, ...defaultGridSize });
 
       source?.bitmap.close();
       setSource({
+        ...renderedColors,
         bitmap,
         colorCount: measurement.colorCount,
         defaultGridSize,
-        detectedColorCount,
         fileName: file.name,
         height: bitmap.height,
         pixelScale: measurement.pixelScale,

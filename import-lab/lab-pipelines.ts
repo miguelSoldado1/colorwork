@@ -75,6 +75,7 @@ export function runLabPipelines(source: LabSource, settings: LabSettings): LabRu
     fileName: source.name,
     height: source.bitmap.height,
     pixelScale: measurement.pixelScale,
+    suggestedPaletteSize: 0,
     width: source.bitmap.width,
   };
   const importOptions = { ...importerGrid, name: source.name, paletteSize: settings.paletteSize };

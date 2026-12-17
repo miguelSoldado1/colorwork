@@ -22,9 +22,15 @@ const SUPPORTED_IMAGE_EXTENSION_PATTERN = /\.(?:png|jpe?g|webp)$/i;
 const FILE_EXTENSION_PATTERN = /\.[^.]+$/;
 const FILE_NAME_SEPARATOR_PATTERN = /[-_]+/g;
 
+export const MAX_PALETTE_SIZE = 32;
 const MAX_INDEXED_COLORS = 255;
 const PIXEL_ART_COLOR_LIMIT = 256;
 const K_MEANS_ITERATIONS = 6;
+
+const MIN_SUGGESTED_PALETTE_SIZE = 8;
+const MAX_SUGGESTED_PALETTE_SIZE = 24;
+const SIMILAR_COLOR_DISTANCE = 0.05;
+const RARE_COLOR_SHARE = 0.0025;
 
 interface WeightedColor {
   blue: number;
@@ -36,6 +42,8 @@ interface WeightedColor {
 interface LabColor extends WeightedColor {
   lab: Oklab;
 }
+
+type LabPopulation = Pick<LabColor, "count" | "lab">;
 
 interface QuantizedPalette {
   colorIndexes: Map<number, number>;
@@ -50,6 +58,7 @@ export interface ImageImportSource {
   fileName: string;
   height: number;
   pixelScale: number;
+  suggestedPaletteSize: number;
   width: number;
 }
 
@@ -204,8 +213,10 @@ export function getImportName(fileName: string) {
   return constrainArtworkName(name.replace(/\b\w/g, (letter) => letter.toUpperCase()));
 }
 
-export function countRenderedImageColors(render: ImageRender) {
-  return countPixelColors(renderImage(render));
+export function measureRenderedColors(render: ImageRender) {
+  const data = renderImage(render);
+
+  return { detectedColorCount: countPixelColors(data), suggestedPaletteSize: suggestPaletteSize(data) };
 }
 
 export function measureImageSource(bitmap: ImageBitmap): SourceMeasurement {
@@ -313,6 +324,47 @@ export function createIndexedPixelData(data: Uint8ClampedArray, paletteSize: num
 export function countPixelColors(data: Uint8ClampedArray) {
   validatePixelData(data);
   return collectColors(data).length;
+}
+
+export function suggestPaletteSize(data: Uint8ClampedArray) {
+  validatePixelData(data);
+  const colors = collectColors(data);
+  if (colors.length <= MAX_PALETTE_SIZE) {
+    return MAX_PALETTE_SIZE;
+  }
+
+  const groups: LabPopulation[] = createQuantizedPalette(colors, MAX_PALETTE_SIZE).colors.map(
+    ({ blue, count, green, red }) => ({ count, lab: toOklab(red, green, blue) })
+  );
+
+  while (groups.length > 1) {
+    const { distance, first, second } = findClosestPair(groups);
+    if (distance >= SIMILAR_COLOR_DISTANCE) {
+      break;
+    }
+
+    const pair = [groups[first], groups[second]];
+    groups[first] = { count: sumPopulation(pair), lab: getCentroid(pair) };
+    groups.splice(second, 1);
+  }
+
+  const rareColorLimit = (data.length / 4) * RARE_COLOR_SHARE;
+  const commonGroups = groups.filter((group) => group.count >= rareColorLimit);
+  return Math.min(MAX_SUGGESTED_PALETTE_SIZE, Math.max(MIN_SUGGESTED_PALETTE_SIZE, commonGroups.length));
+}
+
+function findClosestPair(groups: LabPopulation[]) {
+  let closest = { distance: Number.POSITIVE_INFINITY, first: 0, second: 0 };
+  for (let first = 0; first < groups.length; first += 1) {
+    for (let second = first + 1; second < groups.length; second += 1) {
+      const distance = oklabDistance(groups[first].lab, groups[second].lab);
+      if (distance < closest.distance) {
+        closest = { distance, first, second };
+      }
+    }
+  }
+
+  return closest;
 }
 
 interface ImageRender {
@@ -467,7 +519,7 @@ function splitBucket(bucket: LabColor[]) {
   return [sortedColors.slice(0, splitAt), sortedColors.slice(splitAt)];
 }
 
-function getCentroid(colors: LabColor[]): Oklab {
+function getCentroid(colors: LabPopulation[]): Oklab {
   const sum = [0, 0, 0];
   let population = 0;
 
@@ -556,7 +608,7 @@ function toColorKey(red: number, green: number, blue: number) {
   return red * 65_536 + green * 256 + blue;
 }
 
-function sumPopulation(colors: WeightedColor[]) {
+function sumPopulation(colors: { count: number }[]) {
   let population = 0;
   for (const color of colors) {
     population += color.count;
