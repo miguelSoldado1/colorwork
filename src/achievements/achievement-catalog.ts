@@ -34,6 +34,12 @@ export const ACHIEVEMENTS = [
     name: "Double digits",
   },
   {
+    criteria: { metric: "completed-puzzles", threshold: 20 },
+    description: "Finish 20 distinct artworks. That's a lot of tiny squares.",
+    id: "twenty-finishes",
+    name: "Twenty finishes",
+  },
+  {
     criteria: { metric: "completed-catalog-puzzles", threshold: 3 },
     description: "Finish 3 catalog artworks. Three in the bag.",
     id: "catalog-hat-trick",
@@ -44,6 +50,12 @@ export const ACHIEVEMENTS = [
     description: "Finish 6 catalog artworks. You know your way around a palette by now.",
     id: "catalog-regular",
     name: "Colorwork regular",
+  },
+  {
+    criteria: { metric: "completed-catalog-puzzles", threshold: 12 },
+    description: "Finish 12 catalog artworks. Which one's your favorite?",
+    id: "catalog-dozen",
+    name: "Full dozen",
   },
   {
     criteria: { metric: "stored-imported-puzzles", threshold: 1 },
