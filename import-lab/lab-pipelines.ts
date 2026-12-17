@@ -5,6 +5,7 @@ import {
   getDefaultGridSize,
   getRecommendedGridSize,
   measureImageSource,
+  measureRenderedColors,
 } from "@/coloring/import-image";
 import { oklabDistance, toOklab } from "@/coloring/oklab";
 import { getCanvasContext, parseHexColor, readThemeColor } from "@/coloring/pixel-raster";
@@ -25,6 +26,7 @@ export interface LabSettings {
   cellBudget: number;
   nativeGrid: boolean;
   paletteSize: number;
+  suggestedPalette?: boolean;
 }
 
 export interface LabResult {
@@ -57,10 +59,12 @@ export function runLabPipelines(source: LabSource, settings: LabSettings): LabRu
   const previousGrid =
     nativeGrid ?? getRecommendedGridSize(source.bitmap.width, source.bitmap.height, settings.cellBudget);
   const importerGrid = nativeGrid ?? getDefaultGridSize({ cellBudget: settings.cellBudget, measurement });
+  const renderedColors = measureRenderedColors({ bitmap: source.bitmap, ...importerGrid });
+  const paletteSize = settings.suggestedPalette ? renderedColors.suggestedPaletteSize : settings.paletteSize;
 
   const previousStart = performance.now();
   const previous = {
-    ...createIndexedPixelData(renderNearest(source.bitmap, previousGrid), settings.paletteSize),
+    ...createIndexedPixelData(renderNearest(source.bitmap, previousGrid), paletteSize),
     ...previousGrid,
     id: "previous",
     name: source.name,
@@ -68,17 +72,16 @@ export function runLabPipelines(source: LabSource, settings: LabSettings): LabRu
   const previousTime = performance.now() - previousStart;
 
   const importSource = {
+    ...renderedColors,
     bitmap: source.bitmap,
     colorCount: measurement.colorCount,
     defaultGridSize: importerGrid,
-    detectedColorCount: 0,
     fileName: source.name,
     height: source.bitmap.height,
     pixelScale: measurement.pixelScale,
-    suggestedPaletteSize: 0,
     width: source.bitmap.width,
   };
-  const importOptions = { ...importerGrid, name: source.name, paletteSize: settings.paletteSize };
+  const importOptions = { ...importerGrid, name: source.name, paletteSize };
 
   const importerStart = performance.now();
   const importer = createImageImportPreview(importSource, importOptions).puzzle;

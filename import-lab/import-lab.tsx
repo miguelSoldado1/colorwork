@@ -10,7 +10,12 @@ const PREVIEW_SIZE = 240;
 
 export function ImportLab() {
   const [sources, setSources] = useState<LabSource[]>([]);
-  const [settings, setSettings] = useState<LabSettings>({ cellBudget: 10_000, nativeGrid: false, paletteSize: 16 });
+  const [settings, setSettings] = useState<LabSettings>({
+    cellBudget: 10_000,
+    nativeGrid: false,
+    paletteSize: 16,
+    suggestedPalette: true,
+  });
   const [results, setResults] = useState(new Map<string, LabRun>());
   const [loading, setLoading] = useState(true);
 
@@ -95,14 +100,23 @@ export function ImportLab() {
           </select>
         </label>
         <label className="grid gap-1 text-muted-foreground text-xs">
-          Palette colors: {settings.paletteSize}
+          Palette colors: {settings.suggestedPalette ? "suggested" : settings.paletteSize}
           <input
+            disabled={settings.suggestedPalette}
             max={32}
             min={2}
             onChange={(event) => setSettings({ ...settings, paletteSize: event.target.valueAsNumber })}
             type="range"
             value={settings.paletteSize}
           />
+        </label>
+        <label className="flex h-9 items-center gap-2 text-muted-foreground text-sm">
+          <input
+            checked={settings.suggestedPalette}
+            onChange={(event) => setSettings({ ...settings, suggestedPalette: event.target.checked })}
+            type="checkbox"
+          />
+          Suggested colors
         </label>
         <label className="flex h-9 items-center gap-2 text-muted-foreground text-sm">
           <input
