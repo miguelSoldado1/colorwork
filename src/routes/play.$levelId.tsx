@@ -17,20 +17,20 @@ import {
   type ProgressSaveStatus,
 } from "@/coloring/progress-storage";
 import { ArtworkCredit } from "@/components/artwork/artwork-credit";
-import { ArtworkLoadError, ArtworkLoading } from "@/components/artwork/artwork-load-state";
+import { ArtworkLoadError, ArtworkLoading } from "@/components/board/artwork-load-state";
 import { BoardOverview } from "@/components/board/board-overview";
 import { BoardHeader, BoardHeading, BoardShell, BoardTitle, BoardTitleRow } from "@/components/board/board-shell";
 import { ColoringBoard } from "@/components/board/coloring-board";
 import { ControlsSheet } from "@/components/board/controls-sheet";
 import { DownloadArtworkButton } from "@/components/board/download-artwork-button";
+import { Palette } from "@/components/board/palette";
+import { ProgressDisplay } from "@/components/board/progress-display";
 import { RenameArtworkTitle } from "@/components/board/rename-artwork-title";
+import { SaveStatus } from "@/components/board/save-status";
+import { SelectedToolHint } from "@/components/board/selected-tool-hint";
 import { StartOverPopover } from "@/components/board/start-over-popover";
+import { ToolPicker } from "@/components/board/tool-picker";
 import { DebugFillControl } from "@/components/debug/debug-fill-control";
-import { Palette } from "@/components/palette/palette";
-import { ProgressDisplay } from "@/components/progress/progress-display";
-import { SaveStatus } from "@/components/progress/save-status";
-import { SelectedToolHint } from "@/components/toolbar/selected-tool-hint";
-import { ToolPicker } from "@/components/toolbar/tool-picker";
 import { PALETTE_SHORTCUTS, TOOL_SHORTCUTS, TOOLBAR_SHORTCUTS } from "@/keyboard/game-shortcuts";
 import { useKeyboardShortcuts } from "@/keyboard/use-keyboard-shortcuts";
 import { useSpaceHeld } from "@/keyboard/use-space-held";
