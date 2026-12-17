@@ -10,17 +10,21 @@ import type { PuzzleDefinition } from "./types";
 export const MAX_IMPORT_CELL_COUNT = 65_536;
 export const DEFAULT_IMPORT_CELL_COUNT = 10_000;
 export const MAX_IMPORT_GRID_SIDE = 512;
+
 export const MAX_IMPORT_FILE_BYTES = 12 * 1024 * 1024;
 export const MAX_SOURCE_PIXEL_COUNT = 25_000_000;
+const MAX_SAMPLE_PIXEL_COUNT = 4_194_304;
+
 export const IMPORT_ACCEPT = "image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp";
+const SUPPORTED_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
+const SUPPORTED_IMAGE_EXTENSION_PATTERN = /\.(?:png|jpe?g|webp)$/i;
+
+const FILE_EXTENSION_PATTERN = /\.[^.]+$/;
+const FILE_NAME_SEPARATOR_PATTERN = /[-_]+/g;
+
 const MAX_INDEXED_COLORS = 255;
 const PIXEL_ART_COLOR_LIMIT = 256;
 const K_MEANS_ITERATIONS = 6;
-const MAX_SAMPLE_PIXEL_COUNT = 4_194_304;
-const FILE_EXTENSION_PATTERN = /\.[^.]+$/;
-const SUPPORTED_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
-const SUPPORTED_IMAGE_EXTENSION_PATTERN = /\.(?:png|jpe?g|webp)$/i;
-const FILE_NAME_SEPARATOR_PATTERN = /[-_]+/g;
 
 interface WeightedColor {
   blue: number;
