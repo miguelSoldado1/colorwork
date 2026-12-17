@@ -18,8 +18,8 @@ import {
   getImportName,
   type ImageImportSource,
   isPixelArtSource,
-  MAX_PALETTE_SIZE,
 } from "@/image-import/import-image";
+import { MAX_PALETTE_SIZE } from "@/image-import/quantize-colors";
 import { constrainArtworkName, MAX_ARTWORK_NAME_LENGTH } from "@/levels/artwork-name";
 import type { PuzzleDefinition } from "@/coloring/types";
 

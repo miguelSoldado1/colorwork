@@ -2,13 +2,13 @@ import { getCanvasContext, parseHexColor, readThemeColor } from "@/coloring/pixe
 import { resampleBlocks } from "@/image-import/image-resample";
 import {
   createImageImportPreview,
-  createIndexedPixelData,
   getDefaultGridSize,
   getRecommendedGridSize,
   measureImageSource,
   measureRenderedColors,
 } from "@/image-import/import-image";
 import { oklabDistance, toOklab } from "@/image-import/oklab";
+import { createIndexedPixelData } from "@/image-import/quantize-colors";
 import { countSingleCells } from "@/image-import/regions";
 import type { PuzzleDefinition } from "@/coloring/types";
 
