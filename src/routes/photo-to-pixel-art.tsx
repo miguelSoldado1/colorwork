@@ -77,20 +77,11 @@ function PhotoToPixelArtRoute() {
           <h2 className="font-semibold text-lg" id="steps-heading">
             How it works
           </h2>
-          <ol className="mt-6 grid gap-8 sm:grid-cols-3 sm:gap-10">
-            {STEPS.map((step, index) => (
-              <li className="min-w-0" key={step.title}>
-                <span
-                  aria-hidden
-                  className="grid size-9 place-items-center border border-border bg-muted text-muted-foreground text-sm"
-                >
-                  {index + 1}
-                </span>
-                <h3 className="mt-4 font-semibold text-base">{step.title}</h3>
-                <p className="mt-2 text-muted-foreground text-sm leading-6">{step.detail}</p>
-              </li>
+          <dl className="mt-6 divide-y divide-border border-border border-t">
+            {STEPS.map((step) => (
+              <DetailRow detail={step.detail} key={step.title} title={step.title} />
             ))}
-          </ol>
+          </dl>
         </section>
 
         <section aria-labelledby="questions-heading" className="border-border border-t pt-8 sm:pt-10">
@@ -99,10 +90,7 @@ function PhotoToPixelArtRoute() {
           </h2>
           <dl className="mt-6 divide-y divide-border border-border border-t">
             {QUESTIONS.map((item) => (
-              <div className="grid gap-2 py-5 sm:grid-cols-[16rem_minmax(0,1fr)] sm:gap-10" key={item.question}>
-                <dt className="font-semibold text-sm">{item.question}</dt>
-                <dd className="max-w-2xl text-muted-foreground text-sm leading-6">{item.answer}</dd>
-              </div>
+              <DetailRow detail={item.answer} key={item.question} title={item.question} />
             ))}
           </dl>
         </section>
@@ -133,6 +121,20 @@ function Spec({ label, value }: SpecProps) {
     <div className="flex items-baseline justify-between gap-4 py-2.5">
       <dt className="text-muted-foreground">{label}</dt>
       <dd>{value}</dd>
+    </div>
+  );
+}
+
+interface DetailRowProps {
+  detail: string;
+  title: string;
+}
+
+function DetailRow({ detail, title }: DetailRowProps) {
+  return (
+    <div className="grid gap-2 py-5 sm:grid-cols-[16rem_minmax(0,1fr)] sm:gap-10">
+      <dt className="font-semibold text-sm">{title}</dt>
+      <dd className="max-w-2xl text-muted-foreground text-sm leading-6">{detail}</dd>
     </div>
   );
 }
