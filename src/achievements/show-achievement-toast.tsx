@@ -8,10 +8,8 @@ import type { CSSProperties, MouseEvent } from "react";
 import type { AchievementDefinition } from "./achievement-catalog";
 import type { AchievementCheck } from "./run-achievement-check";
 
-// An unlock is read, not acted on, so it stays longer than a confirmation would.
 const DURATION = 6000;
 
-// Roughly a thumb's wobble: below this a press is a tap, above it the player meant to swipe.
 const TAP_SLOP = 8;
 
 export function checkAndShowAchievementUnlocks(check: AchievementCheck) {

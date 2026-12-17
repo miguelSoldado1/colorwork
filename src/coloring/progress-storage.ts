@@ -412,7 +412,6 @@ function notifyProgressChanged(artworkId: string) {
   window.dispatchEvent(new CustomEvent(STORAGE_EVENT, { detail: artworkId }));
   const channel = getProgressChannel();
   if (channel) {
-    // The shared channel does not receive its own message, avoiding a second same-tab notification.
     try {
       channel.postMessage(artworkId);
     } catch {

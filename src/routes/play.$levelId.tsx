@@ -82,7 +82,6 @@ function PlayRoute() {
     return <Navigate replace to="/" />;
   }
 
-  // Keyed so switching artworks rebuilds board state instead of inheriting the previous puzzle's.
   return <StoredColoringApp key={levelId} puzzle={artworkQuery.data} />;
 }
 
@@ -144,7 +143,6 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
   const completedRef = useRef(isPuzzleComplete(summary));
   const paintedCellsRef = useRef(initialProgress.paintedCount);
   const paintedByColorRef = useRef(summary.paintedByColor);
-  // Painting, not opening, is what the menu resumes.
   const rememberedRef = useRef(false);
   // A repeated selection must still reach the board to cancel pending color advancement.
   const [colorSelection, setColorSelection] = useState(() => ({
@@ -361,7 +359,6 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
           </BoardTitleRow>
           <ArtworkCredit artist={puzzle.artist} />
         </BoardHeading>
-        {/* Below `lg` the rename form and the board actions cannot share a row, so the name wins. */}
         <div className={`${renaming ? "hidden lg:flex" : "flex"} min-h-11 shrink-0 items-center gap-2 sm:gap-4`}>
           <DebugFillControl
             key={`${puzzle.id}-${resetVersion}`}
@@ -387,7 +384,6 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
 
       <div className="flex min-h-0 min-w-0 flex-col gap-3 sm:flex-row sm:gap-4">
         <div className="flex min-w-0 flex-col gap-1.5 sm:contents">
-          {/* Scrolls horizontally above the board on phones; a fixed rail beside it on desktop. */}
           <aside className="scrollbar-none min-h-0 w-full min-w-0 self-start overflow-x-auto overscroll-contain rounded-xl border border-border bg-card/80 p-2 sm:max-h-full sm:w-auto sm:shrink-0 sm:self-center sm:overflow-y-auto">
             <ToolPicker
               gridVisible={preferences.showGrid}

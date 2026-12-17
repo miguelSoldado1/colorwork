@@ -30,7 +30,6 @@ for (const input of ["mouse", "touch"] as const) {
       await page.clock.runFor(300);
       await expect(palette.nth(1)).toHaveAttribute("aria-pressed", "true");
 
-      // A different manual selection also takes precedence over the scheduled next color.
       await page.keyboard.press("3");
       await page.keyboard.press("ArrowRight");
       await page.keyboard.press("Enter");
@@ -67,12 +66,10 @@ for (const input of ["mouse", "touch"] as const) {
       await expect(color(2)).toHaveAttribute("aria-pressed", "true");
       await expect(color(1)).toHaveAccessibleName("Color 1: 4 of 4 cells painted");
 
-      // Restored progress opens on the first unfinished color.
       await expect(page.getByRole("status").filter({ hasText: "Saved" })).toBeVisible();
       await page.reload();
       await expect(color(2)).toHaveAttribute("aria-pressed", "true");
 
-      // Manual selection remains available. Finish color 3 ahead of color 2.
       await color(3).click();
       await page.getByRole("button", { name: "Bucket fill tool" }).click();
       await paint(2, 0);
@@ -82,7 +79,6 @@ for (const input of ["mouse", "touch"] as const) {
       await expect(color(4)).toHaveAttribute("aria-pressed", "true");
       await expect(color(3)).toHaveAccessibleName("Color 3: 4 of 4 cells painted");
 
-      // Reset, then leave colors 2 and 4 unfinished to exercise wrapping past color 1.
       await page.getByRole("button", { name: "Start over" }).click();
       await page.getByRole("button", { exact: true, name: "Clear" }).click();
       await expect(page.getByRole("group", { name: "0 of 16 pixels painted" })).toBeVisible();
@@ -92,7 +88,6 @@ for (const input of ["mouse", "touch"] as const) {
       await color(3).click();
       await paint(2, 0);
       await expect(color(4)).toHaveAttribute("aria-pressed", "true");
-      // Finish the last pixel while zoomed and panned into the bottom-right corner.
       await page.getByRole("button", { name: "Pencil tool" }).click();
       await paint(3, 0);
       await paint(3, 1);

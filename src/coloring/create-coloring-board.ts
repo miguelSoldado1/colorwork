@@ -79,7 +79,6 @@ export function createColoringBoard({
   });
   const maximumNumberSpriteWidth = Math.max(...numberGlyphAtlas.sprites.map((sprite) => sprite.width));
 
-  // Puzzle-sized bitmap layers keep per-pixel work out of the main display canvas.
   const totalByColor = countTargetPixelsByColor(puzzle);
   const paletteRgba = puzzle.palette.map(parseHexColor);
   const { context: paintedContext, image: paintedImage, layer: paintedLayer } = createBitmapLayer(puzzle);
@@ -87,8 +86,6 @@ export function createColoringBoard({
   const { context: selectionContext, image: selectionImage, layer: selectionLayer } = createBitmapLayer(puzzle);
   const { context: missingContext, image: missingImage, layer: missingLayer } = createBitmapLayer(puzzle);
 
-  // Build the static grayscale target shared by the minimap and the board's faint guide, then
-  // restore any existing painted pixels.
   for (let index = 0; index < puzzle.targetPixels.length; index += 1) {
     const gray = mutedTargetGray(paletteRgba[puzzle.targetPixels[index]]);
     writePaintedPixel(targetImage.data, index, [gray, gray, gray, 255]);
@@ -104,7 +101,6 @@ export function createColoringBoard({
   }
   paintedContext.putImageData(paintedImage, 0, 0);
 
-  // Mutable interaction state stays inside this controller rather than React.
   let selectedColor = initialSelectedColor;
   let selectedTool = initialTool;
   let deferredTool: ColoringTool | undefined;
@@ -167,7 +163,6 @@ export function createColoringBoard({
     missingContext.putImageData(missingImage, 0, 0);
   }
 
-  // Camera and viewport geometry.
   function resize() {
     const bounds = container.getBoundingClientRect();
     availableViewportWidth = Math.max(1, bounds.width);
@@ -342,7 +337,6 @@ export function createColoringBoard({
     scheduleRender();
   }
 
-  // Coalesce drawing and summarized progress updates to animation frames.
   function scheduleRender() {
     if (frameId !== undefined || destroyed) {
       return;
@@ -360,7 +354,6 @@ export function createColoringBoard({
     });
   }
 
-  // Main board and minimap rendering.
   function render() {
     frameId = undefined;
     const bounds = canvas.getBoundingClientRect();
@@ -384,7 +377,6 @@ export function createColoringBoard({
       drawVisibleLayer(missingLayer);
       drawGrid();
     } else {
-      // Guide under the wash, so the shape survives inside the selected color.
       context.globalAlpha = TARGET_GUIDE_MAX_ALPHA * unpaintedFraction();
       drawVisibleLayer(targetLayer);
       context.globalAlpha = SELECTION_ALPHA;
@@ -599,7 +591,6 @@ export function createColoringBoard({
     context.stroke();
   }
 
-  // Grid conversion and painting operations.
   function cancelColorAdvance() {
     clearTimeout(colorAdvanceTimer);
     colorAdvanceTimer = undefined;
@@ -782,7 +773,6 @@ export function createColoringBoard({
     }
   }
 
-  // Pointer tools, capture, and drag interpolation.
   function selectCellColor(event: PointerEvent, cell: Cell | undefined) {
     if (!cell) {
       return;
@@ -1286,7 +1276,6 @@ export function createColoringBoard({
     }
   }
 
-  // Attach browser events and expose the small imperative API used by React.
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(container);
   resizeObserver.observe(overviewCanvas);
@@ -1370,7 +1359,6 @@ export function createColoringBoard({
   };
 }
 
-// Low-level canvas and pixel helpers.
 function createBitmapLayer(puzzle: PuzzleDefinition) {
   const layer = document.createElement("canvas");
   layer.width = puzzle.width;

@@ -29,7 +29,6 @@ export function useConfirmAction({ onConfirm, onDone }: ConfirmActionOptions) {
     },
   });
 
-  // Moving focus into the confirmation is what keeps Escape and Enter working on the layer being shown.
   useEffect(() => {
     if (confirming) {
       cancelRef.current?.focus();
@@ -70,7 +69,6 @@ export function useConfirmAction({ onConfirm, onDone }: ConfirmActionOptions) {
     },
     confirming,
     confirmProps: { disabled: mutation.isPending, onClick: confirm },
-    // Unlike cancel, leaves focus where it is.
     dismiss,
     failed: mutation.isError,
     pending: mutation.isPending,

@@ -1,6 +1,5 @@
 import type { CSSProperties } from "react";
 
-/** Tuned by eye: count, flight, and stagger carry the burst, not distance. */
 const CONFETTI = {
   count: 50,
   flightMs: 2000,
@@ -18,7 +17,6 @@ interface CompletionConfettiProps {
   palette: readonly string[];
 }
 
-/** Every particle takes a color the player just finished using, so the burst suits any artwork. */
 export function CompletionConfetti({ palette }: CompletionConfettiProps) {
   return (
     <div
@@ -37,7 +35,6 @@ export function CompletionConfetti({ palette }: CompletionConfettiProps) {
   );
 }
 
-/** Spread around the perimeter and thrown outward. Derived from the index, so every board bursts alike. */
 function createPixel(index: number) {
   const { count, gravityPx, launchProgress, sizePx, spreadPx, staggerMs } = CONFETTI;
   const wobble = ((index * 7) % 5) / 4;

@@ -39,7 +39,6 @@ describe("placeTooltip", () => {
   it("keeps the tooltip inside the viewport edges", () => {
     const atLeftEdge = placeTooltip({ stacked: false, tip: TIP, trigger: box(0, 94), viewport: VIEWPORT });
     const atRightEdge = placeTooltip({ stacked: false, tip: TIP, trigger: box(1232, 94), viewport: VIEWPORT });
-    // Partly scrolled out of the top of the rail, so centring alone would go off-screen.
     const atTop = placeTooltip({ stacked: true, tip: TIP, trigger: box(29, -20), viewport: VIEWPORT });
 
     expect(atLeftEdge.left).toBe(8);

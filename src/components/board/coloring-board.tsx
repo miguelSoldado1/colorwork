@@ -98,7 +98,6 @@ export function ColoringBoard({
         Focus the board, then use the arrow keys to move the active cell. Press Enter to use the selected tool. Hold
         Space to pan.
       </p>
-      {/* Shrink-wraps the canvas so the confetti can fill this box instead of measuring the board. */}
       <div className="relative">
         <canvas
           aria-describedby={boardInstructionsId}

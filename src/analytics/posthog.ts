@@ -77,8 +77,6 @@ export function getArtworkAnalyticsProperties(puzzle: PuzzleDefinition, source: 
     palette_size: puzzle.palette.length,
   };
 
-  // Imported names and IDs can contain user-provided filenames or puzzle names. Built-in IDs are authored catalog
-  // metadata, so they are safe and useful for comparing artwork popularity.
   if (source === "catalog") {
     properties.artwork_id = puzzle.id;
   }

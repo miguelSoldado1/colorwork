@@ -20,7 +20,6 @@ export function ProgressDisplay({ summary }: ProgressDisplayProps) {
           style={{ width: `${ratio * 100}%` }}
         />
       </div>
-      {/* One number, sized to the space: the ratio on phones, the raw count on desktop. */}
       <span className="shrink-0 text-muted-foreground text-xs tabular-nums sm:hidden">{Math.round(ratio * 100)}%</span>
       <span className="hidden shrink-0 text-muted-foreground text-sm tabular-nums sm:inline">
         {paintedCount} / {totalPixels}

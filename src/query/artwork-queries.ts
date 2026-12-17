@@ -33,7 +33,6 @@ export function artworkDescriptionsQueryOptions() {
 
 export function artworkProgressQueryOptions(puzzle: PuzzleDefinition) {
   return queryOptions({
-    // The Canvas owns and mutates a clone, so this cached snapshot is intentionally route-scoped.
     gcTime: 0,
     queryFn: async () => (await loadPuzzleProgress(puzzle)) ?? createPuzzleProgress(puzzle),
     queryKey: artworkQueryKeys.progress(puzzle.id),

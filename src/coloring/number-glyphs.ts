@@ -3,8 +3,6 @@ const GLYPH_HEIGHT = 5;
 const GLYPH_GAP = 1;
 const ATLAS_GAP = 1;
 
-// Immutable 3x5 source glyphs keep number shapes independent of browser fonts.
-// Each string describes one row of a digit, from left to right.
 const DIGIT_GLYPHS = Object.freeze([
   Object.freeze(["111", "101", "101", "101", "111"]),
   Object.freeze(["010", "110", "010", "010", "111"]),
@@ -36,7 +34,6 @@ interface NumberGlyphColors {
   unselected: string;
 }
 
-// Cache every palette label and semantic color variant in one compact offscreen atlas.
 export function createNumberGlyphAtlas(labelCount: number, colors: NumberGlyphColors): NumberGlyphAtlas {
   const labels = Array.from({ length: labelCount }, (_, index) => String(index + 1));
   const widths = labels.map(getLabelWidth);
@@ -72,7 +69,6 @@ export function numberGlyphScale(cellSize: number, spriteWidth: number, spriteHe
   return Math.max(1, Math.floor(Math.min((cellSize * 0.5) / spriteWidth, (cellSize * 0.44) / spriteHeight)));
 }
 
-// Multi-digit labels share a fixed one-pixel gap so their proportions remain predictable.
 function getLabelWidth(label: string) {
   return label.length * GLYPH_WIDTH + (label.length - 1) * GLYPH_GAP;
 }
@@ -84,7 +80,6 @@ interface DrawLabelOptions {
   y: number;
 }
 
-// Rasterize source glyphs once; board frames only need to scale cached sprite rectangles.
 function drawLabel(context: CanvasRenderingContext2D, { color, label, x, y }: DrawLabelOptions) {
   context.fillStyle = color;
   for (let characterIndex = 0; characterIndex < label.length; characterIndex += 1) {

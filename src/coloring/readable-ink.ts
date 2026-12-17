@@ -1,11 +1,6 @@
 export const DARK_INK = "#14130f";
 export const LIGHT_INK = "#f2efe6";
 
-/**
- * Choose the ink that actually contrasts more with a swatch, so palette numbers stay legible on
- * any imported artwork. Comparing measured contrast beats a fixed luminance threshold, which
- * picks the wrong ink on mid-tone colors like a mid orange or a desaturated sage.
- */
 export function readableInk(swatchHex: string) {
   const swatch = relativeLuminance(swatchHex);
   const onDark = contrastRatio(swatch, relativeLuminance(DARK_INK));

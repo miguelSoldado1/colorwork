@@ -34,7 +34,6 @@ export function AchievementSummary({ action, achievements, failed, unlockedIds }
       <div className="min-w-0">
         {renderLabel()}
 
-        {/* A failed read has no honest count. The title falls back to the page's own name. */}
         {renderTitle()}
 
         <p className="mt-4 max-w-lg text-muted-foreground text-sm leading-6">

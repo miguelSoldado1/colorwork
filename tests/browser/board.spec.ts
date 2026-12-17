@@ -69,7 +69,6 @@ test.describe("coloring board", () => {
     await paintCell(page, 0, 0);
     await expect(page.getByRole("group", { name: "1 of 16 pixels painted" })).toBeVisible();
 
-    // A wrong selected color is ignored rather than corrupting the board.
     await paintCell(page, 3, 0);
     await expect(page.getByRole("group", { name: "1 of 16 pixels painted" })).toBeVisible();
 
@@ -204,7 +203,6 @@ test.describe("coloring board", () => {
     const artworkUrl = page.url();
     const headerLocator = page.locator("header");
     const canvas = page.getByRole("img", { name: BOARD_LABEL });
-    // The title is the rename control, so it carries no width or height of its own.
     const rename = page.getByRole("heading").getByRole("button");
     const saveStatus = page.getByRole("status");
     const importedTitle = page.getByRole("heading", { name: "Two Color Fixture" });
@@ -218,7 +216,6 @@ test.describe("coloring board", () => {
     if (!(initialHeaderBox && initialCanvasBox && initialSaveStatusBox && renameBox && importedTitleBox)) {
       throw new Error("The desktop board header did not receive its initial layout boxes.");
     }
-    // Pins the no-credit desktop header geometry from before imported artwork could be renamed.
     expect(initialHeaderBox.height).toBe(69);
     expect(initialCanvasBox.y).toBe(100.5);
     expect(importedTitleBox.y).toBe(44);
@@ -238,14 +235,12 @@ test.describe("coloring board", () => {
       cancel.boundingBox(),
       save.boundingBox(),
     ]);
-    // The field takes the title's exact place; only its actions are taller than the title line.
     expect(inputBox).toEqual(importedTitleBox);
     expect(cancelBox?.height).toBe(40);
     expect(saveBox?.height).toBe(40);
     expect(await headerLocator.boundingBox()).toEqual(initialHeaderBox);
     expect(await canvas.boundingBox()).toEqual(initialCanvasBox);
     await expect(saveStatus).toBeHidden();
-    // Below `lg` the board actions yield the row to the name.
     await expect(page.getByRole("button", { name: "Start over" })).toBeHidden();
     await expect(page.getByRole("group", { name: "0 of 16 pixels painted" })).toBeHidden();
     await expect
@@ -290,7 +285,6 @@ test.describe("coloring board", () => {
     await expect(nameInput).toHaveAttribute("aria-invalid", "true");
     await expect(nameInput).toHaveCSS("animation-duration", "0.24s");
     await expect(page.getByRole("alert").filter({ hasText: "Couldn’t rename artwork. Try again." })).toBeVisible();
-    // Saving disables the field, so the failure has to hand focus back rather than drop it on the body.
     await expect(nameInput).toBeFocused();
     await expect
       .poll(() => page.locator("header").evaluate((header) => header.getBoundingClientRect().height))
@@ -338,11 +332,9 @@ test.describe("coloring board", () => {
     await page.keyboard.press("Enter");
     await expect(trigger).toHaveText(MAX_LENGTH_NAME);
 
-    // A name at the limit is far wider than any fixed field, so the field is sized by its text.
     const titleBox = await trigger.boundingBox();
     await trigger.click();
     expect(await input.boundingBox()).toEqual(titleBox);
-    // From `lg` up the row holds both, so the board actions stay put while the name is edited.
     await expect(page.getByRole("button", { name: "Start over" })).toBeVisible();
     await expect(page.getByRole("group", { name: "0 of 16 pixels painted" })).toBeVisible();
 
@@ -370,7 +362,6 @@ test.describe("coloring board", () => {
       throw new Error("The mobile artwork title did not receive a layout box.");
     }
 
-    // The title keeps its own height; a pseudo-element carries the touch target above and below it.
     expect(titleBox.height).toBeLessThan(24);
     await page.mouse.click(titleBox.x + 4, titleBox.y - 10);
 
@@ -390,7 +381,6 @@ test.describe("coloring board", () => {
     expect(inputBox.width).toBeGreaterThan(0);
     expect(cancelBox.width).toBe(48);
     expect(saveBox.width).toBe(48);
-    // Full-size touch targets centred on the name, which keeps the title line's own height.
     expect(cancelBox.height).toBe(48);
     expect(saveBox.height).toBe(48);
     expect(cancelBox.y + cancelBox.height / 2).toBe(inputBox.y + inputBox.height / 2);
@@ -402,8 +392,6 @@ test.describe("coloring board", () => {
     await expect
       .poll(() => header.evaluate((element) => element.getBoundingClientRect().height))
       .toBe(initialHeaderHeight);
-    // The title line reserves no more height than the name needs, so the controls overhang it into
-    // the header's padding. They have to stop short of the rule.
     const headerBottom = await header.evaluate((element) => element.getBoundingClientRect().bottom);
     expect(saveBox.y + saveBox.height).toBeLessThan(headerBottom);
 
@@ -534,7 +522,6 @@ test.describe("coloring board", () => {
     await restoredPreview.getByRole("button", { name: "Start over" }).click();
     await restoredPreview.getByRole("button", { name: "Yes, clear it" }).click();
     await expect(restoredPreview.getByRole("button", { name: "Start over" })).toBeDisabled();
-    // The counts are the row's own last column, beside the select button rather than inside it.
     const ribbitRow = page.getByRole("listitem").filter({ has: page.getByRole("button", { name: RIBBIT_BUTTON }) });
     await expect(ribbitRow).toContainText("0 | 12,544");
   });

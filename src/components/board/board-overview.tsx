@@ -41,7 +41,6 @@ export function BoardOverview({ canvasRef, celebrateCompletion, puzzleHeight, pu
         style={canvasStyle}
         width={puzzleWidth}
       />
-      {/* The ring sits outside the thumbnail, so nothing lands on the artwork inside it. */}
       {celebrateCompletion ? (
         <span
           aria-hidden

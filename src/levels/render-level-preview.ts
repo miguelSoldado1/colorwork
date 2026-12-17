@@ -45,7 +45,6 @@ export function renderLevelPreview({ canvas, colored, frame, puzzle }: RenderLev
 
   const context = getCanvasContext(canvas, { alpha: false });
   context.setTransform(dpr, 0, 0, dpr, 0, 0);
-  // Upscaled pixel art has to stay hard-edged; a thumbnail smaller than its artwork needs averaging.
   context.imageSmoothingEnabled = cellSize < 1;
   context.drawImage(getArtworkLayer(puzzle, colored), 0, 0, width, height);
 }

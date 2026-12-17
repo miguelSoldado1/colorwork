@@ -13,7 +13,6 @@ const ROOT_ELEMENT = '<div id="root"></div>';
 const TITLE_ELEMENT = /<title>[^<]*<\/title>/;
 const HASHED_ASSET = /^assets\//;
 
-// The service worker global. Workbox serializes runtimeCaching functions into sw.js, so they cannot use module scope.
 declare const caches: { match: (request: Request, options: { ignoreVary: boolean }) => Promise<Response | undefined> };
 
 interface SocialImage {

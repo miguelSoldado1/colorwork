@@ -49,7 +49,6 @@ for (const width of [390, 1280]) {
     await expect(page.getByText("5 more artworks", { exact: true })).toBeVisible();
     await expect(page.getByText("20 / 20", { exact: true })).toBeVisible();
     await expect(page.locator("#achievement-personal-collection").getByRole("link")).toHaveCount(0);
-    // An earned collection award stays full even when its original imports no longer exist.
     await expect(page.getByRole("progressbar", { name: "Personal collection progress" })).toHaveAttribute(
       "aria-valuenow",
       "20"

@@ -167,7 +167,7 @@ function notifyAchievementsChanged() {
     try {
       channel.postMessage("changed");
     } catch {
-      // Cross-tab synchronization is best effort; the local notification already succeeded.
+      // Cross-tab synchronization is best effort.
     }
   }
 }

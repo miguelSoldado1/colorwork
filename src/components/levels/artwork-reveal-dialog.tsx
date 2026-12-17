@@ -63,8 +63,6 @@ export function ArtworkRevealDialog({ onClose, puzzle }: ArtworkRevealDialogProp
     return () => window.removeEventListener("resize", trackViewport);
   }, []);
 
-  // Sized from the same whole-pixel cell the preview renders at, so the artwork fills the frame edge to
-  // edge. Deriving it from the raw ratio instead leaves a band wherever the render floors the cell.
   const chrome = VIEWPORT_MARGIN + MAT * 2;
   const cell = fitCellSize(puzzle, {
     height: Math.max(1, viewport.height - chrome),

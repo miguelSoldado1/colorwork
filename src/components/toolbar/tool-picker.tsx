@@ -23,7 +23,6 @@ interface ToolPickerProps {
   selectedTool: ColoringTool;
 }
 
-// Horizontal above the board on phones, vertical beside it on desktop.
 const GROUP = "flex flex-row gap-1.5 sm:flex-col";
 const DIVIDER = "w-px shrink-0 self-stretch bg-border sm:h-px sm:w-full";
 

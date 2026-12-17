@@ -5,7 +5,6 @@ import Pencil from "@/assets/icons/pencil.svg?react";
 
 const ARTIST_CONTACT_EMAIL = "art@playcolorwork.com";
 
-// Plain-language permission the artist confirms by sending. Not a contract.
 const SUBMISSION_BODY = `Hey Colorwork,
 
 Name to credit:
@@ -24,10 +23,8 @@ By sending this, I confirm that:
 
 const SUBMISSION_HREF = `mailto:${ARTIST_CONTACT_EMAIL}?subject=${encodeURIComponent("Artwork for Colorwork")}&body=${encodeURIComponent(SUBMISSION_BODY)}`;
 
-// Survives returning from a board, resets on reload.
 let dismissedThisPageLoad = false;
 
-// Sticky rather than fixed, so it settles below the footer at the end of the page instead of covering it.
 export function ArtistCallout() {
   const [dismissed, setDismissed] = useState(dismissedThisPageLoad);
 
@@ -40,6 +37,7 @@ export function ArtistCallout() {
   return (
     <aside
       aria-label="Invitation for pixel artists"
+      // The closed negative margins cancel the gap in LevelsMenuFrame.
       className="artist-callout sticky bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-30 flex min-w-0 items-start gap-4 rounded-lg border border-border bg-card/95 py-3.5 pr-4 pl-4 text-card-foreground backdrop-blur-sm data-closed:-mt-6 sm:items-center sm:gap-6 sm:pr-12 sm:pl-6 sm:data-closed:-mt-8 lg:bottom-6 lg:w-[calc(100%-23rem)]"
       data-closed={dismissed || undefined}
       inert={dismissed}

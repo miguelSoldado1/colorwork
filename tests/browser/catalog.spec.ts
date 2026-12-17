@@ -75,7 +75,6 @@ test.describe("artwork catalog", () => {
     await expect(page.getByRole("group", { name: PAINTED_ANY })).toBeVisible();
     await expect(page.getByRole("status").filter({ hasText: "Saved" })).toBeVisible();
 
-    // Opening another board without painting must not displace the artwork in progress.
     await page.goto("/play/boo");
     await expect(page.getByRole("heading", { name: "Boo" })).toBeVisible();
 
@@ -98,12 +97,10 @@ test.describe("artwork catalog", () => {
     await expect(rows.first()).toBeVisible();
     await expect(playLinks).toHaveCount(await rows.count());
 
-    // Each link names its own artwork, so the row reads as more than a wall of "Play".
     const ribbitRow = rows.filter({ has: page.getByRole("button", { name: RIBBIT_BUTTON }) });
     const ribbitPlay = ribbitRow.getByRole("link", { name: "Play Ribbit" });
     await expect(ribbitPlay).toHaveAttribute("href", "/play/ribbit");
 
-    // Gobbo still holds the preview: playing a row must not depend on selecting it.
     await expect(page.getByRole("button", { name: GOBBO_BUTTON })).toHaveAttribute("aria-pressed", "true");
 
     // The counts sit outside the button, so the overlay has to keep them selecting the row.
@@ -382,7 +379,6 @@ test.describe("artwork catalog", () => {
 
     const cropCanvas = dialog.getByLabel("Image crop area");
     await expect(cropCanvas).toBeFocused();
-    // Cropping replaces the import actions, so the puzzle cannot be imported mid-adjustment.
     await expect(dialog.getByRole("button", { name: "Import artwork" })).toHaveCount(0);
 
     const box = await cropCanvas.boundingBox();
@@ -431,7 +427,6 @@ test.describe("artwork catalog", () => {
     await dialog.getByRole("slider", { name: "Crop zoom" }).fill("4");
     await dialog.getByRole("button", { name: "Apply crop" }).click();
 
-    // Zoom preserves cell density: the 64-cell crop still samples every fourth source pixel.
     await expect(paletteSize).toHaveAttribute("max", "1");
     await dialog.getByLabel("Width", { exact: true }).fill("256");
     await expect(paletteSize).toHaveAttribute("max", "4");
@@ -525,7 +520,6 @@ test.describe("artwork catalog", () => {
     await expect(page.getByRole("list", { name: "Your artwork" })).toBeHidden();
     await expect(page.getByRole("button", { name: WIDE_FIXTURE_BUTTON })).toHaveCount(0);
 
-    // A built-in artwork now holds the preview, and it must not expose the control.
     await expect(preview.getByRole("button", { name: "Delete artwork" })).toHaveCount(0);
 
     await page.reload();

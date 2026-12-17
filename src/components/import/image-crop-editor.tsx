@@ -425,7 +425,6 @@ function renderCropPreview({ canvas, frame, rect: cropRect, result, source }: Cr
 
   const cropFrame = getStageCropFrame(frame, result);
   const scale = cropFrame.width / cropRect.width;
-  // Smoothing only applies when a large image shrinks; enlarged pixels stay crisp.
   context.imageSmoothingEnabled = scale < 1;
   context.drawImage(
     source.bitmap,

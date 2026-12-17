@@ -8,7 +8,6 @@ import type { FocusEvent, KeyboardEvent } from "react";
 
 const NAME_LENGTH_ERROR = `Use ${MAX_ARTWORK_NAME_LENGTH} characters or fewer.`;
 
-// The name keeps its place between states, so only the hairline beneath it changes.
 const TITLE_TYPE = "bg-transparent p-0 font-semibold text-xl leading-none sm:text-2xl";
 
 interface RenameArtworkTitleProps {
@@ -128,7 +127,6 @@ export function RenameArtworkTitle({ editing, name, onEditingChange, onRename }:
       <div className="flex h-6 min-w-0 items-center">
         <h1 className={`${TITLE_TYPE} min-w-0`}>
           {/* The pseudo-element carries the touch target, so the truncation has to clip below it. */}
-          {/* Hairline is a box-shadow so neither title state adds layout height. */}
           <button
             aria-describedby={hintId}
             className={`${TITLE_TYPE} relative block max-w-full cursor-pointer rounded-xs text-left text-foreground shadow-[0_2px_0_0_var(--color-border)] transition-shadow duration-200 ease-out before:absolute before:inset-x-0 before:-inset-y-3.5 before:content-[''] hover:shadow-[0_2px_0_0_var(--color-input)] focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-4 sm:before:-inset-y-2`}

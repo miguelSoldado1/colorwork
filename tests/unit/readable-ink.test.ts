@@ -14,7 +14,6 @@ describe("readableInk", () => {
     { expected: DARK_INK, name: "near-white", swatch: "#ffffff" },
     { expected: LIGHT_INK, name: "deep teal", swatch: "#215059" },
     { expected: DARK_INK, name: "pale sand", swatch: "#c6be9b" },
-    // Mid tones are where a fixed luminance threshold picks the wrong ink.
     { expected: DARK_INK, name: "mid orange", swatch: "#bf7443" },
     { expected: DARK_INK, name: "desaturated sage", swatch: "#8a8c7d" },
     { expected: DARK_INK, name: "muted green", swatch: "#4f8d76" },
@@ -41,7 +40,6 @@ describe("readableInk", () => {
   });
 
   it("stays above the floor across the hue circle at mid lightness", () => {
-    // Mid-lightness colors are the worst case; imported artwork can land anywhere on the wheel.
     for (let hue = 0; hue < 360; hue += 15) {
       expect(inkContrast(hslToHex(hue, 0.65, 0.5))).toBeGreaterThanOrEqual(LARGE_TEXT_MINIMUM);
     }

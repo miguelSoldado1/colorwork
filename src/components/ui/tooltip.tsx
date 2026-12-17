@@ -11,13 +11,11 @@ import {
 import { createPortal } from "react-dom";
 
 const OPEN_DELAY = 380;
-// Grace after a close during which neighbours open instantly.
 const GROUP_GRACE = 300;
 const GAP = 14;
 const EDGE = 8;
 
 let groupOpenUntil = 0;
-// Only one tooltip may be open at a time: focus can hold one open while the pointer opens another.
 let activeClose: (() => void) | null = null;
 
 interface Spot {
@@ -43,7 +41,6 @@ interface TooltipOptions {
   shortcut?: string;
 }
 
-// Hover/focus label for icon-only controls, portalled out of the toolbar's scroll container.
 export function useTooltip({ label, shortcut }: TooltipOptions) {
   const triggerRef = useRef<HTMLElement | null>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
@@ -201,7 +198,6 @@ interface PlaceTooltipOptions {
   viewport: Size;
 }
 
-// Beside a stacked group, below a row of them — a row's neighbours would cover a side tooltip.
 export function placeTooltip({ stacked, tip, trigger, viewport }: PlaceTooltipOptions): Spot {
   const centerX = trigger.left + trigger.width / 2;
   const centerY = trigger.top + trigger.height / 2;
@@ -222,7 +218,6 @@ export function placeTooltip({ stacked, tip, trigger, viewport }: PlaceTooltipOp
   };
 }
 
-// The trigger's group box encodes the rail direction, so no breakpoints leak in here.
 function isStacked(trigger: HTMLElement) {
   const group = trigger.parentElement?.getBoundingClientRect();
   return group ? group.height > group.width : false;

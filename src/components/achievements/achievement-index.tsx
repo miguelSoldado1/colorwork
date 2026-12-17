@@ -18,7 +18,6 @@ export function AchievementIndex({ achievements, state }: AchievementIndexProps)
   const hash = useLocation({ select: (location) => location.hash });
 
   return (
-    // Catalog order. A card stays where the player last saw it and only changes state.
     <ol className={GRID}>
       {achievements.map((achievement) => (
         <AchievementCard
@@ -79,7 +78,6 @@ function AchievementCard({ achievement, state, targeted = false }: AchievementCa
       </span>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* From sm the date takes the far edge. A full-width card has the room; a phone does not. */}
         <div className="flex min-h-9 min-w-0 flex-col gap-1.5 sm:min-h-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
           <h2
             className={`min-w-0 font-semibold text-[15px] leading-tight ${titleTone}`}
@@ -88,7 +86,6 @@ function AchievementCard({ achievement, state, targeted = false }: AchievementCa
             {achievement.name}
           </h2>
 
-          {/* Same sage as the toast's label, in the same place under the name. */}
           {unlockedAt ? (
             <time
               className="shrink-0 text-[10px] text-primary uppercase tabular-nums leading-none tracking-[0.16em]"
@@ -101,7 +98,6 @@ function AchievementCard({ achievement, state, targeted = false }: AchievementCa
 
         <p className="mt-1.5 text-muted-foreground text-xs leading-5">{achievement.description}</p>
 
-        {/* Unconditional on purpose. A finished achievement should read as a full bar. */}
         <div aria-hidden={!state || undefined} className="mt-3.5 flex items-center gap-3">
           <div
             aria-label={`${achievement.name} progress`}
@@ -124,7 +120,6 @@ function AchievementCard({ achievement, state, targeted = false }: AchievementCa
   );
 }
 
-// Use the real copy and layout so wrapping reserves the same space before storage resolves.
 export function AchievementIndexSkeleton({ achievements }: { achievements: readonly AchievementDefinition[] }) {
   return (
     <ol aria-label="Achievements" className={GRID} data-loading="true">

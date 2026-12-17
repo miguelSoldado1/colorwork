@@ -9,7 +9,6 @@ import { prerenderPlugin } from "./scripts/vite/prerender-plugin";
 import { resolveSiteUrl } from "./scripts/vite/site-url";
 import { sitemapPlugin } from "./scripts/vite/sitemap-plugin";
 
-// https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const fileEnv = loadEnv(mode, process.cwd(), "VITE_");
   const debugFillEnabled = process.env.VITE_DEBUG !== undefined || fileEnv.VITE_DEBUG !== undefined;

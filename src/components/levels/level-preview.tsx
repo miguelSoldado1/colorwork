@@ -5,7 +5,6 @@ import type { PuzzleDefinition } from "@/coloring/types";
 interface LevelPreviewProps {
   className: string;
   colored: boolean;
-  /** Names the artwork for assistive tech; omit where a nearby heading already does. */
   label?: string;
   puzzle: PuzzleDefinition;
 }

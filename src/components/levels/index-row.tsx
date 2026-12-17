@@ -2,7 +2,6 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { LevelPreview } from "@/components/levels/level-preview";
 import type { LevelDescription } from "@/levels/describe-level";
 
-// The card spaces its own children, so sections never double up borders where one is absent.
 export const INDEX_CARD = "min-w-0 divide-y divide-border overflow-hidden rounded-xl border border-border";
 
 // Each row is its own grid, so the right-hand tracks are floored; sized to content they drift per row.
@@ -41,7 +40,6 @@ export function IndexRow({ level, onSelect, selected }: IndexRowProps) {
       className={`${INDEX_COLUMNS} relative transition-colors duration-150 ease-out has-[button:hover]:bg-foreground/4 data-[selected=true]:bg-primary/8`}
       data-selected={selected}
     >
-      {/* The counts sit outside the button, so it reaches the row's edges through a stretched overlay. */}
       <button
         aria-label={`${puzzle.name}${isNew ? ", new" : ""}${puzzle.artist ? `, artwork by ${puzzle.artist.name}` : ""}, ${puzzle.width} by ${puzzle.height} cells, ${completedColors} of ${puzzle.palette.length} colors finished, ${paintedCount} of ${totalPixels} pixels painted`}
         aria-pressed={selected}
@@ -62,7 +60,7 @@ export function IndexRow({ level, onSelect, selected }: IndexRowProps) {
         </span>
       </button>
 
-      {/* Positioned above the overlay; the hidden name keeps nine links from all reading as "Play". */}
+      {/* Positioned above the button's overlay. */}
       <Link
         className="relative flex min-h-11 cursor-pointer items-center gap-1.5 text-muted-foreground text-sm transition-colors duration-200 ease-out hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
         params={{ levelId: puzzle.id }}
@@ -72,7 +70,6 @@ export function IndexRow({ level, onSelect, selected }: IndexRowProps) {
         <span aria-hidden>→</span>
       </Link>
 
-      {/* The button's label already reports the counts. */}
       <span
         aria-hidden
         className="text-right text-sm tabular-nums group-aria-busy:invisible data-[finished=true]:text-primary data-[started=false]:text-muted-foreground"

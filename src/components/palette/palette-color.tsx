@@ -51,7 +51,6 @@ export function PaletteColor({
         <span className="font-bold text-base leading-none">
           {complete ? <Check className="block" height={24} width={24} /> : colorIndex + 1}
         </span>
-        {/* The swatch drains as its cells are filled, so the row doubles as ambient progress. */}
         <span
           aria-hidden
           className="absolute inset-x-1.5 bottom-1.5 h-0.5 overflow-hidden rounded-full"

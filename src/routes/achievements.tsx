@@ -61,7 +61,6 @@ function AchievementsRoute() {
 
   return (
     <AchievementsFrame>
-      {/* Held through every state. The page never rebuilds itself under the reader. */}
       <AchievementSummary
         achievements={ACHIEVEMENTS}
         action={isDebugMode ? <ClearAchievementHistoryControl /> : undefined}

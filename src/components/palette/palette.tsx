@@ -14,7 +14,6 @@ export function Palette({ complete, onSelect, puzzle, selectedColor, summary }: 
   const total = summary.totalByColor[selectedColor] ?? 0;
 
   return (
-    // Sized to the swatches so the readout and the row stay one centered block.
     <div className="mx-auto w-fit max-w-full">
       <fieldset
         aria-label={`${painted} pixels painted, ${total} pixels total for color ${selectedColor + 1}`}

@@ -71,7 +71,6 @@ export function getColorworkDatabase() {
         );
       },
       terminated() {
-        // A browser-terminated connection cannot be reused, so allow the next operation to reopen it.
         resetDatabasePromise(pendingDatabase);
       },
       upgrade(database) {

@@ -23,7 +23,6 @@ export function ArtworkPreviewPanel({ level }: ArtworkPreviewPanelProps) {
   const panelRef = useRef<HTMLElement>(null);
   const [revealing, setRevealing] = useState(false);
 
-  // Deleting removes the control that held focus, so hand it to the panel now showing another artwork.
   function focusPanel() {
     panelRef.current?.focus();
   }
@@ -66,7 +65,6 @@ export function ArtworkPreviewPanel({ level }: ArtworkPreviewPanelProps) {
             <DownloadArtworkControl complete={level.finished} puzzle={level.puzzle} />
           ) : null}
 
-          {/* Keyed by artwork so a pending confirmation never carries over to another piece. */}
           <div className="mt-1 flex flex-col gap-2 border-border border-t pt-3">
             <StartOverControl key={`start-over-${level.puzzle.id}`} level={level} />
             {level.source === "imported" ? (

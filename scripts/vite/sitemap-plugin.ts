@@ -9,12 +9,10 @@ const QUOTED_PROPERTY = (property: string) =>
 const SITEMAP_NAMESPACE = "http://www.sitemaps.org/schemas/sitemap/0.9";
 const CATALOG_ORDER_PATTERN = /^\s*catalogOrder:\s*(\d+)[ \t]*,?[ \t]*$/m;
 
-// Keep this baseline fixed; add overrides for undated new pages or significantly updated ones.
-// Adding or removing artwork also needs a homepage override.
 const sitemapBaselineDate = "2026-09-06";
 
-// Dates use YYYY-MM-DD, for example: "/play/new-puzzle": "2026-09-10".
 const sitemapDates: Readonly<Record<string, string>> = {
+  // Update by hand when the catalog changes.
   "/": "2026-11-27",
   "/photo-to-pixel-art": "2026-11-22",
 };
