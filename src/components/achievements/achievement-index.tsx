@@ -1,7 +1,7 @@
 import { useLocation } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { getAchievementProgress } from "@/achievements/evaluate-achievements";
-import Sparkle from "@/assets/icons/sparkle.svg?react";
+import { AchievementIcon } from "@/components/achievements/achievement-icon";
 import type { AchievementDefinition } from "@/achievements/achievement-catalog";
 import type { AchievementState } from "@/achievements/process-achievements";
 
@@ -75,7 +75,7 @@ function AchievementCard({ achievement, state, targeted = false }: AchievementCa
           unlock ? "border-primary/35 bg-primary/12 text-primary" : "border-border bg-muted/40 text-muted-foreground"
         }`}
       >
-        <Sparkle aria-hidden height={24} width={24} />
+        <AchievementIcon metric={achievement.criteria.metric} />
       </span>
 
       <div className="flex min-w-0 flex-1 flex-col">

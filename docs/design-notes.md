@@ -14,7 +14,7 @@ Completion text always uses painted and total cell counts, never a rounded perce
 
 Interface icons in `src/assets/icons` are pixel art on a 12 × 12 grid. Each art pixel is a 2 × 2 square in the `24 × 24` viewBox, so every shape starts and ends on even coordinates. Lines are one art pixel thick, and the outer ring of art pixels stays empty. A symbol with a single centered line, like an arrow shaft, sits half an art pixel off center instead of leaving the grid.
 
-Nine older icons use odd coordinates: `download`, `hand`, `link`, `unlink`, `reload`, `rotate`, `sparkle`, `target`, and `trash`. We redrew all nine on the grid and preferred the originals. New icons follow the grid.
+Ten icons use odd coordinates: `brush`, `download`, `hand`, `link`, `unlink`, `reload`, `rotate`, `target`, `trash`, and `trophy`. We redrew the older ones on the grid and preferred the originals. Icons we draw ourselves follow the grid.
 
 Icons render at 24 pixels in controls and 12 pixels beside small text. At other sizes, such as 18 or 22, art pixels land on uneven screen pixels. Every icon sets `shape-rendering="crispEdges"`, fills with `currentColor`, and is `aria-hidden` because its control carries the accessible name.
 
@@ -127,6 +127,8 @@ New unlocks arrive as a top-right toast that links straight to that card on `/ac
 ### Page
 
 The menu links to `/achievements` from the footer. We tried four placements in the menu header and cut all of them because a second element there competed with the collection title. The footer hurts discoverability, which is why the toast links directly to the page.
+
+Each icon shows what the award counts: a trophy for any artwork, a brush for catalog artwork, and a picture for imports.
 
 Cards run one per row in catalog order. Grouping earned and unearned moved a card right after a toast pointed the player to it. Locked cards sit a tone lower with a hollow mark and no date, without badges or lock icons. Every card keeps a progress bar, even single-step awards, and earned cards keep a full bar even if the collection shrinks later.
 

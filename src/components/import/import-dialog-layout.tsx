@@ -15,7 +15,7 @@ export function ImportDialogHeader({ onCancel }: ImportDialogHeaderProps) {
             Tune your pixel grid
           </h2>
           <p className="text-muted-foreground text-xs" id="import-description">
-            Processed in this browser. Your image and progress stay on this device.
+            Your image never leaves this device.
           </p>
         </div>
         <Button aria-label="Cancel image import" className="shrink-0" onClick={onCancel} size="icon" variant="ghost">

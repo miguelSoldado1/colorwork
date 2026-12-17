@@ -1,17 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import ArrowLeft from "@/assets/icons/arrow-left.svg?react";
-import Sparkle from "@/assets/icons/sparkle.svg?react";
+import { AchievementIcon } from "@/components/achievements/achievement-icon";
 import { tryCatch } from "@/try-catch";
 import { runAchievementCheck } from "./run-achievement-check";
 import type { CSSProperties, MouseEvent } from "react";
+import type { AchievementDefinition } from "./achievement-catalog";
 import type { AchievementCheck } from "./run-achievement-check";
-
-export interface AchievementToastDetails {
-  description: string;
-  id: string;
-  name: string;
-}
 
 // An unlock is read, not acted on, so it stays longer than a confirmation would.
 const DURATION = 6000;
@@ -35,7 +30,7 @@ async function showAchievementUnlocks(check: AchievementCheck) {
   }
 }
 
-export function showAchievementToast({ description, id: achievementId, name }: AchievementToastDetails) {
+export function showAchievementToast({ criteria, description, id: achievementId, name }: AchievementDefinition) {
   let pressOrigin: { x: number; y: number } | null = null;
 
   function followLink(event: MouseEvent<HTMLAnchorElement>) {
@@ -69,7 +64,7 @@ export function showAchievementToast({ description, id: achievementId, name }: A
       to="/achievements"
     >
       <span className="grid size-10 shrink-0 place-items-center rounded-sm border border-primary/35 bg-primary/12 text-primary">
-        <Sparkle height={24} width={24} />
+        <AchievementIcon metric={criteria.metric} />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-primary text-xs leading-none">Achievement unlocked</span>
