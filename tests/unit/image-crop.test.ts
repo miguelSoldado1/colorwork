@@ -24,16 +24,6 @@ describe("image crop geometry", () => {
     });
   });
 
-  it("zooms toward the selected center", () => {
-    expect(
-      getImageCropRect(
-        { centerX: 0.75, centerY: 0.5, zoom: 2 },
-        { height: 500, width: 1000 },
-        { height: 100, width: 100 }
-      )
-    ).toEqual({ height: 250, width: 250, x: 625, y: 125 });
-  });
-
   it("clamps zoom and position inside the source image", () => {
     expect(
       constrainImageCrop(

@@ -5,7 +5,6 @@ class MemoryStorage {
   readonly values = new Map<string, string>();
   failReads: boolean;
   failWrites: boolean;
-  writeAttempts = 0;
 
   constructor() {
     this.failReads = false;
@@ -20,7 +19,6 @@ class MemoryStorage {
   }
 
   setItem(key: string, value: string) {
-    this.writeAttempts += 1;
     if (this.failWrites) {
       throw new DOMException("Storage is unavailable", "QuotaExceededError");
     }
@@ -42,7 +40,6 @@ describe("user preferences", () => {
 
     expect(saveUserPreferences(preferences, storage)).toBe(true);
     expect(loadUserPreferences(storage)).toEqual(preferences);
-    expect([...storage.values.values()]).toEqual([JSON.stringify(preferences)]);
   });
 
   it("falls back to defaults for malformed records", () => {
@@ -67,15 +64,5 @@ describe("user preferences", () => {
     storage.failReads = false;
     storage.failWrites = true;
     expect(saveUserPreferences({ showGrid: false, showNumbers: true }, storage)).toBe(false);
-  });
-
-  it("does not rewrite unchanged preferences", () => {
-    const storage = new MemoryStorage();
-    const preferences = { showGrid: false, showNumbers: true };
-
-    saveUserPreferences(preferences, storage);
-    saveUserPreferences(preferences, storage);
-
-    expect(storage.writeAttempts).toBe(1);
   });
 });

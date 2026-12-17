@@ -6,7 +6,7 @@ const DEBUG_FILL_IMPORT_PATTERN =
 const DEBUG_FILL_ELEMENT_PATTERN = /\n\s*<DebugFillControl\b[\s\S]*?\/>/;
 const DEBUG_FILL_BUNDLE_TOKENS = ["DebugFillControl", "Fill canvas for debugging"];
 
-export function transformDebugFill(source: string, enabled: boolean) {
+function transformDebugFill(source: string, enabled: boolean) {
   const occurrenceCount = source.split("DebugFillControl").length - 1;
   if (occurrenceCount !== 2) {
     throw new Error(

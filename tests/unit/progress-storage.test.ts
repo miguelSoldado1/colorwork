@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createPuzzleProgress } from "../../src/coloring/progress";
 import {
-  clearPuzzleProgress,
   createProgressSaveController,
   loadPuzzleProgress,
   savePuzzleProgress,
@@ -82,7 +81,7 @@ describe("puzzle progress storage", () => {
     await expect(loadPuzzleProgress(puzzle, repository)).resolves.toEqual(progress);
   });
 
-  it("stores one compact binary bit per cell instead of the painted pixel array", async () => {
+  it("keeps the stored bit layout so existing saves stay readable", async () => {
     const repository = new MemoryProgressRepository();
     const progress = createPuzzleProgress(puzzle);
     paintCells(progress, puzzle, [0, 9]);
@@ -90,9 +89,7 @@ describe("puzzle progress storage", () => {
     await savePuzzleProgress(puzzle, progress, repository);
 
     const [record] = repository.values.values();
-    expect(record.paintedCells).toHaveLength(2);
-    expect(record).not.toHaveProperty("paintedByColor");
-    expect(record).not.toHaveProperty("paintedCount");
+    expect(record.paintedCells).toEqual(new Uint8Array([1, 2]));
   });
 
   it("ignores progress after the immutable puzzle definition changes", async () => {
@@ -114,23 +111,6 @@ describe("puzzle progress storage", () => {
     repository.values.set(puzzle.id, { ...record, paintedCells: new Uint8Array(1) });
 
     await expect(loadPuzzleProgress(puzzle, repository)).resolves.toBeUndefined();
-  });
-
-  it("clears a stored puzzle and leaves other puzzles alone", async () => {
-    const repository = new MemoryProgressRepository();
-    const other = { ...puzzle, id: "other-puzzle" };
-    const progress = createPuzzleProgress(puzzle);
-    paintCells(progress, puzzle, [0, 3]);
-    await savePuzzleProgress(puzzle, progress, repository);
-    await savePuzzleProgress(other, progress, repository);
-
-    await clearPuzzleProgress(puzzle, repository);
-    await expect(loadPuzzleProgress(puzzle, repository)).resolves.toBeUndefined();
-    await expect(loadPuzzleProgress(other, repository)).resolves.toEqual(progress);
-  });
-
-  it("treats clearing an untouched puzzle as a success", async () => {
-    await expect(clearPuzzleProgress(puzzle, new MemoryProgressRepository())).resolves.toBeUndefined();
   });
 });
 

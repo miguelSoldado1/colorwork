@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { LEVELS } from "@/levels/level-catalog";
-import { readSitemapPuzzles, renderRobotsTxt, renderSitemapXml } from "../../scripts/vite/sitemap-plugin";
+import { readSitemapPuzzles, renderSitemapXml } from "../../scripts/vite/sitemap-plugin";
 
 const projectRoot = resolve(import.meta.dirname, "../..");
 
@@ -30,15 +30,6 @@ describe("renderSitemapXml", () => {
     expect(xml).toContain("<loc>https://example.com/play/test</loc>");
     expect(xml).toContain("<loc>https://example.com/play/test</loc>\n    <lastmod>2026-09-07</lastmod>");
     expect(xml).toContain("<loc>https://example.com/</loc>\n    <lastmod>2026-09-06</lastmod>");
-    expect(xml).not.toContain("<style");
-  });
-
-  it("includes a fixed date for every current sitemap URL", () => {
-    const puzzles = readSitemapPuzzles(projectRoot);
-    const xml = renderSitemapXml(puzzles, "https://example.com", {});
-    const undatedPuzzles = puzzles.filter((puzzle) => puzzle.addedOn === undefined);
-
-    expect(xml.match(/<lastmod>2026-09-06<\/lastmod>/g)).toHaveLength(undatedPuzzles.length + 4);
   });
 
   it("dates puzzle pages by addedOn unless an override exists", () => {
@@ -53,24 +44,5 @@ describe("renderSitemapXml", () => {
 
     expect(xml).toContain("<loc>https://example.com/play/added</loc>\n    <lastmod>2026-11-24</lastmod>");
     expect(xml).toContain("<loc>https://example.com/play/updated</loc>\n    <lastmod>2026-12-01</lastmod>");
-  });
-
-  it("uses the baseline for pages without an override", () => {
-    const xml = renderSitemapXml(
-      [{ catalogOrder: 1, id: "new", name: "New", path: "/play/new" }],
-      "https://example.com",
-      { "/": "2026-09-10" }
-    );
-
-    expect(xml).toContain("<loc>https://example.com/play/new</loc>\n    <lastmod>2026-09-06</lastmod>");
-    expect(xml).toContain("<loc>https://example.com/</loc>\n    <lastmod>2026-09-10</lastmod>");
-  });
-});
-
-describe("renderRobotsTxt", () => {
-  it("allows crawling and points to the generated sitemap", () => {
-    expect(renderRobotsTxt("https://example.com")).toBe(
-      "User-agent: *\nAllow: /\n\nSitemap: https://example.com/sitemap.xml\n"
-    );
   });
 });

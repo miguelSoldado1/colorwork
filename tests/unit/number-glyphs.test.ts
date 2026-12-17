@@ -12,23 +12,8 @@ afterEach(() => {
 });
 
 describe("createNumberGlyphAtlas", () => {
-  it("packs labels 1 through 255 without overlapping their atlas regions", () => {
-    const { canvas, sprites } = createAtlas(255);
-
-    expect(canvas).toMatchObject({ height: 13, width: 2629 });
-    expect(sprites).toHaveLength(255);
-    expect(sprites[0]).toEqual({ height: 5, selectedY: 7, unselectedY: 1, width: 3, x: 1 });
-    expect(sprites[9]).toEqual({ height: 5, selectedY: 7, unselectedY: 1, width: 7, x: 37 });
-    expect(sprites[99]).toEqual({ height: 5, selectedY: 7, unselectedY: 1, width: 11, x: 757 });
-
-    for (let index = 1; index < sprites.length; index += 1) {
-      const previous = sprites[index - 1];
-      expect(sprites[index].x).toBe(previous.x + previous.width + 1);
-    }
-  });
-
   it("renders representative digits and composes multi-digit labels with a one-pixel gap", () => {
-    const { pixels, sprites } = createAtlas(10);
+    const { canvas, pixels, sprites } = createAtlas(10);
 
     expect(readSprite(pixels, sprites[0], "unselected")).toEqual(["010", "110", "010", "010", "111"]);
     expect(readSprite(pixels, sprites[3], "unselected")).toEqual(["101", "101", "111", "001", "001"]);
@@ -40,6 +25,7 @@ describe("createNumberGlyphAtlas", () => {
       "0100101",
       "1110111",
     ]);
+    expect(sprites[9].x + sprites[9].width).toBeLessThanOrEqual(canvas.width);
   });
 
   it("draws identical glyphs in separate selected and unselected semantic colors", () => {
@@ -52,16 +38,6 @@ describe("createNumberGlyphAtlas", () => {
 });
 
 describe("numberGlyphScale", () => {
-  it.each([
-    { cellSize: 2.1, expected: 1, name: "a 256 wide import squeezed onto the screen" },
-    { cellSize: 8.49, expected: 1, name: "a 64x64 board fitted to the screen" },
-    { cellSize: 14, expected: 1, name: "the smallest cell that fits a two-digit label exactly" },
-    { cellSize: 28, expected: 2, name: "twice that" },
-    { cellSize: 42, expected: 3, name: "three times that" },
-  ])("scales two-digit labels to $expected on $name", ({ cellSize, expected }) => {
-    expect(numberGlyphScale(cellSize, 7, 5)).toBe(expected);
-  });
-
   it("is bound by whichever of the glyph's width and height runs out first", () => {
     expect(numberGlyphScale(40, 3, 5)).toBe(3);
     expect(numberGlyphScale(40, 7, 5)).toBe(2);

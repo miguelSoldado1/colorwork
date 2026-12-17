@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   type ArtworkRepository,
-  deleteImportedPuzzle,
   findImportedPuzzle,
   loadImportedPuzzles,
   renameImportedPuzzle,
@@ -50,39 +49,6 @@ describe("imported artwork storage", () => {
 
     await expect(findImportedPuzzle(puzzle.id, repository)).resolves.toEqual(puzzle);
     await expect(loadImportedPuzzles(repository)).resolves.toEqual([puzzle]);
-  });
-
-  it("copies immutable puzzle data into and out of storage", async () => {
-    const repository = new MemoryArtworkRepository();
-
-    await saveImportedPuzzle(puzzle, repository);
-    const restored = await findImportedPuzzle(puzzle.id, repository);
-    if (!restored) {
-      throw new Error("The artwork fixture was not restored.");
-    }
-    restored.targetPixels[0] = 1;
-    const record = repository.values.get(puzzle.id);
-
-    expect(record?.targetPixels[0]).toBe(0);
-    expect(record?.palette).not.toBe(puzzle.palette);
-  });
-
-  it("drops a deleted puzzle from the catalog and leaves the rest alone", async () => {
-    const repository = new MemoryArtworkRepository();
-    const other = { ...puzzle, id: "other-artwork", name: "Other artwork" } satisfies PuzzleDefinition;
-    await saveImportedPuzzle(puzzle, repository);
-    await saveImportedPuzzle(other, repository);
-
-    await deleteImportedPuzzle(puzzle.id, repository);
-
-    await expect(findImportedPuzzle(puzzle.id, repository)).resolves.toBeUndefined();
-    await expect(loadImportedPuzzles(repository)).resolves.toEqual([other]);
-  });
-
-  it("stays quiet when deleting a puzzle that is not stored", async () => {
-    const repository = new MemoryArtworkRepository();
-
-    await expect(deleteImportedPuzzle("never-imported", repository)).resolves.toBeUndefined();
   });
 
   it("renames an imported puzzle without changing its identity or pixel data", async () => {

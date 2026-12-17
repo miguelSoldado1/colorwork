@@ -55,6 +55,13 @@ Read [docs/design-notes.md](docs/design-notes.md) before changing product behavi
 - Use completed-cell counts in text. Percentages are allowed only for proportional meters.
 - Read the catalog once per mount and again after relevant storage changes, not once per render.
 
+## Tests
+
+- Add a test only if you can name the behavior it protects and a likely mistake it would catch. Drop tests that only helped you build the change.
+- Work out expected results independently. Do not copy implementation logic into assertions or mocks.
+- Test contracts, not internal structure. Use fast unit tests where they are enough, and browser tests for real interactions.
+- Never delete or weaken a failing test to make the suite pass.
+
 ## Validation
 
 Before handing off a change, run:

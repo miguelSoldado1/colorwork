@@ -60,7 +60,7 @@ ${urls}
 `;
 }
 
-export function renderRobotsTxt(siteUrl: string) {
+function renderRobotsTxt(siteUrl: string) {
   return `User-agent: *
 Allow: /
 

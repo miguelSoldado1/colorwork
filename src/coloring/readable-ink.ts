@@ -8,14 +8,14 @@ export function readableInk(swatchHex: string) {
   return onDark >= onLight ? DARK_INK : LIGHT_INK;
 }
 
-export function relativeLuminance(hex: string) {
+function relativeLuminance(hex: string) {
   const [red, green, blue] = [1, 3, 5]
     .map((offset) => Number.parseInt(hex.slice(offset, offset + 2), 16) / 255)
     .map((channel) => (channel <= 0.040_45 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4));
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 }
 
-export function contrastRatio(a: number, b: number) {
+function contrastRatio(a: number, b: number) {
   const [lighter, darker] = a > b ? [a, b] : [b, a];
   return (lighter + 0.05) / (darker + 0.05);
 }

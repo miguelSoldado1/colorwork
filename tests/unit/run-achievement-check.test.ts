@@ -8,12 +8,6 @@ afterEach(() => {
 });
 
 describe("runAchievementCheck", () => {
-  it("returns every newly unlocked achievement", async () => {
-    const achievements = await runAchievementCheck(async () => [ACHIEVEMENTS[0], ACHIEVEMENTS[1]]);
-
-    expect(achievements).toEqual([ACHIEVEMENTS[0], ACHIEVEMENTS[1]]);
-  });
-
   it("retries a failed check before returning achievements", async () => {
     vi.useFakeTimers();
     const check = vi

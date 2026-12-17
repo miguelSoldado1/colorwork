@@ -68,7 +68,7 @@ export function initializeAnalytics() {
   getClient().catch(() => undefined);
 }
 
-export function getArtworkAnalyticsProperties(puzzle: PuzzleDefinition, source: LevelSource): EventProperties {
+function getArtworkAnalyticsProperties(puzzle: PuzzleDefinition, source: LevelSource): EventProperties {
   const properties: EventProperties = {
     artwork_source: source,
     cell_count: puzzle.width * puzzle.height,

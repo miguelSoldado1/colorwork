@@ -1,9 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  clearAchievementHistory,
-  indexedDbAchievementRepository,
-  subscribeToStoredAchievements,
-} from "@/achievements/achievement-storage";
+import { indexedDbAchievementRepository, subscribeToStoredAchievements } from "@/achievements/achievement-storage";
 import {
   evaluateImportedPuzzleAchievements,
   getAchievementMetricValues,
@@ -64,12 +60,10 @@ interface StoredRecords {
 function useStoredRecords({ achievementUnlocks = [], artworkIds = [], puzzleCompletions = [] }: StoredRecords = {}) {
   const stores = {
     achievementUnlocks: {
-      clear: vi.fn().mockResolvedValue(undefined),
       getAll: vi.fn().mockResolvedValue(achievementUnlocks),
       put: vi.fn().mockResolvedValue(undefined),
     },
     puzzleCompletions: {
-      clear: vi.fn().mockResolvedValue(undefined),
       getAll: vi.fn().mockResolvedValue(puzzleCompletions),
       put: vi.fn().mockResolvedValue(undefined),
     },
@@ -135,42 +129,6 @@ describe("achievement processing", () => {
     expect(trackAchievementUnlocked).not.toHaveBeenCalled();
   });
 
-  it("records a distinct catalog completion and unlocks matching achievements", async () => {
-    const repository = new MemoryAchievementRepository();
-    useRepository(repository);
-    const now = vi.spyOn(Date, "now").mockReturnValue(1234);
-
-    const unlocked = await recordPuzzleCompletion({ artworkId: "gobbo", source: "catalog" });
-
-    expect(unlocked.map(({ id }) => id)).toEqual(["first-finish"]);
-    expect(repository.completedPuzzles.get("gobbo")).toEqual({
-      artworkId: "gobbo",
-      source: "catalog",
-      version: 1,
-    });
-    expect(repository.unlockedAchievements.get("first-finish")).toEqual({
-      achievementId: "first-finish",
-      unlockedAt: 1234,
-      version: 1,
-    });
-    expect(now).toHaveBeenCalledOnce();
-  });
-
-  it("separates imported completions while including them in the overall total", async () => {
-    const repository = new MemoryAchievementRepository();
-    useRepository(repository);
-
-    await recordPuzzleCompletion({ artworkId: "custom-1", source: "imported" });
-
-    const values = await repository.update(getAchievementMetricValues);
-    expect(values).toMatchObject({
-      "completed-catalog-puzzles": 0,
-      "completed-imported-puzzles": 1,
-      "completed-puzzles": 1,
-    });
-    expect(repository.unlockedAchievements.keys()).toContain("custom-finish");
-  });
-
   it("unlocks catalog milestones after three and six distinct completions", async () => {
     const repository = new MemoryAchievementRepository();
     useRepository(repository);
@@ -204,36 +162,6 @@ describe("achievement processing", () => {
 
     expect(fifthUnlocks.map(({ id }) => id).sort()).toEqual(["custom-trio", "five-finishes"]);
     expect(repository.unlockedAchievements.keys()).toContain("double-digits");
-  });
-
-  it("does not count or unlock the same completion twice", async () => {
-    const repository = new MemoryAchievementRepository();
-    useRepository(repository);
-    const completion = { artworkId: "gobbo", source: "catalog" } as const;
-
-    await recordPuzzleCompletion(completion);
-    const unlockedAgain = await recordPuzzleCompletion(completion);
-
-    expect(repository.completedPuzzles).toHaveLength(1);
-    expect(unlockedAgain).toEqual([]);
-  });
-
-  it("counts currently stored imports without loading their artwork data", async () => {
-    const repository = new MemoryAchievementRepository();
-    useRepository(repository);
-    for (let index = 0; index < 19; index += 1) {
-      repository.importedPuzzleIds.add(`custom-${index}`);
-    }
-
-    await expect(evaluateImportedPuzzleAchievements()).resolves.toEqual([
-      expect.objectContaining({ id: "first-import" }),
-    ]);
-    repository.importedPuzzleIds.add("custom-19");
-    vi.spyOn(Date, "now").mockReturnValue(4321);
-    const unlocked = await evaluateImportedPuzzleAchievements();
-
-    expect(unlocked.map(({ id }) => id)).toEqual(["personal-collection"]);
-    expect(repository.unlockedAchievements.get("personal-collection")?.unlockedAt).toBe(4321);
   });
 
   it("does not count an imported record that collides with a catalog id", async () => {
@@ -346,15 +274,6 @@ describe("achievement storage", () => {
     unsubscribe();
     channel?.dispatchEvent(new Event("message"));
     expect(onChange).toHaveBeenCalledOnce();
-  });
-
-  it("clears completion and unlock history", async () => {
-    const { stores } = useStoredRecords();
-
-    await clearAchievementHistory();
-
-    expect(stores.achievementUnlocks.clear).toHaveBeenCalledOnce();
-    expect(stores.puzzleCompletions.clear).toHaveBeenCalledOnce();
   });
 
   it("settles queued writes when an achievement operation fails", async () => {

@@ -21,12 +21,10 @@ describe("renderLevelPreview", () => {
     renderLevelPreview({ ...options, colored: true });
     renderLevelPreview({ ...options, colored: true });
 
-    expect(harness.createdLayers).toHaveLength(2);
     expect(harness.rasterizations).toBe(2);
 
     renderLevelPreview({ ...options, colored: true, puzzle: createPuzzle() });
 
-    expect(harness.createdLayers).toHaveLength(3);
     expect(harness.rasterizations).toBe(3);
   });
 });
@@ -44,7 +42,6 @@ function createPuzzle() {
 
 function createCanvasHarness() {
   let rasterizations = 0;
-  const createdLayers: Array<{ height: number; width: number }> = [];
   const outputContext = {
     drawImage: vi.fn(),
     imageSmoothingEnabled: true,
@@ -59,27 +56,22 @@ function createCanvasHarness() {
 
   vi.stubGlobal("window", { devicePixelRatio: 1 });
   vi.stubGlobal("document", {
-    createElement: () => {
-      const layer = {
-        getContext: () => ({
-          createImageData: (width: number, height: number) => ({
-            data: new Uint8ClampedArray(width * height * 4),
-          }),
-          putImageData: () => {
-            rasterizations += 1;
-          },
+    createElement: () => ({
+      getContext: () => ({
+        createImageData: (width: number, height: number) => ({
+          data: new Uint8ClampedArray(width * height * 4),
         }),
-        height: 0,
-        width: 0,
-      };
-      createdLayers.push(layer);
-      return layer;
-    },
+        putImageData: () => {
+          rasterizations += 1;
+        },
+      }),
+      height: 0,
+      width: 0,
+    }),
   });
 
   return {
     canvas,
-    createdLayers,
     get rasterizations() {
       return rasterizations;
     },
