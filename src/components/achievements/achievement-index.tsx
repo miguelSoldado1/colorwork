@@ -88,7 +88,7 @@ function AchievementCard({ achievement, state, targeted = false }: AchievementCa
             {achievement.name}
           </h2>
 
-          {/* Same sage micro-caps as the toast's label, in the same place under the name. */}
+          {/* Same sage as the toast's label, in the same place under the name. */}
           {unlockedAt ? (
             <time
               className="shrink-0 text-[10px] text-primary uppercase tabular-nums leading-none tracking-[0.16em]"

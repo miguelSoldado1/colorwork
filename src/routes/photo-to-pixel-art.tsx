@@ -131,7 +131,7 @@ interface SpecProps {
 function Spec({ label, value }: SpecProps) {
   return (
     <div className="flex items-baseline justify-between gap-4 py-2.5">
-      <dt className="text-[10px] text-muted-foreground uppercase tracking-[0.2em]">{label}</dt>
+      <dt className="text-muted-foreground">{label}</dt>
       <dd>{value}</dd>
     </div>
   );

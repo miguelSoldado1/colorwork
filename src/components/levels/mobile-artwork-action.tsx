@@ -14,7 +14,7 @@ export function MobileArtworkAction({ level }: MobileArtworkActionProps) {
     >
       <div className="mx-auto flex min-w-0 max-w-384 items-center gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-[10px] text-muted-foreground uppercase tracking-[0.2em]">Selected artwork</p>
+          <p className="text-muted-foreground text-xs">Selected artwork</p>
           <p className="truncate text-sm">{level.puzzle.name}</p>
         </div>
 

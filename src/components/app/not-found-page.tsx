@@ -7,7 +7,7 @@ export function NotFoundPage() {
       <title>Page not found - Colorwork</title>
       <meta content="noindex" name="robots" />
       <div className="max-w-md text-center">
-        <p className="text-[10px] text-primary uppercase tracking-[0.2em]">404</p>
+        <p className="text-primary text-xs">404</p>
         <h1 className="mt-2 font-semibold text-2xl">This page doesn&apos;t exist</h1>
         <p className="mt-3 text-muted-foreground text-sm leading-6">
           The link may be mistyped, or the page may have moved. Your artworks and progress are still in this browser.

@@ -12,7 +12,7 @@ export function AchievementSummary({ action, achievements, failed, unlockedIds }
   const unlockedCount = unlockedIds ? achievements.filter(({ id }) => unlockedIds.has(id)).length : undefined;
 
   function renderLabel() {
-    return failed ? null : <p className="text-[10px] text-primary uppercase tracking-[0.2em]">Achievements</p>;
+    return failed ? null : <p className="text-primary text-xs">Achievements</p>;
   }
 
   function renderTitle() {

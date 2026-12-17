@@ -20,7 +20,7 @@ export function ArtworkLoadError({ detail, onRetry, puzzle }: ArtworkLoadErrorPr
   return (
     <main className="grid h-svh place-items-center p-5 text-foreground">
       <div className="max-w-sm text-center" role="alert">
-        {puzzle ? <p className="text-[10px] text-muted-foreground uppercase tracking-[0.2em]">{puzzle.name}</p> : null}
+        {puzzle ? <p className="text-muted-foreground text-xs">{puzzle.name}</p> : null}
         <h1 className="mt-2 font-semibold text-lg">Couldn&apos;t load this artwork</h1>
         <p className="mt-2 text-muted-foreground text-sm">{detail ?? "Your stored progress couldn't be opened."}</p>
         <button

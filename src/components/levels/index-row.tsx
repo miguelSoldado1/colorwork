@@ -16,10 +16,7 @@ interface IndexColumnHeaderProps {
 
 export function IndexColumnHeader({ counted, label }: IndexColumnHeaderProps) {
   return (
-    <div
-      aria-hidden
-      className={`${INDEX_COLUMNS} bg-card/40 py-3 text-[10px] text-muted-foreground uppercase tracking-[0.2em]`}
-    >
+    <div aria-hidden className={`${INDEX_COLUMNS} bg-card/40 py-3 text-muted-foreground text-xs`}>
       <span>{label}</span>
       <span />
       <span>{counted ? "Play" : ""}</span>

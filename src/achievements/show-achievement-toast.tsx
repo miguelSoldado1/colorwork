@@ -72,7 +72,7 @@ export function showAchievementToast({ description, id: achievementId, name }: A
         <Sparkle height={24} width={24} />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-[10px] text-primary uppercase leading-none tracking-[0.18em]">Achievement unlocked</span>
+        <span className="text-primary text-xs leading-none">Achievement unlocked</span>
         <span className="mt-1.5 font-semibold text-[15px] leading-tight">{name}</span>
         <span className="mt-1 text-muted-foreground text-xs leading-snug">{description}</span>
       </span>

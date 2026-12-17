@@ -11,8 +11,7 @@ export function ImportDialogHeader({ onCancel }: ImportDialogHeaderProps) {
     <div className="shrink-0 border-border border-b px-4 py-3 sm:px-6 sm:py-4">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-[10px] text-muted-foreground uppercase tracking-[0.2em] max-sm:hidden">New artwork</p>
-          <h2 className="text-xl sm:mt-1 sm:text-2xl" id="import-title">
+          <h2 className="text-xl sm:text-2xl" id="import-title">
             Tune your pixel grid
           </h2>
           <p className="text-muted-foreground text-xs" id="import-description">

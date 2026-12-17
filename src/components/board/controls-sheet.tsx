@@ -71,7 +71,7 @@ export function ControlsSheet({ colorCount }: ControlsSheetProps) {
         ref={panelRef}
         role="dialog"
       >
-        <p className="mb-4 text-[10px] text-muted-foreground uppercase tracking-[0.24em]">Controls</p>
+        <p className="mb-4 text-sm">Controls</p>
         <div className="grid grid-cols-[auto_auto] gap-x-10 gap-y-5">
           <div className="flex flex-col gap-5">
             <Group title="Tools">

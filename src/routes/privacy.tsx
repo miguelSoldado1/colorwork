@@ -22,7 +22,7 @@ function PrivacyRoute() {
       <article className="mx-auto max-w-3xl">
         <header className="border-border border-b pb-6 sm:pb-8">
           <AllArtworksLink />
-          <p className="mt-5 text-[10px] text-primary uppercase tracking-[0.2em]">Privacy</p>
+          <p className="mt-5 text-primary text-xs">Privacy</p>
           <h1 className="mt-1 max-w-xl font-semibold text-3xl leading-none sm:text-5xl">
             Your work stays in your browser
           </h1>
@@ -38,16 +38,8 @@ function PrivacyRoute() {
             Where your data goes
           </h2>
           <div className="grid overflow-hidden rounded-xl border border-border sm:grid-cols-2">
-            <DataBoundary
-              detail="Artwork, progress, achievements, and board settings"
-              label="Stays on this device"
-              marker="Local"
-            />
-            <DataBoundary
-              detail="Cookieless events about how you use Colorwork"
-              label="Sent to PostHog"
-              marker="Network"
-            />
+            <DataBoundary detail="Artwork, progress, achievements, and board settings" label="Stays on this device" />
+            <DataBoundary detail="Cookieless events about how you use Colorwork" label="Sent to PostHog" />
           </div>
         </section>
 
@@ -123,14 +115,12 @@ function PrivacyRoute() {
 interface DataBoundaryProps {
   detail: string;
   label: string;
-  marker: string;
 }
 
-function DataBoundary({ detail, label, marker }: DataBoundaryProps) {
+function DataBoundary({ detail, label }: DataBoundaryProps) {
   return (
     <div className="border-border border-t p-5 first:border-t-0 last:border-r-0 sm:border-t-0 sm:border-r sm:p-6">
-      <p className="text-[10px] text-primary uppercase tracking-[0.2em]">{marker}</p>
-      <p className="mt-2 font-semibold text-base">{label}</p>
+      <p className="font-semibold text-base">{label}</p>
       <p className="mt-2 text-muted-foreground text-xs leading-5">{detail}</p>
     </div>
   );

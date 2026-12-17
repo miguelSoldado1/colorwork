@@ -12,7 +12,7 @@ export function LevelsMenuFrame({ children, summary }: LevelsMenuFrameProps) {
     <main className="flex min-h-svh flex-col px-3 pt-5 pb-24 text-foreground sm:px-6 sm:pt-8 lg:pb-8">
       <div className="mx-auto flex w-full min-w-0 max-w-384 flex-1 flex-col gap-6 sm:gap-8">
         <header className="min-w-0 border-border border-b pb-4 sm:pb-6">
-          <p className="text-[10px] text-muted-foreground uppercase tracking-[0.2em]">Colorwork</p>
+          <p className="text-foreground text-xs">Colorwork</p>
           <h1 className="mt-1 font-semibold text-xl leading-none sm:text-2xl">Color pixel art by number</h1>
           <p className="mt-2 max-w-xl text-muted-foreground text-sm">
             A quiet place to color at your own pace. Choose an artwork or bring your own image.
