@@ -18,7 +18,10 @@ export function SelectedToolHint({ tool }: SelectedToolHintProps) {
 
   return (
     <p className="truncate px-1 text-xs sm:flex sm:w-36 sm:flex-col sm:gap-1 sm:whitespace-normal">
-      <span>{name}</span> <span className="text-muted-foreground sm:hidden">·</span>{" "}
+      <span>
+        {name}
+        <span className="sm:hidden">:</span>
+      </span>{" "}
       <span className="text-muted-foreground">{hint}</span>
     </p>
   );

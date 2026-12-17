@@ -228,7 +228,7 @@ export function ImageImportDialog({ onCancel, onConfirm, saveError, source }: Im
                 </label>
               )}
               <p className="mt-auto text-muted-foreground text-xs">
-                {(width * height).toLocaleString()} cells · {source.fileName}
+                {(width * height).toLocaleString()} cells from {source.fileName}
               </p>
             </div>
           </ImportDialogBody>

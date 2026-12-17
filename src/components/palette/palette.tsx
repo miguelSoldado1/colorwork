@@ -17,12 +17,9 @@ export function Palette({ complete, onSelect, puzzle, selectedColor, summary }: 
     <div className="mx-auto w-fit max-w-full">
       <fieldset
         aria-label={`${painted} pixels painted, ${total} pixels total for color ${selectedColor + 1}`}
-        className="mb-1.5 flex min-w-0 items-baseline gap-2 px-2 text-muted-foreground text-xs tabular-nums"
+        className="mb-1.5 flex min-w-0 items-baseline gap-1 px-2 text-muted-foreground text-xs tabular-nums"
       >
-        <span className="shrink-0 text-foreground">Color {selectedColor + 1}</span>
-        <span aria-hidden className="text-muted-foreground/35">
-          ·
-        </span>
+        <span className="shrink-0 text-foreground">Color {selectedColor + 1}:</span>
         <span className="truncate">
           {painted.toLocaleString()} of {total.toLocaleString()} filled
         </span>
