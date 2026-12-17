@@ -120,7 +120,7 @@ test.describe("coloring board", () => {
     await expect(preview.getByRole("button", { name: "Download artwork" })).toHaveCount(0);
 
     await page.getByRole("link", { exact: true, name: "Achievements" }).click();
-    await expect(page.getByRole("heading", { name: "3 of 9 unlocked" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "3 of 11 unlocked" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "First finish" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Custom finish" })).toBeVisible();
 
@@ -140,7 +140,7 @@ test.describe("coloring board", () => {
     await expect(toast).toBeVisible();
     await toast.click();
     await expect(page).toHaveURL("/achievements#achievement-first-import");
-    await expect(page.getByRole("heading", { name: "1 of 9 unlocked" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "1 of 11 unlocked" })).toBeVisible();
     await expect(page.locator("#achievement-first-import").getByRole("link")).toHaveCount(0);
   });
 
@@ -523,7 +523,7 @@ test.describe("coloring board", () => {
     await restoredPreview.getByRole("button", { name: "Yes, clear it" }).click();
     await expect(restoredPreview.getByRole("button", { name: "Start over" })).toBeDisabled();
     const ribbitRow = page.getByRole("listitem").filter({ has: page.getByRole("button", { name: RIBBIT_BUTTON }) });
-    await expect(ribbitRow).toContainText("0 | 12,544");
+    await expect(ribbitRow).toContainText("0 / 12,544");
   });
 
   test("refreshes menu progress when another tab saves", async ({ page }) => {

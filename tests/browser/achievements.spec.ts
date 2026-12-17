@@ -37,7 +37,7 @@ for (const width of [390, 1280]) {
         cards.map((card) => ({ height: card.getBoundingClientRect().height, y: card.getBoundingClientRect().y }))
       );
     await blocker.close();
-    await expect(page.getByRole("heading", { name: "1 of 9 unlocked" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "1 of 11 unlocked" })).toBeVisible();
     const after = await page
       .getByRole("list")
       .getByRole("listitem")
@@ -74,5 +74,5 @@ test("opens a linked achievement and respects reduced motion", async ({ page }) 
 test("opens achievements from the footer", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { exact: true, name: "Achievements" }).click();
-  await expect(page.getByRole("heading", { name: "0 of 9 unlocked" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "0 of 11 unlocked" })).toBeVisible();
 });
