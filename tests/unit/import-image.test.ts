@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { DEFAULT_IMAGE_CROP } from "../../src/image-import/image-crop";
+import { DEFAULT_IMAGE_CROP } from "@/image-import/image-crop";
 import {
   createImportedPuzzleId,
   DEFAULT_IMPORT_CELL_COUNT,
@@ -14,7 +14,7 @@ import {
   isSupportedImageFile,
   MAX_SOURCE_PIXEL_COUNT,
   planImportCrop,
-} from "../../src/image-import/import-image";
+} from "@/image-import/import-image";
 
 describe("getRecommendedGridSize", () => {
   it("uses the full cell budget while preserving the source aspect ratio", () => {

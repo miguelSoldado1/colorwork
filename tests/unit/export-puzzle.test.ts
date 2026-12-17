@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createPuzzleModuleSource, createSimplifiedPuzzleId } from "../../src/coloring/export-puzzle";
+import { createPuzzleModuleSource, createSimplifiedPuzzleId } from "@/coloring/export-puzzle";
 
 describe("createSimplifiedPuzzleId", () => {
   it("falls back when the name has no usable characters", () => {

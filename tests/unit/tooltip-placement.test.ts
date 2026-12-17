@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { placeTooltip } from "../../src/components/ui/tooltip";
+import { placeTooltip } from "@/components/ui/tooltip";
 
 const VIEWPORT = { height: 800, width: 1280 };
 const TIP = { height: 30, width: 130 };

@@ -1,13 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createPuzzleProgress } from "../../src/coloring/progress";
-import {
-  createProgressSaveController,
-  loadPuzzleProgress,
-  savePuzzleProgress,
-} from "../../src/coloring/progress-storage";
-import type { ProgressRepository } from "../../src/coloring/progress-storage";
-import type { PuzzleDefinition } from "../../src/coloring/types";
-import type { StoredProgressV1 } from "../../src/storage/colorwork-database";
+import { createPuzzleProgress } from "@/coloring/progress";
+import { createProgressSaveController, loadPuzzleProgress, savePuzzleProgress } from "@/coloring/progress-storage";
+import type { ProgressRepository } from "@/coloring/progress-storage";
+import type { PuzzleDefinition } from "@/coloring/types";
+import type { StoredProgressV1 } from "@/storage/colorwork-database";
 
 const puzzle = {
   height: 2,

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { fitOverview } from "../../src/components/board/board-overview";
+import { fitOverview } from "@/components/board/board-overview";
 
 it.each([
   { expected: { height: 16, width: 160 }, height: 64, name: "wide", width: 640 },

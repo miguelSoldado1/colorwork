@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { renderLevelPreview } from "../../src/levels/render-level-preview";
-import type { PuzzleDefinition } from "../../src/coloring/types";
+import { renderLevelPreview } from "@/levels/render-level-preview";
+import type { PuzzleDefinition } from "@/coloring/types";
 
 afterEach(() => {
   vi.unstubAllGlobals();

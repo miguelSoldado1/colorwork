@@ -5,8 +5,8 @@ import {
   createProgressSummary,
   createPuzzleProgress,
   UNPAINTED_PIXEL,
-} from "../../src/coloring/progress";
-import type { PuzzleDefinition } from "../../src/coloring/types";
+} from "@/coloring/progress";
+import type { PuzzleDefinition } from "@/coloring/types";
 
 const smallPuzzle = {
   height: 2,

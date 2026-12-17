@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createNumberGlyphAtlas, numberGlyphScale } from "../../src/coloring/number-glyphs";
+import { createNumberGlyphAtlas, numberGlyphScale } from "@/coloring/number-glyphs";
 
 interface PaintedPixel {
   color: string;

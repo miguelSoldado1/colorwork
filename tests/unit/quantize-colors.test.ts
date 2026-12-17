@@ -4,7 +4,7 @@ import {
   createIndexedPixelData,
   MAX_PALETTE_SIZE,
   suggestPaletteSize,
-} from "../../src/image-import/quantize-colors";
+} from "@/image-import/quantize-colors";
 
 const HEX_COLOR_PATTERN = /^#[\da-f]{6}$/;
 const SKEWED_COLORS: ColorCount[] = [

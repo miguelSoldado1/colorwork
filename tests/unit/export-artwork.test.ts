@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createArtworkExportSize } from "../../src/coloring/export-artwork";
+import { createArtworkExportSize } from "@/coloring/export-artwork";
 
 describe("createArtworkExportSize", () => {
   it("scales small artwork to a useful long side with whole pixels", () => {

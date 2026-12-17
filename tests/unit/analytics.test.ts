@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { PuzzleDefinition } from "../../src/coloring/types";
+import type { PuzzleDefinition } from "@/coloring/types";
 
 const posthogMocks = vi.hoisted(() => ({ capture: vi.fn(), init: vi.fn() }));
 vi.mock("posthog-js/dist/module.no-external", () => ({ default: posthogMocks }));
@@ -24,7 +24,7 @@ describe("import events", () => {
     vi.stubEnv("VITE_POSTHOG_PROJECT_TOKEN", "test-token");
     vi.stubEnv("VITE_POSTHOG_HOST", "https://analytics.example.test");
     vi.resetModules();
-    const analytics = await import("../../src/analytics/posthog");
+    const analytics = await import("@/analytics/posthog");
     const speckled = { ...puzzle, targetPixels: new Uint8Array([0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]) };
 
     analytics.trackCustomArtworkImported({
@@ -56,7 +56,7 @@ describe("development", () => {
     vi.stubEnv("VITE_POSTHOG_PROJECT_TOKEN", "test-token");
     vi.stubEnv("VITE_POSTHOG_HOST", "https://analytics.example.test");
     vi.resetModules();
-    const analytics = await import("../../src/analytics/posthog");
+    const analytics = await import("@/analytics/posthog");
     analytics.trackAchievementUnlocked("first-import");
     await vi.dynamicImportSettled();
     expect(posthogMocks.capture).not.toHaveBeenCalled();
@@ -69,7 +69,7 @@ describe("progress milestone events", () => {
     vi.stubEnv("VITE_POSTHOG_PROJECT_TOKEN", "test-token");
     vi.stubEnv("VITE_POSTHOG_HOST", "https://analytics.example.test");
     vi.resetModules();
-    const analytics = await import("../../src/analytics/posthog");
+    const analytics = await import("@/analytics/posthog");
     const milestoneUpdate = { puzzle, source: "catalog", totalCells: 16 } as const;
 
     analytics.trackProgressMilestones({ ...milestoneUpdate, paintedCells: 3, previousPaintedCells: 0 });

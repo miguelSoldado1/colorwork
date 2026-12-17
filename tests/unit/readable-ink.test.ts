@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { DARK_INK, LIGHT_INK, readableInk } from "../../src/coloring/readable-ink";
+import { DARK_INK, LIGHT_INK, readableInk } from "@/coloring/readable-ink";
 
 it.each([
   { expected: LIGHT_INK, name: "near-black", swatch: "#000000" },

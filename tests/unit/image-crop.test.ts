@@ -6,7 +6,7 @@ import {
   getImageCropRect,
   moveImageCrop,
   zoomImageCrop,
-} from "../../src/image-import/image-crop";
+} from "@/image-import/image-crop";
 
 describe("image crop geometry", () => {
   it("centers the largest crop matching the output ratio", () => {

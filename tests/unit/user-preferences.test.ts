@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loadUserPreferences, saveUserPreferences } from "../../src/user-preferences";
+import { loadUserPreferences, saveUserPreferences } from "@/user-preferences";
 
 class MemoryStorage {
   readonly values = new Map<string, string>();
