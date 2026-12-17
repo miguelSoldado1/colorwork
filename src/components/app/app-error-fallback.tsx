@@ -9,6 +9,12 @@ export function AppErrorFallback() {
         <Button className="mt-6" onClick={() => window.location.reload()} variant="primary">
           Reload Colorwork
         </Button>
+        <a
+          className="mx-auto mt-2 flex min-h-11 w-fit items-center rounded px-2 text-muted-foreground text-sm transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
+          href="/"
+        >
+          All artworks
+        </a>
       </div>
     </main>
   );
