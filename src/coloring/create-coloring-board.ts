@@ -1,4 +1,4 @@
-import { createNumberGlyphAtlas, numberGlyphScale } from "./number-glyphs";
+import { createNumberGlyphAtlas, numberGlyphAlpha, numberGlyphScale } from "./number-glyphs";
 import { getCanvasContext, mutedTargetGray, parseHexColor, writePaintedPixel } from "./pixel-raster";
 import { countTargetPixelsByColor, createProgressSummary, UNPAINTED_PIXEL } from "./progress";
 import type { ColoringTool, ProgressSummary, PuzzleDefinition, PuzzleProgress } from "./types";
@@ -526,7 +526,9 @@ export function createColoringBoard({
     }
 
     const { endX, endY, startX, startY } = getVisibleCells();
-    const scale = numberGlyphScale(cellSize, maximumNumberSpriteWidth, numberGlyphAtlas.sprites[0].height);
+    const spriteHeight = numberGlyphAtlas.sprites[0].height;
+    const scale = numberGlyphScale(cellSize, maximumNumberSpriteWidth, spriteHeight);
+    context.globalAlpha = numberGlyphAlpha(cellSize, maximumNumberSpriteWidth, spriteHeight);
     for (let row = startY; row < endY; row += 1) {
       for (let column = startX; column < endX; column += 1) {
         const index = row * puzzle.width + column;
@@ -550,6 +552,8 @@ export function createColoringBoard({
         );
       }
     }
+
+    context.globalAlpha = 1;
   }
 
   function drawKeyboardCursor() {

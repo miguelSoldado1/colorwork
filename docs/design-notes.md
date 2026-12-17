@@ -86,7 +86,7 @@ Imported artwork gets a PNG download on both the board and the menu preview, dis
 
 An unpainted board shows the grayscale target at low opacity (`mutedTargetGray`, shared with the minimap) with a translucent wash over the selected color. The guide fades as the board fills so the last few unpainted cells stay easy to spot.
 
-Numbers are off by default because they make a full board noisy. When turned on, they stay visible at every zoom level with their scale floored to whole pixels, never below 1. Numbers and the missing-cell highlight are independent toggles.
+Numbers are off by default because they make a full board noisy. When turned on, they stay visible at every zoom level with their scale floored to whole pixels, never below 1, and fade as cells get tighter. Numbers and the missing-cell highlight are independent toggles.
 
 Pencil strokes stop at the Canvas edge and never bridge a gap while the pointer is outside. Bucket fill only reaches cells inside the visible rectangle captured when the fill starts. The zoom tools use fixed steps centered on the cursor. Scroll and trackpad pinch zoom smoothly around the cursor instead of scrolling the page or zooming the browser. Pan is its own tool, and middle-click picks a cell's target color without painting or switching tools.
 

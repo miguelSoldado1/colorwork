@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createNumberGlyphAtlas, numberGlyphScale } from "@/coloring/number-glyphs";
+import { createNumberGlyphAtlas, numberGlyphAlpha, numberGlyphScale } from "@/coloring/number-glyphs";
 
 interface PaintedPixel {
   color: string;
@@ -50,6 +50,22 @@ describe("numberGlyphScale", () => {
       expect(Number.isInteger(scale)).toBe(true);
       expect(scale).toBeGreaterThanOrEqual(1);
     }
+  });
+});
+
+describe("numberGlyphAlpha", () => {
+  it("keeps labels at full strength when cells leave room around them", () => {
+    expect(numberGlyphAlpha(14, 7, 5)).toBe(1);
+    expect(numberGlyphAlpha(40, 7, 5)).toBe(1);
+  });
+
+  it("fades labels as cells get tight without hiding them", () => {
+    const tight = numberGlyphAlpha(10, 7, 5);
+    const overlapping = numberGlyphAlpha(2, 7, 5);
+
+    expect(tight).toBeLessThan(1);
+    expect(overlapping).toBeLessThan(tight);
+    expect(overlapping).toBeGreaterThan(0);
   });
 });
 

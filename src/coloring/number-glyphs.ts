@@ -3,6 +3,10 @@ const GLYPH_HEIGHT = 5;
 const GLYPH_GAP = 1;
 const ATLAS_GAP = 1;
 
+const ROOMY_CELL_RATIO = 2;
+const CROWDED_CELL_RATIO = 1;
+const CROWDED_ALPHA = 0.15;
+
 const DIGIT_GLYPHS = Object.freeze([
   Object.freeze(["111", "101", "101", "101", "111"]),
   Object.freeze(["010", "110", "010", "010", "111"]),
@@ -67,6 +71,13 @@ export function createNumberGlyphAtlas(labelCount: number, colors: NumberGlyphCo
 // Whole-pixel steps, never below 1: an unsmoothed fractional downscale drops glyph rows entirely.
 export function numberGlyphScale(cellSize: number, spriteWidth: number, spriteHeight: number) {
   return Math.max(1, Math.floor(Math.min((cellSize * 0.5) / spriteWidth, (cellSize * 0.44) / spriteHeight)));
+}
+
+export function numberGlyphAlpha(cellSize: number, spriteWidth: number, spriteHeight: number) {
+  const cellRatio = cellSize / Math.max(spriteWidth, spriteHeight);
+  const room = (cellRatio - CROWDED_CELL_RATIO) / (ROOMY_CELL_RATIO - CROWDED_CELL_RATIO);
+
+  return CROWDED_ALPHA + (1 - CROWDED_ALPHA) * Math.min(1, Math.max(0, room));
 }
 
 function getLabelWidth(label: string) {
