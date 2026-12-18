@@ -1,11 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { ResetProgressControl } from "@/components/debug/reset-progress-control";
 import { ArtworkPreviewPanel } from "@/components/levels/artwork-preview-panel";
 import { CatalogMenu } from "@/components/levels/catalog-menu";
 import { ImportedMenu } from "@/components/levels/imported-menu";
 import { LevelsMenuFrame, LevelsMenuLoadError, LevelsMenuLoading } from "@/components/levels/levels-menu-frame";
 import { MobileArtworkAction } from "@/components/levels/mobile-artwork-action";
+import { isDebugMode } from "@/debug/debug-mode";
 import { loadLastPaintedArtworkId } from "@/levels/last-painted-artwork";
 import { artworkDescriptionsQueryOptions } from "@/query/artwork-queries";
 import { usePageMetadata } from "@/seo/use-page-metadata";
@@ -50,6 +52,7 @@ function IndexRoute() {
 
   return (
     <LevelsMenuFrame summary={pending ? "Your local artwork collection" : summarizeCatalog(levelsQuery.data)}>
+      {isDebugMode ? <ResetProgressControl /> : null}
       <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-8">
         <div className="flex min-w-0 flex-col gap-6">
           <CatalogMenu levels={catalog} onSelect={setPreviewId} pending={pending} selectedId={preview?.puzzle.id} />

@@ -55,6 +55,11 @@ export async function deleteImportedPuzzle(id: string, repository: ArtworkReposi
   await repository.delete(id);
 }
 
+export async function clearImportedPuzzles() {
+  const database = await getColorworkDatabase();
+  await database.clear("artworks");
+}
+
 export async function renameImportedPuzzle(
   id: string,
   name: string,

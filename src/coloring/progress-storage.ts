@@ -87,6 +87,15 @@ export async function clearPuzzleProgress(
   notifyProgressChanged(puzzle.id);
 }
 
+export async function clearAllPuzzleProgress() {
+  const database = await getColorworkDatabase();
+  const artworkIds = await database.getAllKeys("progress");
+  await database.clear("progress");
+  for (const artworkId of artworkIds) {
+    notifyProgressChanged(artworkId);
+  }
+}
+
 export function subscribeToStoredProgress(onChange: (artworkId: string) => void) {
   if (typeof window === "undefined") {
     return () => undefined;
