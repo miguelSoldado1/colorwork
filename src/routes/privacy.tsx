@@ -30,7 +30,7 @@ function PrivacyRoute() {
             No accounts, no cloud sync, and no cookies. Here&apos;s what Colorwork keeps on your device and what it
             sends for analytics.
           </p>
-          <p className="mt-3 text-muted-foreground text-xs">Last updated: December 17, 2026</p>
+          <p className="mt-3 text-muted-foreground text-xs">Last updated: December 18, 2026</p>
         </header>
 
         <section aria-labelledby="data-boundary-heading" className="py-7 sm:py-10">
@@ -91,6 +91,10 @@ function PrivacyRoute() {
               PostHog also records page views and page leaves. Those can include the page URL, the site you came from,
               campaign parameters, and your browser, operating system, and device. Person profiles, autocapture, dead
               clicks, heatmaps, performance capture, session recording, surveys, and feature flags are all off.
+            </p>
+            <p>
+              If Colorwork crashes, it sends the error message and the code location where it happened, along with the
+              page URL.
             </p>
             <p>PostHog never gets image data, pixels, or colors from your imports.</p>
             <a

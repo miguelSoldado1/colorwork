@@ -191,6 +191,11 @@ export function trackAchievementUnlocked(achievementId: string) {
   capture("achievement_unlocked", { achievement_id: achievementId });
 }
 
+export async function trackCrash(error: unknown) {
+  const client = await getClient();
+  client?.captureException(error);
+}
+
 function capture(event: AnalyticsEvent, properties: EventProperties) {
   getClient()
     .then((client) => {

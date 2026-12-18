@@ -1,6 +1,16 @@
+import { useEffect } from "react";
+import { trackCrash } from "@/analytics/posthog";
 import { Button } from "@/components/ui/button";
 
-export function AppErrorFallback() {
+interface AppErrorFallbackProps {
+  error: unknown;
+}
+
+export function AppErrorFallback({ error }: AppErrorFallbackProps) {
+  useEffect(() => {
+    trackCrash(error).catch(() => undefined);
+  }, [error]);
+
   return (
     <main className="grid min-h-svh place-items-center bg-background p-6 text-foreground">
       <div className="max-w-md text-center">
