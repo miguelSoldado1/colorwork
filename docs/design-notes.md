@@ -8,7 +8,7 @@ Colorwork has two main views, the artwork menu at `/` and the coloring board at 
 
 The interface stays near-colorless warm graphite so the artwork owns every saturated pixel. Muted sage is the only accent, reserved for selection, progress, and focus.
 
-Completion text always uses painted and total cell counts, never a rounded percentage. On a large board, `100%` can show up while cells are still unpainted. Progress bars can use percentages because they only show proportion.
+Completion text uses painted and total cell counts. The board header on phones shows a percentage rounded down, so `100%` shows only when every cell is painted. Progress bars can use percentages because they only show proportion.
 
 ### Icons
 

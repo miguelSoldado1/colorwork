@@ -52,7 +52,7 @@ Read [docs/design-notes.md](docs/design-notes.md) before changing product behavi
 - `/`, `/achievements`, `/photo-to-pixel-art`, `/privacy` and catalog `/play` pages are prerendered at build time, so their first render can't read storage or the window.
 - Keep artwork selection on the menu in client state; selecting a row must not change the URL.
 - Always select an artwork when the catalog is nonempty. Do not add a no-selection state or close button to the preview.
-- Use completed-cell counts in text. Percentages are allowed only for proportional meters.
+- Use completed-cell counts in text. Percentages are allowed for proportional meters, and in text only when rounded down.
 - Read the catalog once per mount and again after relevant storage changes, not once per render.
 
 ## Tests

@@ -6,6 +6,7 @@ interface ProgressDisplayProps {
 
 export function ProgressDisplay({ summary }: ProgressDisplayProps) {
   const ratio = summary.totalPixels === 0 ? 0 : summary.paintedCount / summary.totalPixels;
+  const percent = summary.totalPixels === 0 ? 0 : Math.floor((summary.paintedCount * 100) / summary.totalPixels);
   const paintedCount = summary.paintedCount.toLocaleString();
   const totalPixels = summary.totalPixels.toLocaleString();
 
@@ -20,7 +21,7 @@ export function ProgressDisplay({ summary }: ProgressDisplayProps) {
           style={{ width: `${ratio * 100}%` }}
         />
       </div>
-      <span className="shrink-0 text-muted-foreground text-xs tabular-nums sm:hidden">{Math.round(ratio * 100)}%</span>
+      <span className="shrink-0 text-muted-foreground text-xs tabular-nums sm:hidden">{percent}%</span>
       <span className="hidden shrink-0 text-muted-foreground text-sm tabular-nums sm:inline">
         {paintedCount} / {totalPixels}
       </span>
