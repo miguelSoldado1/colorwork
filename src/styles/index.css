@@ -250,7 +250,7 @@
  * Not a @utility: Sonner injects its own unlayered stylesheet, and unlayered rules outrank anything
  * in Tailwind's layers at any specificity. The focus ring has to sit out here to survive its outline: 0.
  */
-.achievement-toast {
+.link-toast {
   &:has(a:hover) {
     border-color: color-mix(in oklab, var(--color-primary) 35%, transparent);
   }

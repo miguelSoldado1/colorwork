@@ -2,15 +2,14 @@ import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import ArrowLeft from "@/assets/icons/arrow-left.svg?react";
 import { AchievementIcon } from "@/components/achievements/achievement-icon";
+import { toastLinkProps } from "@/components/ui/toast-link-props";
 import { tryCatch } from "@/try-catch";
 import { runAchievementCheck } from "./run-achievement-check";
-import type { CSSProperties, MouseEvent } from "react";
+import type { CSSProperties } from "react";
 import type { AchievementDefinition } from "./achievement-catalog";
 import type { AchievementCheck } from "./run-achievement-check";
 
 const DURATION = 6000;
-
-const TAP_SLOP = 8;
 
 export function checkAndShowAchievementUnlocks(check: AchievementCheck) {
   tryCatch(showAchievementUnlocks(check)).then((result) => {
@@ -29,37 +28,13 @@ async function showAchievementUnlocks(check: AchievementCheck) {
 }
 
 export function showAchievementToast({ criteria, description, id: achievementId, name }: AchievementDefinition) {
-  let pressOrigin: { x: number; y: number } | null = null;
-
-  function followLink(event: MouseEvent<HTMLAnchorElement>) {
-    const dragged =
-      event.detail !== 0 &&
-      pressOrigin !== null &&
-      Math.hypot(event.clientX - pressOrigin.x, event.clientY - pressOrigin.y) > TAP_SLOP;
-
-    pressOrigin = null;
-
-    // A swipe ends in a click too, and a dismissed toast should not also navigate.
-    if (dragged) {
-      event.preventDefault();
-      return;
-    }
-
-    toast.dismiss(id);
-  }
-
   const id = toast(
     <Link
       className="group flex min-w-0 select-none items-start gap-3 after:absolute after:inset-0 focus-visible:outline-none"
-      // A native link drag would preempt Sonner's swipe, so the card stays draggable only by Sonner.
-      draggable={false}
       hash={`achievement-${achievementId}`}
       hashScrollIntoView={false}
-      onClick={followLink}
-      onPointerDown={(event) => {
-        pressOrigin = { x: event.clientX, y: event.clientY };
-      }}
       to="/achievements"
+      {...toastLinkProps(() => id)}
     >
       <span className="grid size-10 shrink-0 place-items-center rounded-sm border border-primary/35 bg-primary/12 text-primary">
         <AchievementIcon metric={criteria.metric} />
@@ -81,7 +56,7 @@ export function showAchievementToast({ criteria, description, id: achievementId,
       />
     </Link>,
     {
-      className: "achievement-toast",
+      className: "link-toast",
       duration: DURATION,
       style: { "--achievement-toast-duration": `${DURATION}ms` } as CSSProperties,
     }
