@@ -3,7 +3,7 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, extname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { generateSW } from "workbox-build";
-import { renderSocialImage, type SocialImageArtwork } from "./social-image";
+import { renderSocialImage, type SocialImageArtwork } from "./social-image.ts";
 import type { Plugin } from "vite";
 
 const SERVER_ENTRY = "src/entry-server.tsx";

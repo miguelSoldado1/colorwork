@@ -4,10 +4,10 @@ import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
 import svgr from "vite-plugin-svgr";
-import { debugFillPlugin } from "./scripts/vite/debug-fill-plugin";
-import { prerenderPlugin } from "./scripts/vite/prerender-plugin";
-import { resolveSiteUrl } from "./scripts/vite/site-url";
-import { sitemapPlugin } from "./scripts/vite/sitemap-plugin";
+import { debugFillPlugin } from "./scripts/vite/debug-fill-plugin.ts";
+import { prerenderPlugin } from "./scripts/vite/prerender-plugin.ts";
+import { resolveSiteUrl } from "./scripts/vite/site-url.ts";
+import { sitemapPlugin } from "./scripts/vite/sitemap-plugin.ts";
 
 export default defineConfig(({ mode }) => {
   const fileEnv = loadEnv(mode, process.cwd(), "VITE_");
