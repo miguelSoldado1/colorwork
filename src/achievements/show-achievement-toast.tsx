@@ -11,12 +11,11 @@ import type { AchievementCheck } from "./run-achievement-check";
 
 const DURATION = 6000;
 
-export function checkAndShowAchievementUnlocks(check: AchievementCheck) {
-  tryCatch(showAchievementUnlocks(check)).then((result) => {
-    if (result.error) {
-      console.error("[achievements] Achievement toasts could not be shown.", result.error);
-    }
-  });
+export async function checkAndShowAchievementUnlocks(check: AchievementCheck) {
+  const result = await tryCatch(showAchievementUnlocks(check));
+  if (result.error) {
+    console.error("[achievements] Achievement toasts could not be shown.", result.error);
+  }
 }
 
 async function showAchievementUnlocks(check: AchievementCheck) {

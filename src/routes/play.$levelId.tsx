@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { reconcileAchievements } from "@/achievements/process-achievements";
 import { checkAndShowAchievementUnlocks } from "@/achievements/show-achievement-toast";
 import {
@@ -23,6 +24,7 @@ import { BoardHeader, BoardHeading, BoardShell, BoardTitle, BoardTitleRow } from
 import { ColoringBoard } from "@/components/board/coloring-board";
 import { ControlsSheet } from "@/components/board/controls-sheet";
 import { DownloadArtworkButton } from "@/components/board/download-artwork-button";
+import { NEXT_ARTWORK_TOAST_ID, showNextArtworkToast } from "@/components/board/next-artwork-toast";
 import { Palette } from "@/components/board/palette";
 import { ProgressDisplay } from "@/components/board/progress-display";
 import { RenameArtworkTitle } from "@/components/board/rename-artwork-title";
@@ -37,6 +39,7 @@ import { useSpaceHeld } from "@/keyboard/use-space-held";
 import { renameImportedPuzzle } from "@/levels/imported-levels";
 import { saveLastPaintedArtworkId } from "@/levels/last-painted-artwork";
 import { findLevel, LEVELS } from "@/levels/level-catalog";
+import { findNextArtwork } from "@/levels/next-artwork";
 import {
   artworkDefinitionQueryOptions,
   artworkDescriptionsQueryOptions,
@@ -168,6 +171,7 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
     routeLeftRef.current = false;
     return () => {
       routeLeftRef.current = true;
+      toast.dismiss(NEXT_ARTWORK_TOAST_ID);
       const nextName = persistedArtworkNameRef.current;
       if (nextName === puzzle.name) {
         return;
@@ -258,9 +262,7 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
       if (nextComplete) {
         navigator.vibrate?.(PUZZLE_FINISHED_VIBRATION);
         trackPuzzleCompleted(puzzle, artworkSource);
-        checkAndShowAchievementUnlocks(() =>
-          reconcilePuzzleCompletionAchievements(queryClient, { artworkId: puzzle.id, source: artworkSource })
-        );
+        showCompletionToasts();
       }
     }
 
@@ -269,6 +271,19 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
     }
 
     setSummary(nextSummary);
+  }
+
+  async function showCompletionToasts() {
+    await checkAndShowAchievementUnlocks(() =>
+      reconcilePuzzleCompletionAchievements(queryClient, { artworkId: puzzle.id, source: artworkSource })
+    );
+
+    const levels = await queryClient.fetchQuery({ ...artworkDescriptionsQueryOptions(), staleTime: 0 });
+    const next = findNextArtwork(levels, puzzle.id);
+    const boardStillComplete = completedRef.current && !routeLeftRef.current;
+    if (next && boardStillComplete) {
+      showNextArtworkToast(next);
+    }
   }
 
   function updateBoardProgress(nextSummary: ProgressSummary) {
@@ -326,6 +341,7 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
       const emptySummary = createProgressSummary(puzzle, emptyProgress);
       paintedByColorRef.current = emptySummary.paintedByColor;
       setCelebrateCompletion(false);
+      toast.dismiss(NEXT_ARTWORK_TOAST_ID);
       setProgress(emptyProgress);
       setSummary(emptySummary);
       setResetVersion((version) => version + 1);

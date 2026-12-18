@@ -116,6 +116,8 @@ Finished swatches dim so remaining colors stand out. Once every color is done, n
 
 Completion is the one colorful moment in the chrome. Confetti particles pull their colors from the artwork's palette and launch outward from the board edge so the finished artwork stays uncovered.
 
+When a catalog board finishes, an "Up next" toast offers the next unfinished piece later in the catalog. It sits above any achievement toasts and has no timer, because a prompt that fades while someone admires the finished art is easy to miss. It closes when swiped away or when the player leaves the board.
+
 ## Achievements
 
 Awards stay earned even if the player later deletes imported artwork.
