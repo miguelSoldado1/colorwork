@@ -22,7 +22,7 @@ Icons render at 24 pixels in controls and 12 pixels beside small text. At other 
 
 The menu pairs a dense table with `ArtworkPreviewPanel`. The table holds titles and progress; the panel holds the preview, grid size, and palette. Neither side repeats what the other shows better.
 
-Selection lives in client state and never touches the URL. The menu opens on the unfinished artwork the player last painted, built-in or imported, so returning players land on "Keep painting" without hunting. Only painting counts. Opening a board to look around won't bump the piece actually in progress. If that artwork was finished or deleted, selection falls back to the first catalog entry. Something is always selected, so the preview column never needs an empty state or a close button.
+Selection lives in client state and never touches the URL. The menu opens on the unfinished artwork the player last painted, built-in or imported, so returning players land on "Keep painting" without hunting. Only painting counts. Opening a board to look around won't bump the piece actually in progress. If that artwork was finished or deleted, selection falls back to the first unfinished artwork. Something is always selected, so the preview column never needs an empty state or a close button.
 
 Selecting a row and opening the board are separate controls. Each row has its own `Play` link carrying the artwork's name in visually hidden text so screen readers and search crawlers don't see a stack of identical "Play" links.
 

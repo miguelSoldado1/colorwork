@@ -41,8 +41,10 @@ function IndexRoute() {
 
   const pending = levelsQuery.isPlaceholderData;
   const selectedLevel = levelsQuery.data.find((level) => level.puzzle.id === previewId);
-  const unfinishedLastPainted = levelsQuery.data.find((level) => level.puzzle.id === lastPaintedId && !level.finished);
-  const preview = pending ? undefined : (selectedLevel ?? unfinishedLastPainted ?? levelsQuery.data[0]);
+  const unfinished = levelsQuery.data.filter((level) => !level.finished);
+  const defaultLevel =
+    unfinished.find((level) => level.puzzle.id === lastPaintedId) ?? unfinished[0] ?? levelsQuery.data[0];
+  const preview = pending ? undefined : (selectedLevel ?? defaultLevel);
   const catalog = levelsQuery.data.filter((level) => level.source === "catalog");
   const imported = levelsQuery.data.filter((level) => level.source === "imported");
 
