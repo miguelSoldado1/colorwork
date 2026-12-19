@@ -314,7 +314,7 @@ export function createProgressSaveController({
     }
 
     function flushBeforeLeaving() {
-      startFlush(false, false);
+      startFlush(true);
     }
 
     document.addEventListener("visibilitychange", flushWhenHidden);
