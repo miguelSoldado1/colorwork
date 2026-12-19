@@ -344,6 +344,7 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
       toast.dismiss(NEXT_ARTWORK_TOAST_ID);
       setProgress(emptyProgress);
       setSummary(emptySummary);
+      setSelectedColor(0);
       setResetVersion((version) => version + 1);
       resettingRef.current = false;
     } catch (error) {
