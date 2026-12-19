@@ -6,6 +6,7 @@ import { reconcileAchievements } from "@/achievements/process-achievements";
 import { checkAndShowAchievementUnlocks } from "@/achievements/show-achievement-toast";
 import {
   trackArtworkOpened,
+  trackMissingArtworkOpened,
   trackProgressMilestones,
   trackPuzzleCompleted,
   trackPuzzleReset,
@@ -68,6 +69,13 @@ export const prerenderPages = LEVELS.map((level) => ({ ...playMetadata(level, le
 function PlayRoute() {
   const { levelId } = Route.useParams();
   const artworkQuery = useQuery(artworkDefinitionQueryOptions(levelId));
+  const artworkMissing = artworkQuery.data === null;
+
+  useEffect(() => {
+    if (artworkMissing) {
+      trackMissingArtworkOpened(levelId);
+    }
+  }, [artworkMissing, levelId]);
 
   async function retry() {
     await artworkQuery.refetch();

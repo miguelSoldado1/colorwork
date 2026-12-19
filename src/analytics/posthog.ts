@@ -9,6 +9,7 @@ type AnalyticsEvent =
   | "artist_invitation_email_clicked"
   | "artwork_opened"
   | "custom_artwork_imported"
+  | "missing_artwork_opened"
   | "puzzle_completed"
   | "puzzle_milestone_reached"
   | "puzzle_reset"
@@ -98,6 +99,10 @@ export function trackArtworkOpened(props: ArtworkOpened) {
     progress_state: getProgressState(props.paintedCells, props.totalCells),
     total_cells: props.totalCells,
   });
+}
+
+export function trackMissingArtworkOpened(artworkId: string) {
+  capture("missing_artwork_opened", { artwork_id: artworkId });
 }
 
 export function trackArtistInvitation(action: "dismissed" | "email_clicked") {
