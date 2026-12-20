@@ -1,17 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="1000"><metadata><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/"><rdf:Description><dc:creator>RealFaviconGenerator</dc:creator><dc:source>https://realfavicongenerator.net</dc:source></rdf:Description></rdf:RDF></metadata><style>
-    #light-icon {
-      display: inline;
-    }
-    #dark-icon {
-      display: none;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      #light-icon {
-        display: none;
-      }
-      #dark-icon {
-        display: inline;
-      }
-    }
-  </style><g id="light-icon"><svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="1000"><g><g transform="matrix(100,0,0,100,0,0)"><svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="10" height="10" viewBox="0 0 10 10"><image width="10" height="10" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAQAAAAnOwc2AAAAMUlEQVQImY3MsQ0AMAgDwSf77/ypgkBu4oLijAwzEjHZZPPbuJ8Erj0Azpivh9V9E1zOFRfuaul4vwAAAABJRU5ErkJggg=="></image></svg></g></g></svg></g><g id="dark-icon"><svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="1000"><g><g transform="matrix(100,0,0,100,0,0)"><svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="10" height="10" viewBox="0 0 10 10"><image width="10" height="10" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAQAAAAnOwc2AAAANUlEQVQImY3MMQoAMAhD0W/vf+d0kGCwSzOoPCEQkdiRHjYF+wzulfOTQMq+zpn6KmP5PwQXsugv2HkMmvcAAAAASUVORK5CYII="></image></svg></g></g></svg></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <rect width="16" height="16" rx="3.5" fill="#0d0c0a"/>
+  <path fill="#3e3d3a" d="M2.5 2.5h2v2h-2zM11.5 2.5h2v2h-2zM11.5 8.5h2v2h-2zM2.5 11.5h2v2h-2zM8.5 11.5h2v2h-2zM11.5 11.5h2v2h-2z"/>
+  <path fill="#e9e6e0" d="M5.5 2.5h2v2h-2zM8.5 2.5h2v2h-2zM2.5 5.5h2v2h-2zM5.5 5.5h2v2h-2zM8.5 5.5h2v2h-2zM2.5 8.5h2v2h-2zM5.5 8.5h2v2h-2zM5.5 11.5h2v2h-2z"/>
+  <path fill="#7fab8a" d="M11.5 5.5h2v2h-2zM8.5 8.5h2v2h-2z"/>
+</svg>
