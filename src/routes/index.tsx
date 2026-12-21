@@ -67,14 +67,21 @@ function IndexRoute() {
 
 function summarizeCatalog(levels: readonly LevelDescription[]) {
   const finished = levels.filter((level) => level.finished).length;
+  const imported = levels.filter((level) => level.source === "imported").length;
   const started = levels.filter((level) => level.started && !level.finished).length;
   const parts = [`${levels.length} ${levels.length === 1 ? "artwork" : "artworks"}`];
+
+  if (imported > 0) {
+    parts.push(`${imported} yours`);
+  }
 
   if (started > 0) {
     parts.push(`${started} started`);
   }
+
   if (finished > 0) {
     parts.push(`${finished} finished`);
   }
+
   return parts.join(" · ");
 }
