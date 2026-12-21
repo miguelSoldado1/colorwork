@@ -74,6 +74,8 @@ Presets set the crop shape: Original, 1:1, 4:3, 3:2 and 16:9. Rotate flips the c
 
 Pixel art crops snap to whole art pixels, with a whole number of art pixels per cell.
 
+While dragging, the crop center snaps to the picture's center lines when it comes within a few screen pixels, and a hairline guide marks each snapped axis. Arrow keys and zoom do not snap.
+
 ### Names and downloads
 
 Imported names are trimmed, fall back to "Custom puzzle" when empty, and cap at 60 characters. Older stored names over the limit stay untouched until edited.

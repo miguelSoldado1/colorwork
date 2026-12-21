@@ -116,6 +116,39 @@ export function zoomImageCrop({ anchor, crop, output, source, zoom }: ZoomImageC
   );
 }
 
+export interface CenterSnap {
+  x: boolean;
+  y: boolean;
+}
+
+export interface SnapImageCropOptions {
+  crop: ImageCrop;
+  output: CropSize;
+  source: CropSize;
+  tolerance: number;
+}
+
+export function snapImageCropCenter({ crop, output, source, tolerance }: SnapImageCropOptions) {
+  const constrained = constrainImageCrop(crop, source, output);
+  const rect = getImageCropRect(constrained, source, output);
+  const reach = tolerance * rect.width;
+  const canMoveX = rect.width < source.width;
+  const canMoveY = rect.height < source.height;
+  const snapped: CenterSnap = {
+    x: canMoveX && Math.abs(constrained.centerX - 0.5) * source.width <= reach,
+    y: canMoveY && Math.abs(constrained.centerY - 0.5) * source.height <= reach,
+  };
+
+  return {
+    crop: {
+      ...constrained,
+      centerX: snapped.x ? 0.5 : constrained.centerX,
+      centerY: snapped.y ? 0.5 : constrained.centerY,
+    },
+    snapped,
+  };
+}
+
 export function fitCropFrame(content: CropSize, available: CropSize): CropSize {
   const scale = Math.min(available.width / content.width, available.height / content.height);
   return {
