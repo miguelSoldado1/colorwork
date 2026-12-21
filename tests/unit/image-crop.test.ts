@@ -5,6 +5,7 @@ import {
   fitCropFrame,
   getImageCropRect,
   moveImageCrop,
+  snapImageCropCenter,
   zoomImageCrop,
 } from "@/image-import/image-crop";
 
@@ -55,6 +56,28 @@ describe("image crop geometry", () => {
 
     expect({ x: after.x, y: after.y }).toEqual({ x: before.x, y: before.y });
     expect(after).toEqual({ height: 250, width: 250, x: 250, y: 0 });
+  });
+
+  it("snaps each axis to the image center only within the tolerance", () => {
+    expect(
+      snapImageCropCenter({
+        crop: { centerX: 0.504, centerY: 0.52, zoom: 2 },
+        output: { height: 100, width: 100 },
+        source: { height: 500, width: 1000 },
+        tolerance: 0.02,
+      })
+    ).toEqual({ crop: { centerX: 0.5, centerY: 0.52, zoom: 2 }, snapped: { x: true, y: false } });
+  });
+
+  it("does not report a snap on an axis the crop already fills", () => {
+    expect(
+      snapImageCropCenter({
+        crop: DEFAULT_IMAGE_CROP,
+        output: { height: 83, width: 50 },
+        source: { height: 83, width: 50 },
+        tolerance: 0.02,
+      }).snapped
+    ).toEqual({ x: false, y: false });
   });
 
   it("fits wide and tall output frames without changing their ratio", () => {

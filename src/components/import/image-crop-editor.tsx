@@ -1,36 +1,37 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Rotate from "@/assets/icons/rotate.svg?react";
-import { getCanvasContext, readThemeColor } from "@/coloring/pixel-raster";
+import { getStageCropFrame, renderCropPreview } from "@/components/import/crop-stage-render";
 import { Button } from "@/components/ui/button";
 import {
+  type CenterSnap,
   CROP_ASPECT_PRESETS,
-  type CropRect,
   type CropSize,
   constrainImageCrop,
   DEFAULT_IMAGE_CROP,
-  fitCropFrame,
   type ImageCrop,
   isSameAspect,
   MAX_IMAGE_CROP_ZOOM,
   MIN_IMAGE_CROP_ZOOM,
   moveImageCrop,
+  snapImageCropCenter,
   zoomImageCrop,
 } from "@/image-import/image-crop";
 import { getCropCellSize, type ImageImportSource, planImportCrop } from "@/image-import/import-image";
 import type { KeyboardEvent, PointerEvent } from "react";
 
-const FRAME_PADDING = 26;
 const KEYBOARD_STEP = 0.015;
 const FAST_KEYBOARD_STEP = 0.06;
 const KEYBOARD_ZOOM_STEP = 0.08;
 const WHEEL_ZOOM_RATE = 0.0022;
-const MIN_LATTICE_SPACING = 13;
+const CENTER_SNAP_DISTANCE = 6;
+const NO_CENTER_SNAP: CenterSnap = { x: false, y: false };
 // basis-0 stops the canvas's intrinsic size from feeding back into the column height.
 export const IMPORT_STAGE_CLASS =
   "min-h-[clamp(12rem,34svh,26rem)] shrink basis-0 grow overflow-hidden rounded-lg border border-border sm:min-h-56";
 export const IMPORT_STAGE_FOOTER_CLASS = "min-h-11";
 
 interface DragPoint {
+  free: ImageCrop;
   pointerId: number;
   x: number;
   y: number;
@@ -75,6 +76,7 @@ export function ImageCropEditor({
   const [original, setOriginal] = useState(initialOriginal);
   const originalRef = useRef(original);
   const [frame, setFrame] = useState({ height: 0, width: 0 });
+  const [centerSnap, setCenterSnap] = useState(NO_CENTER_SNAP);
 
   const originalAspect = { height: source.height / source.pixelScale, width: source.width / source.pixelScale };
   const constrainedCrop = constrainImageCrop(crop, source, aspect);
@@ -83,12 +85,6 @@ export function ImageCropEditor({
   const plan = planImportCrop({ aspect, cellSize, crop: constrainedCrop, source });
   const resultHeight = plan.grid.height;
   const resultWidth = plan.grid.width;
-  const rectHeight = plan.rect.height;
-  const rectWidth = plan.rect.width;
-  const rectX = plan.rect.x;
-  const rectY = plan.rect.y;
-  const frameHeight = frame.height;
-  const frameWidth = frame.width;
   const presets = CROP_ASPECT_PRESETS.map((preset) =>
     portrait ? { height: preset.width, width: preset.height } : preset
   );
@@ -117,18 +113,12 @@ export function ImageCropEditor({
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!(canvas && frameWidth > 0 && frameHeight > 0)) {
+    if (!(canvas && frame.width > 0 && frame.height > 0)) {
       return;
     }
 
-    renderCropPreview({
-      canvas,
-      frame: { height: frameHeight, width: frameWidth },
-      rect: { height: rectHeight, width: rectWidth, x: rectX, y: rectY },
-      result: { height: resultHeight, width: resultWidth },
-      source,
-    });
-  }, [frameHeight, frameWidth, rectHeight, rectWidth, rectX, rectY, resultHeight, resultWidth, source]);
+    renderCropPreview({ canvas, centerSnap, frame, rect: plan.rect, result: plan.grid, source });
+  }, [centerSnap, frame, plan, source]);
 
   function scheduleCropRender() {
     if (animationFrameRef.current !== undefined) {
@@ -233,7 +223,7 @@ export function ImageCropEditor({
     }
 
     event.currentTarget.setPointerCapture(event.pointerId);
-    dragRef.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+    dragRef.current = { free: cropRef.current, pointerId: event.pointerId, x: event.clientX, y: event.clientY };
   }
 
   function drag(event: PointerEvent<HTMLCanvasElement>) {
@@ -247,20 +237,24 @@ export function ImageCropEditor({
       return;
     }
 
-    const deltaX = event.clientX - previous.x;
-    const deltaY = event.clientY - previous.y;
-    dragRef.current = { ...previous, x: event.clientX, y: event.clientY };
-    updateCropBeforeRender(
-      moveImageCrop({
-        crop: cropRef.current,
-        movement: {
-          x: -deltaX / cropFrame.width,
-          y: -deltaY / cropFrame.height,
-        },
-        output: aspectRef.current,
-        source,
-      })
-    );
+    const free = moveImageCrop({
+      crop: previous.free,
+      movement: {
+        x: -(event.clientX - previous.x) / cropFrame.width,
+        y: -(event.clientY - previous.y) / cropFrame.height,
+      },
+      output: aspectRef.current,
+      source,
+    });
+    dragRef.current = { ...previous, free, x: event.clientX, y: event.clientY };
+    const snap = snapImageCropCenter({
+      crop: free,
+      output: aspectRef.current,
+      source,
+      tolerance: CENTER_SNAP_DISTANCE / cropFrame.width,
+    });
+    setCenterSnap((current) => (current.x === snap.snapped.x && current.y === snap.snapped.y ? current : snap.snapped));
+    updateCropBeforeRender(snap.crop);
   }
 
   function stopDrag(event: PointerEvent<HTMLCanvasElement>) {
@@ -269,6 +263,7 @@ export function ImageCropEditor({
     }
 
     dragRef.current = null;
+    setCenterSnap(NO_CENTER_SNAP);
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
@@ -396,161 +391,6 @@ function AspectButton({ label, onClick, pressed }: AspectButtonProps) {
       {label}
     </Button>
   );
-}
-
-interface CropPreviewOptions {
-  canvas: HTMLCanvasElement;
-  frame: CropSize;
-  rect: CropRect;
-  result: CropSize;
-  source: ImageImportSource;
-}
-
-function renderCropPreview({ canvas, frame, rect: cropRect, result, source }: CropPreviewOptions) {
-  const dpr = window.devicePixelRatio || 1;
-  const pixelWidth = Math.round(frame.width * dpr);
-  const pixelHeight = Math.round(frame.height * dpr);
-  if (canvas.width !== pixelWidth) {
-    canvas.width = pixelWidth;
-  }
-  if (canvas.height !== pixelHeight) {
-    canvas.height = pixelHeight;
-  }
-
-  const context = getCanvasContext(canvas, { alpha: false });
-  context.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const canvasColor = readThemeColor(canvas, "--color-canvas");
-  context.fillStyle = canvasColor;
-  context.fillRect(0, 0, frame.width, frame.height);
-
-  const cropFrame = getStageCropFrame(frame, result);
-  const scale = cropFrame.width / cropRect.width;
-  context.imageSmoothingEnabled = scale < 1;
-  context.drawImage(
-    source.bitmap,
-    cropFrame.x - cropRect.x * scale,
-    cropFrame.y - cropRect.y * scale,
-    source.width * scale,
-    source.height * scale
-  );
-
-  drawCropMask(context, { canvasColor, cropFrame, frame });
-  drawCellLattice(context, {
-    foregroundColor: readThemeColor(canvas, "--color-foreground"),
-    frame: cropFrame,
-    output: result,
-  });
-  drawCropFrame(context, {
-    foregroundColor: readThemeColor(canvas, "--color-foreground"),
-    frame: cropFrame,
-    markColor: readThemeColor(canvas, "--color-canvas-edge"),
-  });
-}
-
-function getStageCropFrame(frame: CropSize, output: CropSize): CropRect {
-  const available = {
-    height: Math.max(1, frame.height - FRAME_PADDING * 2),
-    width: Math.max(1, frame.width - FRAME_PADDING * 2),
-  };
-  const size = fitCropFrame(output, available);
-  return {
-    ...size,
-    x: (frame.width - size.width) / 2,
-    y: (frame.height - size.height) / 2,
-  };
-}
-
-interface CropMaskOptions {
-  canvasColor: string;
-  cropFrame: CropRect;
-  frame: CropSize;
-}
-
-function drawCropMask(context: CanvasRenderingContext2D, { canvasColor, cropFrame, frame }: CropMaskOptions) {
-  context.save();
-  context.fillStyle = canvasColor;
-  context.globalAlpha = 0.88;
-  context.fillRect(0, 0, frame.width, cropFrame.y);
-  context.fillRect(0, cropFrame.y + cropFrame.height, frame.width, frame.height - cropFrame.y - cropFrame.height);
-  context.fillRect(0, cropFrame.y, cropFrame.x, cropFrame.height);
-  context.fillRect(
-    cropFrame.x + cropFrame.width,
-    cropFrame.y,
-    frame.width - cropFrame.x - cropFrame.width,
-    cropFrame.height
-  );
-  context.restore();
-}
-
-interface CellLatticeOptions {
-  foregroundColor: string;
-  frame: CropRect;
-  output: CropSize;
-}
-
-function drawCellLattice(context: CanvasRenderingContext2D, { foregroundColor, frame, output }: CellLatticeOptions) {
-  const spacingX = frame.width / output.width;
-  const spacingY = frame.height / output.height;
-  if (spacingX < MIN_LATTICE_SPACING || spacingY < MIN_LATTICE_SPACING) {
-    return;
-  }
-
-  context.save();
-  context.beginPath();
-  for (let column = 1; column < output.width; column += 1) {
-    const x = Math.round(frame.x + column * spacingX) + 0.5;
-    context.moveTo(x, frame.y);
-    context.lineTo(x, frame.y + frame.height);
-  }
-  for (let row = 1; row < output.height; row += 1) {
-    const y = Math.round(frame.y + row * spacingY) + 0.5;
-    context.moveTo(frame.x, y);
-    context.lineTo(frame.x + frame.width, y);
-  }
-  context.globalAlpha = 0.13;
-  context.lineWidth = 1;
-  context.strokeStyle = foregroundColor;
-  context.stroke();
-  context.restore();
-}
-
-interface CropFrameOptions {
-  foregroundColor: string;
-  frame: CropRect;
-  markColor: string;
-}
-
-function drawCropFrame(context: CanvasRenderingContext2D, { foregroundColor, frame, markColor }: CropFrameOptions) {
-  const right = frame.x + frame.width;
-  const bottom = frame.y + frame.height;
-
-  context.save();
-  context.lineWidth = 1;
-  context.strokeStyle = foregroundColor;
-  context.globalAlpha = 0.3;
-  context.strokeRect(frame.x + 0.5, frame.y + 0.5, Math.max(0, frame.width - 1), Math.max(0, frame.height - 1));
-
-  const gap = 5;
-  const length = Math.min(12, Math.max(6, Math.min(frame.width, frame.height) * 0.06));
-  context.strokeStyle = markColor;
-  context.globalAlpha = 1;
-  context.beginPath();
-  for (const x of [frame.x, right]) {
-    const alignedX = Math.round(x) + 0.5;
-    context.moveTo(alignedX, frame.y - gap);
-    context.lineTo(alignedX, frame.y - gap - length);
-    context.moveTo(alignedX, bottom + gap);
-    context.lineTo(alignedX, bottom + gap + length);
-  }
-  for (const y of [frame.y, bottom]) {
-    const alignedY = Math.round(y) + 0.5;
-    context.moveTo(frame.x - gap, alignedY);
-    context.lineTo(frame.x - gap - length, alignedY);
-    context.moveTo(right + gap, alignedY);
-    context.lineTo(right + gap + length, alignedY);
-  }
-  context.stroke();
-  context.restore();
 }
 
 function clamp01(value: number) {
