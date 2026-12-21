@@ -89,14 +89,6 @@ export function ImageCropEditor({
   const plan = planImportCrop({ aspect, cellSize, crop: constrainedCrop, source });
   const resultHeight = plan.grid.height;
   const resultWidth = plan.grid.width;
-  const rectHeight = plan.rect.height;
-  const rectWidth = plan.rect.width;
-  const rectX = plan.rect.x;
-  const rectY = plan.rect.y;
-  const frameHeight = frame.height;
-  const frameWidth = frame.width;
-  const snappedX = centerSnap.x;
-  const snappedY = centerSnap.y;
   const presets = CROP_ASPECT_PRESETS.map((preset) =>
     portrait ? { height: preset.width, width: preset.height } : preset
   );
@@ -125,31 +117,12 @@ export function ImageCropEditor({
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!(canvas && frameWidth > 0 && frameHeight > 0)) {
+    if (!(canvas && frame.width > 0 && frame.height > 0)) {
       return;
     }
 
-    renderCropPreview({
-      canvas,
-      centerSnap: { x: snappedX, y: snappedY },
-      frame: { height: frameHeight, width: frameWidth },
-      rect: { height: rectHeight, width: rectWidth, x: rectX, y: rectY },
-      result: { height: resultHeight, width: resultWidth },
-      source,
-    });
-  }, [
-    frameHeight,
-    frameWidth,
-    rectHeight,
-    rectWidth,
-    rectX,
-    rectY,
-    resultHeight,
-    resultWidth,
-    snappedX,
-    snappedY,
-    source,
-  ]);
+    renderCropPreview({ canvas, centerSnap, frame, rect: plan.rect, result: plan.grid, source });
+  }, [centerSnap, frame, plan, source]);
 
   function scheduleCropRender() {
     if (animationFrameRef.current !== undefined) {
