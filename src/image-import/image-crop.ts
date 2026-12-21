@@ -132,8 +132,8 @@ export function snapImageCropCenter({ crop, output, source, tolerance }: SnapIma
   const constrained = constrainImageCrop(crop, source, output);
   const rect = getImageCropRect(constrained, source, output);
   const reach = tolerance * rect.width;
-  const canMoveX = rect.width < source.width;
-  const canMoveY = rect.height < source.height;
+  const canMoveX = source.width - rect.width > 0.5;
+  const canMoveY = source.height - rect.height > 0.5;
   const snapped: CenterSnap = {
     x: canMoveX && Math.abs(constrained.centerX - 0.5) * source.width <= reach,
     y: canMoveY && Math.abs(constrained.centerY - 0.5) * source.height <= reach,

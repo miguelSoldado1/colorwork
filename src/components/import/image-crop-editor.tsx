@@ -253,9 +253,7 @@ export function ImageCropEditor({
       source,
       tolerance: CENTER_SNAP_DISTANCE / cropFrame.width,
     });
-    if (snap.snapped.x !== centerSnap.x || snap.snapped.y !== centerSnap.y) {
-      setCenterSnap(snap.snapped);
-    }
+    setCenterSnap((current) => (current.x === snap.snapped.x && current.y === snap.snapped.y ? current : snap.snapped));
     updateCropBeforeRender(snap.crop);
   }
 

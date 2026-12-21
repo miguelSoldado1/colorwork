@@ -73,11 +73,11 @@ describe("image crop geometry", () => {
     expect(
       snapImageCropCenter({
         crop: DEFAULT_IMAGE_CROP,
-        output: { height: 100, width: 100 },
-        source: { height: 500, width: 1000 },
+        output: { height: 83, width: 50 },
+        source: { height: 83, width: 50 },
         tolerance: 0.02,
       }).snapped
-    ).toEqual({ x: true, y: false });
+    ).toEqual({ x: false, y: false });
   });
 
   it("fits wide and tall output frames without changing their ratio", () => {
