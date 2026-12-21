@@ -51,7 +51,7 @@ function PhotoToPixelArtRoute() {
                   Choose a photo
                 </Button>
                 <p className="pointer-fine:block hidden text-muted-foreground text-xs">
-                  or drop one anywhere on this page
+                  You can also drop or paste one here
                 </p>
               </div>
               {error ? (

@@ -17,8 +17,11 @@ export function ImportArtworkRow() {
         </span>
         <span className="min-w-0">
           <span className="block text-sm leading-none">Import your own</span>
-          <span className="mt-1.5 block text-muted-foreground text-xs">
+          <span className="mt-1.5 block pointer-fine:hidden text-muted-foreground text-xs">
             Turn a PNG, JPG, or WebP into a coloring board
+          </span>
+          <span className="mt-1.5 pointer-fine:block hidden text-muted-foreground text-xs">
+            Choose or paste a PNG, JPG, or WebP
           </span>
         </span>
       </button>

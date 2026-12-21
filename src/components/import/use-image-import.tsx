@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { evaluateImportedPuzzleAchievements } from "@/achievements/process-achievements";
 import { checkAndShowAchievementUnlocks } from "@/achievements/show-achievement-toast";
 import { trackCustomArtworkImported } from "@/analytics/posthog";
@@ -29,6 +29,23 @@ export function useImageImport() {
   const latestOpenRef = useRef(0);
   const [source, setSource] = useState<ImageImportSource | null>(null);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (source) {
+      return;
+    }
+
+    function paste(event: ClipboardEvent) {
+      const [file] = Array.from(event.clipboardData?.files ?? []);
+      if (file) {
+        event.preventDefault();
+        openImage(file);
+      }
+    }
+
+    window.addEventListener("paste", paste);
+    return () => window.removeEventListener("paste", paste);
+  });
 
   function chooseImage() {
     fileInputRef.current?.click();
