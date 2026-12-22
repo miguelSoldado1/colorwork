@@ -319,7 +319,7 @@ export function ImageCropEditor({
       </div>
 
       <div className={`${IMPORT_STAGE_FOOTER_CLASS} flex flex-wrap items-center justify-between gap-x-8 gap-y-2`}>
-        <fieldset className="-ml-2 flex min-w-0 max-w-[calc(100%+0.5rem)] shrink-0 items-center overflow-x-auto">
+        <fieldset className="-ml-2 flex min-w-0 max-w-[calc(100%+0.5rem)] shrink-0 items-center overflow-x-auto overflow-y-hidden">
           <legend className="sr-only">Crop shape</legend>
           <AspectButton
             label="Original"
