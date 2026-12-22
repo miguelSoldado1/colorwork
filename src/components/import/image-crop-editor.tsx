@@ -336,7 +336,7 @@ export function ImageCropEditor({
           ))}
           <Button
             aria-label="Rotate crop shape"
-            className="shrink-0"
+            className="shrink-0 focus-visible:-outline-offset-2!"
             disabled={original}
             onClick={flipOrientation}
             size="compact"
@@ -383,7 +383,7 @@ function AspectButton({ label, onClick, pressed }: AspectButtonProps) {
   return (
     <Button
       aria-pressed={pressed}
-      className="shrink-0 px-2.5 text-sm tabular-nums hover:bg-transparent! aria-pressed:text-foreground aria-pressed:underline aria-pressed:decoration-primary aria-pressed:underline-offset-6"
+      className="shrink-0 px-2.5 text-sm tabular-nums hover:bg-transparent! focus-visible:-outline-offset-2! aria-pressed:text-foreground aria-pressed:underline aria-pressed:decoration-primary aria-pressed:underline-offset-6"
       onClick={onClick}
       size="compact"
       variant="ghost"
