@@ -47,7 +47,7 @@ Read [docs/design-notes.md](docs/design-notes.md) before changing product behavi
 
 ## Server
 
-- The app runs on TanStack Start with Nitro. Give each `src/server/functions/<domain>-functions.ts` one matching `src/server/services/<domain>-service.ts`, and add related operations to the existing pair.
+- The app runs on TanStack Start on Cloudflare Workers. Static files skip the Worker, so `staticHeadersPlugin` writes their headers to `_headers`. Give each `src/server/functions/<domain>-functions.ts` one matching `src/server/services/<domain>-service.ts`, and add related operations to the existing pair.
 - A server function only validates its input with Zod and calls the service. Logic goes in the service.
 - Call server functions through `useServerFn(serverFn)` directly above `useQuery` or `useMutation`. Run mutations through `mutateAsync` wrapped in `tryCatch` inside explicit handlers.
 - Give server-only files in `src/lib` a `.server.ts` suffix. Read environment variables through `@/env`.

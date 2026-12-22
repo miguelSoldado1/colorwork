@@ -11,9 +11,7 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
-.output
-.vercel
-.nitro
+.wrangler
 *.local
 
 # Playwright

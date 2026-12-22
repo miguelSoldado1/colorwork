@@ -19,6 +19,8 @@ export const securityHeaders = {
   "X-Frame-Options": "DENY",
 };
 
+export const transportSecurity = "max-age=63072000";
+
 export function withSecurityHeaders(request: Request, response: Response) {
   const secured = new Response(response.body, response);
 
@@ -27,7 +29,7 @@ export function withSecurityHeaders(request: Request, response: Response) {
   }
 
   if (new URL(request.url).protocol === "https:") {
-    secured.headers.set("Strict-Transport-Security", "max-age=63072000");
+    secured.headers.set("Strict-Transport-Security", transportSecurity);
   }
 
   return secured;

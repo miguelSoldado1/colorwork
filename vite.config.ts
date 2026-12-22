@@ -1,8 +1,8 @@
+import { cloudflare } from "@cloudflare/vite-plugin";
 import babel from "@rolldown/plugin-babel";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
-import { nitro } from "nitro/vite";
 import { defineConfig, loadEnv } from "vite";
 import svgr from "vite-plugin-svgr";
 import { debugFillPlugin } from "./scripts/vite/debug-fill-plugin.ts";
@@ -11,11 +11,12 @@ import { serviceWorkerPlugin } from "./scripts/vite/service-worker-plugin.ts";
 import { resolveSiteUrl } from "./scripts/vite/site-url.ts";
 import { sitemapPages } from "./scripts/vite/sitemap-pages.ts";
 import { socialImagesPlugin } from "./scripts/vite/social-images-plugin.ts";
-import { securityHeaders } from "./src/lib/security-headers.ts";
+import { staticHeadersPlugin } from "./scripts/vite/static-headers-plugin.ts";
 
-export default defineConfig(async ({ command, mode }) => {
+export default defineConfig(async ({ command, isPreview, mode }) => {
   const fileEnv = loadEnv(mode, process.cwd(), "VITE_");
-  const debugFillEnabled = process.env.VITE_DEBUG !== undefined || fileEnv.VITE_DEBUG !== undefined;
+  const debugFillEnabled = Boolean(fileEnv.VITE_DEBUG);
+  const useCloudflareRuntime = command === "build" || isPreview || mode === "cloudflare";
   const siteUrl = resolveSiteUrl();
   const pages = command === "build" ? sitemapPages(await loadCatalog()) : [];
 
@@ -25,22 +26,19 @@ export default defineConfig(async ({ command, mode }) => {
     },
     plugins: [
       debugFillPlugin(debugFillEnabled),
+      ...(useCloudflareRuntime ? [cloudflare({ viteEnvironment: { name: "ssr" } })] : []),
       tanstackStart({
         pages,
         prerender: { enabled: true },
         sitemap: { host: siteUrl },
         spa: { maskPath: "/play/_shell" },
       }),
-      nitro({
-        routeRules: {
-          "/**": { headers: securityHeaders },
-        },
-      }),
       svgr({ include: "**/*.svg?react" }),
       react(),
       babel({ presets: [reactCompilerPreset()] }),
       tailwindcss(),
       socialImagesPlugin(),
+      staticHeadersPlugin(),
       serviceWorkerPlugin(),
     ],
     resolve: {

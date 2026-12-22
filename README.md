@@ -18,7 +18,7 @@ pnpm exec playwright install chromium firefox webkit
 ```
 
 The artwork menu is available at `/`. Selecting an artwork opens its board at `/play/$levelId`.
-Colorwork runs on TanStack Start with a Nitro server. Production builds prerender the public pages and list them in `/sitemap.xml`. The sitemap, canonical links and social tags use `VERCEL_PROJECT_PRODUCTION_URL` on Vercel; set `SITE_URL` when building outside Vercel. `public/robots.txt` has the production domain written in, so edit it if the domain changes.
+Colorwork runs on TanStack Start on Cloudflare Workers, configured in `wrangler.jsonc`. Log in with `pnpm wrangler login`, then deploy with `pnpm run deploy`. Production builds prerender the public pages and list them in `/sitemap.xml`. The sitemap, canonical links and social tags use `SITE_URL`, which the deploy script sets. `public/robots.txt` has the production domain written in, so edit it if the domain changes.
 Sitemap `lastmod` dates live in `scripts/vite/sitemap-pages.ts`. Artwork pages use their `addedOn` date, or `2026-09-06` if they don't have one. Leave that baseline alone. Other pages are dated by hand, so update the date when you add a page or change one significantly. Adding or removing artwork counts as a change to the homepage. A page you forget to list gets the build date.
 Public pages set their title, description, social tags and canonical URL in the route's `head`. The default social image is `/social-preview.png`. Built-in artwork pages get their own at `/og/<id>.png`, drawn at build time.
 
@@ -79,6 +79,8 @@ pnpm typecheck     # Check TypeScript
 pnpm check         # Run repository checks
 pnpm build         # Create a production build
 pnpm preview       # Preview the production build
+pnpm dev:cf        # Start the development server in the Workers runtime
+pnpm run deploy    # Build and deploy to Cloudflare
 pnpm lab           # Compare image importers
 ```
 
