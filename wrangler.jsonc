@@ -17,7 +17,9 @@
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
-      "id": "0e5237bbc1044749bb0153e00226f0a2"
+      "id": "0e5237bbc1044749bb0153e00226f0a2",
+      // Placeholder so builds without .env can prerender. The local Hyperdrive variable overrides it.
+      "localConnectionString": "postgres://build:build@localhost:5432/build"
     }
   ]
 }
