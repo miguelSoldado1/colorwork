@@ -13,7 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AchievementsRouteImport } from './routes/achievements'
 import { Route as PhotoToPixelArtRouteImport } from './routes/photo-to-pixel-art'
 import { Route as PrivacyRouteImport } from './routes/privacy'
-import { Route as PlayLevelIdRouteImport } from './routes/play.$levelId'
+import { Route as PlayLevelIdRouteImport } from './routes/play/$levelId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -145,3 +145,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

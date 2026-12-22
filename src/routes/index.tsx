@@ -10,10 +10,8 @@ import { MobileArtworkAction } from "@/components/levels/mobile-artwork-action";
 import { isDebugMode } from "@/debug/debug-mode";
 import { loadLastPaintedArtworkId } from "@/levels/last-painted-artwork";
 import { artworkDescriptionsQueryOptions } from "@/query/artwork-queries";
-import { usePageMetadata } from "@/seo/use-page-metadata";
+import { pageHead } from "@/seo/page-head";
 import type { LevelDescription } from "@/levels/describe-level";
-
-export const Route = createFileRoute("/")({ component: IndexRoute });
 
 const metadata = {
   description:
@@ -22,13 +20,15 @@ const metadata = {
   title: "Pixel Coloring by Number - Colorwork",
 };
 
-export const prerenderPages = [metadata];
+export const Route = createFileRoute("/")({
+  component: IndexRoute,
+  head: () => pageHead(metadata),
+});
 
 function IndexRoute() {
   const levelsQuery = useQuery(artworkDescriptionsQueryOptions());
   const [previewId, setPreviewId] = useState<string>();
   const [lastPaintedId] = useState(loadLastPaintedArtworkId);
-  usePageMetadata(metadata);
 
   async function retry() {
     await levelsQuery.refetch();

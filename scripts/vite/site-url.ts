@@ -1,5 +1,5 @@
 const URL_PROTOCOL_PATTERN = /^[a-z][a-z\d+.-]*:\/\//i;
-const LOCAL_SITE_URL = "http://localhost:4173";
+const LOCAL_SITE_URL = "http://localhost:3000";
 
 export function resolveSiteUrl() {
   const value =

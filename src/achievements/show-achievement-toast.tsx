@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import ArrowLeft from "@/assets/icons/arrow-left.svg?react";
 import { AchievementIcon } from "@/components/achievements/achievement-icon";
 import { toastLinkProps } from "@/components/ui/toast-link-props";
-import { tryCatch } from "@/try-catch";
+import { tryCatch } from "@/lib/try-catch";
 import { runAchievementCheck } from "./run-achievement-check";
 import type { CSSProperties } from "react";
 import type { AchievementDefinition } from "./achievement-catalog";

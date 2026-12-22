@@ -16,8 +16,8 @@ import {
   measureRenderedColors,
 } from "@/image-import/import-image";
 import { saveImportedPuzzle } from "@/levels/imported-levels";
+import { tryCatch } from "@/lib/try-catch";
 import { artworkQueryKeys } from "@/query/artwork-queries";
-import { tryCatch } from "@/try-catch";
 import type { ChangeEvent } from "react";
 import type { PuzzleDefinition } from "@/coloring/types";
 import type { ImageImportSource } from "@/image-import/import-image";

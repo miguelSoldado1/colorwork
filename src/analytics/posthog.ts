@@ -1,3 +1,4 @@
+import { env } from "@/env";
 import { countSingleCells } from "@/image-import/regions";
 import type { PostHog } from "posthog-js/dist/module.no-external";
 import type { PuzzleDefinition } from "@/coloring/types";
@@ -21,8 +22,8 @@ const PROGRESS_MILESTONES = [25, 50, 75];
 
 type EventProperties = Record<string, boolean | number | string>;
 
-const projectToken = import.meta.env.VITE_POSTHOG_PROJECT_TOKEN?.trim();
-const apiHost = import.meta.env.VITE_POSTHOG_HOST?.trim();
+const projectToken = env.VITE_POSTHOG_PROJECT_TOKEN;
+const apiHost = env.VITE_POSTHOG_HOST;
 
 let clientPromise: Promise<PostHog | null> | undefined;
 

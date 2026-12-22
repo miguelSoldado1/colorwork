@@ -39,7 +39,7 @@ import { useKeyboardShortcuts } from "@/keyboard/use-keyboard-shortcuts";
 import { useSpaceHeld } from "@/keyboard/use-space-held";
 import { renameImportedPuzzle } from "@/levels/imported-levels";
 import { saveLastPaintedArtworkId } from "@/levels/last-painted-artwork";
-import { findLevel, LEVELS } from "@/levels/level-catalog";
+import { findLevel } from "@/levels/level-catalog";
 import { findNextArtwork } from "@/levels/next-artwork";
 import {
   artworkDefinitionQueryOptions,
@@ -47,24 +47,33 @@ import {
   artworkProgressQueryOptions,
   artworkQueryKeys,
 } from "@/query/artwork-queries";
-import { usePageMetadata } from "@/seo/use-page-metadata";
+import { pageHead } from "@/seo/page-head";
 import { loadUserPreferences, saveUserPreferences } from "@/user-preferences";
 import type { QueryClient } from "@tanstack/react-query";
 import type { PuzzleCompletionFact } from "@/achievements/process-achievements";
 import type { ColoringTool, ProgressSummary, PuzzleDefinition, PuzzleProgress } from "@/coloring/types";
 
-export const Route = createFileRoute("/play/$levelId")({ component: PlayRoute });
+export const Route = createFileRoute("/play/$levelId")({
+  component: PlayRoute,
+  head: ({ params }) => {
+    const level = findLevel(params.levelId);
+    return level ? pageHead(catalogPlayMetadata(level)) : { meta: [{ title: "Pixel Art - Colorwork" }] };
+  },
+  ssr: ({ params }) => params.status === "success" && findLevel(params.value.levelId) !== undefined,
+});
 
-function playMetadata({ height, id, width }: PuzzleDefinition, name: string) {
+function catalogPlayMetadata({ height, id, name, width }: PuzzleDefinition) {
   return {
     description: `Color ${name}, a ${width} by ${height} pixel art color-by-number puzzle, in your browser.`,
     path: `/play/${encodeURIComponent(id)}`,
-    socialImage: findLevel(id) && { alt: `${name} pixel art`, path: `/og/${encodeURIComponent(id)}.png` },
-    title: `${name} Pixel Art - Colorwork`,
+    socialImage: { alt: `${name} pixel art`, path: `/og/${encodeURIComponent(id)}.png` },
+    title: playTitle(name),
   };
 }
 
-export const prerenderPages = LEVELS.map((level) => ({ ...playMetadata(level, level.name), artwork: level }));
+function playTitle(name: string) {
+  return `${name} Pixel Art - Colorwork`;
+}
 
 function PlayRoute() {
   const { levelId } = Route.useParams();
@@ -163,7 +172,9 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
     ),
   }));
 
-  usePageMetadata(playMetadata(puzzle, artworkName));
+  useEffect(() => {
+    document.title = playTitle(artworkName);
+  }, [artworkName]);
 
   const artworkSource = findLevel(puzzle.id) ? "catalog" : "imported";
   const totalCells = puzzle.width * puzzle.height;

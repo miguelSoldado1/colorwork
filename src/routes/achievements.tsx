@@ -10,9 +10,7 @@ import { ClearAchievementHistoryControl } from "@/components/debug/clear-achieve
 import { Button } from "@/components/ui/button";
 import { isDebugMode } from "@/debug/debug-mode";
 import { achievementQueryKeys, achievementStateQueryOptions } from "@/query/achievement-queries";
-import { usePageMetadata } from "@/seo/use-page-metadata";
-
-export const Route = createFileRoute("/achievements")({ component: AchievementsRoute });
+import { pageHead } from "@/seo/page-head";
 
 const metadata = {
   description: "See every Colorwork achievement and your progress toward unlocking it.",
@@ -20,13 +18,14 @@ const metadata = {
   title: "Achievements - Colorwork",
 };
 
-export const prerenderPages = [metadata];
+export const Route = createFileRoute("/achievements")({
+  component: AchievementsRoute,
+  head: () => pageHead(metadata),
+});
 
 function AchievementsRoute() {
   const queryClient = useQueryClient();
   const achievementsQuery = useQuery(achievementStateQueryOptions());
-
-  usePageMetadata(metadata);
 
   useEffect(
     () =>

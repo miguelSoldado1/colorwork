@@ -45,11 +45,19 @@ Read [docs/design-notes.md](docs/design-notes.md) before changing product behavi
 - Numbers must remain independently toggleable and visible at every zoom when enabled. Floor their scale to whole pixels, never below 1.
 - Keep the board guide and minimap target based on the shared `mutedTargetGray` tone curve.
 
+## Server
+
+- The app runs on TanStack Start with Nitro. Give each `src/server/functions/<domain>-functions.ts` one matching `src/server/services/<domain>-service.ts`, and add related operations to the existing pair.
+- A server function only validates its input with Zod and calls the service. Logic goes in the service.
+- Call server functions through `useServerFn(serverFn)` directly above `useQuery` or `useMutation`. Run mutations through `mutateAsync` wrapped in `tryCatch` inside explicit handlers.
+- Give server-only files in `src/lib` a `.server.ts` suffix. Read environment variables through `@/env`.
+- Use folder-style route files (`play/$levelId.tsx`). Set page metadata in the route's `head` with `pageHead`.
+
 ## Routes and menu data
 
 - `/` is the artwork menu and `/play/$levelId` is the board. Redirect unknown ids home.
 - `/photo-to-pixel-art` is the search landing page for importing. It shares the menu's import flow through `useImageImport`.
-- `/`, `/achievements`, `/photo-to-pixel-art`, `/privacy` and catalog `/play` pages are prerendered at build time, so their first render can't read storage or the window.
+- `/`, `/achievements`, `/photo-to-pixel-art`, `/privacy` and catalog `/play` pages are prerendered at build time, so their first render can't read storage or the window. The server can't read imported artwork, so it sends only the app shell and the board renders in the browser.
 - Keep artwork selection on the menu in client state; selecting a row must not change the URL.
 - Always select an artwork when the catalog is nonempty. Do not add a no-selection state or close button to the preview.
 - Use completed-cell counts in text. Percentages are allowed for proportional meters, and in text only when rounded down.

@@ -1,8 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AllArtworksLink } from "@/components/app/all-artworks-link";
-import { usePageMetadata } from "@/seo/use-page-metadata";
-
-export const Route = createFileRoute("/privacy")({ component: PrivacyRoute });
+import { pageHead } from "@/seo/page-head";
 
 const POSTHOG_PRIVACY_URL = "https://posthog.com/privacy";
 
@@ -12,11 +10,12 @@ const metadata = {
   title: "Privacy - Colorwork",
 };
 
-export const prerenderPages = [metadata];
+export const Route = createFileRoute("/privacy")({
+  component: PrivacyRoute,
+  head: () => pageHead(metadata),
+});
 
 function PrivacyRoute() {
-  usePageMetadata(metadata);
-
   return (
     <main className="min-h-svh px-4 py-6 text-foreground sm:px-6 sm:py-10">
       <article className="mx-auto max-w-3xl">

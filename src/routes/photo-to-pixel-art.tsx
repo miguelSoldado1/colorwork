@@ -7,9 +7,7 @@ import { useImageImport } from "@/components/import/use-image-import";
 import { PaintingDemo } from "@/components/photo/painting-demo";
 import { Button } from "@/components/ui/button";
 import { findLevel } from "@/levels/level-catalog";
-import { usePageMetadata } from "@/seo/use-page-metadata";
-
-export const Route = createFileRoute("/photo-to-pixel-art")({ component: PhotoToPixelArtRoute });
+import { pageHead } from "@/seo/page-head";
 
 const metadata = {
   description:
@@ -18,7 +16,10 @@ const metadata = {
   title: "Turn a Photo into Pixel Art to Color - Colorwork",
 };
 
-export const prerenderPages = [metadata];
+export const Route = createFileRoute("/photo-to-pixel-art")({
+  component: PhotoToPixelArtRoute,
+  head: () => pageHead(metadata),
+});
 
 const DEMO_ARTWORK_ID = "boo";
 const DEMO_DURATION_MS = 6600;
@@ -27,7 +28,6 @@ function PhotoToPixelArtRoute() {
   const { chooseImage, dialog, error, input, openImage } = useImageImport();
   const dragging = useFileDrop(openImage, dialog === null);
   const demoArtwork = findLevel(DEMO_ARTWORK_ID);
-  usePageMetadata(metadata);
 
   return (
     <main className="min-h-svh px-4 pt-6 pb-10 text-foreground sm:px-6 sm:pt-10">

@@ -1,6 +1,6 @@
 import type { Plugin } from "vite";
 
-const PLAY_ROUTE_MODULE_PATTERN = /\/src\/routes\/play\.\$levelId\.tsx(?:\?|$)/;
+const PLAY_ROUTE_MODULE_PATTERN = /\/src\/routes\/play\/\$levelId\.tsx(?:\?|$)/;
 const DEBUG_FILL_IMPORT_PATTERN =
   /^import \{ DebugFillControl \} from "@\/components\/debug\/debug-fill-control";\s*$/m;
 const DEBUG_FILL_ELEMENT_PATTERN = /\n\s*<DebugFillControl\b[\s\S]*?\/>/;

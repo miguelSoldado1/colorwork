@@ -5,8 +5,8 @@ import Trash from "@/assets/icons/trash.svg?react";
 import { clearAllPuzzleProgress } from "@/coloring/progress-storage";
 import { Button } from "@/components/ui/button";
 import { clearImportedPuzzles } from "@/levels/imported-levels";
+import { tryCatch } from "@/lib/try-catch";
 import { artworkQueryKeys } from "@/query/artwork-queries";
-import { tryCatch } from "@/try-catch";
 
 export function ResetProgressControl() {
   const queryClient = useQueryClient();

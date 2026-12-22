@@ -18,9 +18,9 @@ pnpm exec playwright install chromium firefox webkit
 ```
 
 The artwork menu is available at `/`. Selecting an artwork opens its board at `/play/$levelId`.
-Production builds also generate a static XML sitemap at `/sitemap.xml` and a matching `/robots.txt` from the built-in puzzle files. The sitemap, canonical links and social tags use `VERCEL_PROJECT_PRODUCTION_URL` on Vercel; set `SITE_URL` when building outside Vercel.
-Sitemap `lastmod` dates live in `scripts/vite/sitemap-plugin.ts`. Existing pages use the fixed `2026-09-06` baseline. Keep that baseline unchanged. Artwork pages with an `addedOn` use that date. Add a `YYYY-MM-DD` override for other new pages and for significantly updated ones. When artwork is added or removed, also update the homepage (`/`) override. Pages without an override use the baseline; deployments and player progress do not change dates.
-The static application shell contains the default search and social metadata. The social preview image is served from `/social-preview.png`. Built-in artwork routes set their own title, description, and canonical URL after the application loads.
+Colorwork runs on TanStack Start with a Nitro server. Production builds prerender the public pages and list them in `/sitemap.xml`. The sitemap, canonical links and social tags use `VERCEL_PROJECT_PRODUCTION_URL` on Vercel; set `SITE_URL` when building outside Vercel. `public/robots.txt` has the production domain written in, so edit it if the domain changes.
+Sitemap `lastmod` dates live in `scripts/vite/sitemap-pages.ts`. Artwork pages use their `addedOn` date, or `2026-09-06` if they don't have one. Leave that baseline alone. Other pages are dated by hand, so update the date when you add a page or change one significantly. Adding or removing artwork counts as a change to the homepage. A page you forget to list gets the build date.
+Public pages set their title, description, social tags and canonical URL in the route's `head`. The default social image is `/social-preview.png`. Built-in artwork pages get their own at `/og/<id>.png`, drawn at build time.
 
 Artwork definitions and progress are stored locally in IndexedDB; imported images are processed in this browser and never uploaded. There is no account or cloud sync, so clearing this browser's storage removes local progress and imported artwork. Imported artwork can be deleted from its preview in the menu.
 
@@ -58,6 +58,7 @@ src/
 |-- coloring/    Canvas controller, image import, and progress logic
 |-- components/  Interface grouped by feature
 |-- levels/      Catalog, descriptions, previews, and imported levels
+|-- lib/         Shared utilities
 |-- puzzles/     Included artwork definitions
 |-- query/       Artwork and progress queries
 |-- routes/      Artwork menu and board routes
@@ -78,6 +79,7 @@ pnpm typecheck     # Check TypeScript
 pnpm check         # Run repository checks
 pnpm build         # Create a production build
 pnpm preview       # Preview the production build
+pnpm lab           # Compare image importers
 ```
 
 Run only the Firefox and WebKit smoke projects with:

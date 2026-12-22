@@ -3,7 +3,7 @@ import { useState } from "react";
 import { clearAchievementHistory } from "@/achievements/achievement-storage";
 import Trash from "@/assets/icons/trash.svg?react";
 import { Button } from "@/components/ui/button";
-import { tryCatch } from "@/try-catch";
+import { tryCatch } from "@/lib/try-catch";
 
 export function ClearAchievementHistoryControl() {
   const navigate = useNavigate();
