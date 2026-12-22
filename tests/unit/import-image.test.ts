@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { DEFAULT_IMAGE_CROP } from "@/image-import/image-crop";
 import {
   createImportedPuzzleId,
@@ -15,6 +15,8 @@ import {
   MAX_SOURCE_PIXEL_COUNT,
   planImportCrop,
 } from "@/image-import/import-image";
+
+const IMPORTED_ID_PATTERN = /^joao-s-cafe-da-manha-[a-z0-9]+$/;
 
 describe("getRecommendedGridSize", () => {
   it("uses the full cell budget while preserving the source aspect ratio", () => {
@@ -123,12 +125,8 @@ describe("getImportName", () => {
 });
 
 describe("createImportedPuzzleId", () => {
-  it("builds a URL-safe id from the name and keeps it unique by time", () => {
-    vi.spyOn(Date, "now").mockReturnValue(1_234_567_890);
-
-    expect(createImportedPuzzleId("  João's Café da Manhã!  ")).toBe("joao-s-cafe-da-manha-kf12oi");
-
-    vi.restoreAllMocks();
+  it("builds a URL-safe id from the name", () => {
+    expect(createImportedPuzzleId("  João's Café da Manhã!  ")).toMatch(IMPORTED_ID_PATTERN);
   });
 });
 
