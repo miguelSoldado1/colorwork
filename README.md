@@ -18,7 +18,7 @@ pnpm exec playwright install chromium firefox webkit
 ```
 
 The artwork menu is available at `/`. Selecting an artwork opens its board at `/play/$levelId`.
-Colorwork runs on TanStack Start on Cloudflare Workers, configured in `wrangler.jsonc`. Log in with `pnpm wrangler login`, then deploy with `pnpm run deploy`. Production builds prerender the public pages and list them in `/sitemap.xml`. The sitemap, canonical links and social tags use `SITE_URL`, which the deploy script sets. `public/robots.txt` has the production domain written in, so edit it if the domain changes.
+Colorwork runs on TanStack Start on Cloudflare Workers, configured in `wrangler.jsonc`. Cloudflare builds and deploys it from the repo. Don't deploy from your machine, because a local build uses your `.env` values and `localhost` links. Production builds prerender the public pages and list them in `/sitemap.xml`. The sitemap, canonical links, social tags and sign-in use `SITE_URL`, which is set as a build variable in Cloudflare. `public/robots.txt` has the production domain written in, so edit it if the domain changes.
 Sitemap `lastmod` dates live in `scripts/vite/sitemap-pages.ts`. Artwork pages use their `addedOn` date, or `2026-09-06` if they don't have one. Leave that baseline alone. Other pages are dated by hand, so update the date when you add a page or change one significantly. Adding or removing artwork counts as a change to the homepage. A page you forget to list gets the build date.
 Public pages set their title, description, social tags and canonical URL in the route's `head`. The default social image is `/social-preview.png`. Built-in artwork pages get their own at `/og/<id>.png`, drawn at build time.
 
@@ -37,9 +37,21 @@ Product events never include imported image data, pixel data, color values, or p
 
 ## Database
 
-Set `DATABASE_URL` and the local Hyperdrive variable in `.env` as described in `.env.example`. To use a local database instead of Supabase, run `createdb colorwork` and `pnpm db:migrate`.
+Set `DATABASE_URL` and the local Hyperdrive variable in `.env` as described in `.env.example`. To use a local database instead of Supabase, run `createdb colorwork` and `pnpm db:push`.
 
 The deployed Worker reaches Supabase through the `HYPERDRIVE` binding in `wrangler.jsonc`. Its Hyperdrive config uses Supabase's direct connection URL, not a pooler URL. Update that config when the Supabase password or host changes.
+
+## Sign-in
+
+[Better Auth](https://www.better-auth.com/docs) handles sign-in with Google and Discord.
+
+1. Set `BETTER_AUTH_SECRET` in `.env` as described in `.env.example`.
+2. In Google Cloud Console, create an OAuth client of type "Web application". Add `http://localhost:3000/api/auth/callback/google` and `https://www.playcolorwork.com/api/auth/callback/google` as redirect URIs.
+3. In the Discord Developer Portal, create an application. Under OAuth2, add the same redirect URIs ending in `/discord` instead of `/google`.
+4. Set the Google and Discord client IDs and secrets in `.env`.
+5. Run `pnpm db:push` to create the tables.
+
+For production, set the same five variables with `pnpm wrangler secret put <name>`. Use a different `BETTER_AUTH_SECRET` there.
 
 ## Playing
 
@@ -88,8 +100,7 @@ pnpm preview       # Preview the production build
 pnpm dev:cf        # Start the development server in the Workers runtime
 pnpm db:generate   # Generate a migration from the schema
 pnpm db:migrate    # Apply migrations to DATABASE_URL
-pnpm db:push       # Push the schema without a migration (throwaway local databases only)
-pnpm run deploy    # Build and deploy to Cloudflare
+pnpm db:push       # Push the schema without a migration (until real users sign in)
 pnpm lab           # Compare image importers
 ```
 

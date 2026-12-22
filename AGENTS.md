@@ -50,8 +50,11 @@ Read [docs/design-notes.md](docs/design-notes.md) before changing product behavi
 - The app runs on TanStack Start on Cloudflare Workers. Static files skip the Worker, so `staticHeadersPlugin` writes their headers to `_headers`. Give each `src/server/functions/<domain>-functions.ts` one matching `src/server/services/<domain>-service.ts`, and add related operations to the existing pair.
 - A server function only validates its input with Zod and calls the service. Logic goes in the service.
 - Call server functions through `useServerFn(serverFn)` directly above `useQuery` or `useMutation`. Run mutations through `mutateAsync` wrapped in `tryCatch` inside explicit handlers.
-- Only services call `getDb()` from `@/lib/db`, once per operation. On Workers it must create a new client on every call, because a Worker can't share a socket between requests. Keep the `pg` driver, because Cloudflare doesn't support Drizzle with postgres.js over Hyperdrive.
-- Change the schema in `src/lib/db/schema.ts`, run `pnpm db:generate`, read the SQL, then run `pnpm db:migrate`. Commit the migration with the schema, and run it before deploying code that needs it. `db:migrate` and `db:push` act on whatever `DATABASE_URL` points to, which may be the real Supabase database. Use `db:push` only on a throwaway local database.
+- Only services and `getAuth()` call `getDb()` from `@/lib/db`, once per operation. On Workers it must create a new client on every call, because a Worker can't share a socket between requests. Keep the `pg` driver, because Cloudflare doesn't support Drizzle with postgres.js over Hyperdrive.
+- On the server, call `getAuth()` from `@/lib/auth.server` once per request. In the browser, use `authClient` from `@/lib/auth-client`. Sign-in never uses passwords.
+- Put app tables in `src/lib/db/schema.ts`, and keep `auth-schema.ts` for Better Auth's tables.
+- Create tables with `pgTable.withRLS` and no policies. Supabase's public API can expose tables without RLS, and the app connects as the table owner, which bypasses RLS.
+- Until real users sign in, apply schema changes with `pnpm db:push`. After that, run `pnpm db:generate`, read the SQL, then run `pnpm db:migrate`. Commit the migration with the schema, and run it before deploying code that needs it. `db:push` and `db:migrate` act on whatever `DATABASE_URL` points to, which may be the real Supabase database.
 - Give server-only files in `src/lib` a `.server.ts` suffix. Read `VITE_` variables through `@/env` and server variables through `@/env.server`.
 - Use folder-style route files (`play/$levelId.tsx`). Set page metadata in the route's `head` with `pageHead`.
 

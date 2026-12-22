@@ -20,7 +20,7 @@ export default defineConfig(async ({ command, isPreview, mode }) => {
   const siteUrl = resolveSiteUrl();
 
   if (!useCloudflareRuntime) {
-    Object.assign(process.env, loadEnv(mode, process.cwd(), "DATABASE_URL"));
+    Object.assign(process.env, loadEnv(mode, process.cwd(), ""));
   }
 
   const pages = command === "build" ? sitemapPages(await loadCatalog()) : [];
