@@ -44,7 +44,7 @@ export function Button({
 }: ButtonProps) {
   return (
     <button
-      className={`inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-md border font-inherit focus-visible:outline-2 focus-visible:outline-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 ${focusTones[focusTone]} ${transitions[transition]} ${variants[variant]} ${sizes[size]} ${className ?? ""}`}
+      className={`inline-flex min-h-11 min-w-11 cursor-pointer select-none items-center justify-center gap-2 rounded-md border font-inherit focus-visible:outline-2 focus-visible:outline-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 ${focusTones[focusTone]} ${transitions[transition]} ${variants[variant]} ${sizes[size]} ${className ?? ""}`}
       type={type}
       {...props}
     />
