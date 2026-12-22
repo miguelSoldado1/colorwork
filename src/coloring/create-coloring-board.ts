@@ -239,6 +239,10 @@ export function createColoringBoard({
     }
 
     updateGeometry();
+
+    // Device-pixel snapping can push fractional-size cells off the grid, which hides the row or column at the edge.
+    geometry.x = Math.round(geometry.x / cellSize) * cellSize;
+    geometry.y = Math.round(geometry.y / cellSize) * cellSize;
   }
 
   function zoomAt(factor: number, screenX = viewportWidth / 2, screenY = viewportHeight / 2) {
