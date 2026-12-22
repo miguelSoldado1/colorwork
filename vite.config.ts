@@ -18,12 +18,19 @@ export default defineConfig(async ({ command, isPreview, mode }) => {
   const debugFillEnabled = Boolean(fileEnv.VITE_DEBUG);
   const useCloudflareRuntime = command === "build" || isPreview || mode === "cloudflare";
   const siteUrl = resolveSiteUrl();
+
+  if (!useCloudflareRuntime) {
+    Object.assign(process.env, loadEnv(mode, process.cwd(), "DATABASE_URL"));
+  }
+
   const pages = command === "build" ? sitemapPages(await loadCatalog()) : [];
 
   return {
     define: {
       "import.meta.env.VITE_SITE_URL": JSON.stringify(siteUrl),
     },
+    // Only Workers have this module. Without the exclusion, the dependency scan fails when `pnpm dev` runs on Node.
+    optimizeDeps: { exclude: ["cloudflare:workers"] },
     plugins: [
       debugFillPlugin(debugFillEnabled),
       ...(useCloudflareRuntime ? [cloudflare({ viteEnvironment: { name: "ssr" } })] : []),

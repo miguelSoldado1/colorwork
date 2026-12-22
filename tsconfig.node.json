@@ -21,5 +21,10 @@
     "noFallthroughCasesInSwitch": true,
     "strictNullChecks": true
   },
-  "include": ["playwright.config.ts", "vite.config.ts", "scripts/vite/**/*.ts"]
+  "include": [
+    "drizzle.config.ts",
+    "playwright.config.ts",
+    "vite.config.ts",
+    "scripts/vite/**/*.ts"
+  ]
 }

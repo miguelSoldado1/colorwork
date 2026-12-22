@@ -35,6 +35,12 @@ VITE_POSTHOG_HOST=https://us.i.posthog.com
 
 Product events never include imported image data, pixel data, color values, or per-cell events. An imported artwork's ID and board URL come from its name (which defaults to the image filename), so they can appear in events and page URLs. Import events send that ID so a board can be followed from import to completion, along with the source image dimensions, pixel scale, source color count capped at 257, and share of cells with no same-colored neighbor. Page events can include the URL and path, referring site, campaign parameters, browser, operating system, and device details. Configure PostHog for cookieless server-hash mode. Keep person profiles, autocapture, dead clicks, heatmaps, performance capture, session recording, surveys, and feature flags disabled.
 
+## Database
+
+Set `DATABASE_URL` and the local Hyperdrive variable in `.env` as described in `.env.example`. To use a local database instead of Supabase, run `createdb colorwork` and `pnpm db:migrate`.
+
+The deployed Worker reaches Supabase through the `HYPERDRIVE` binding in `wrangler.jsonc`. Its Hyperdrive config uses Supabase's direct connection URL, not a pooler URL. Update that config when the Supabase password or host changes.
+
 ## Playing
 
 - Choose a numbered swatch, then use the pencil to paint matching cells. Incorrect colors are ignored.
@@ -80,6 +86,9 @@ pnpm check         # Run repository checks
 pnpm build         # Create a production build
 pnpm preview       # Preview the production build
 pnpm dev:cf        # Start the development server in the Workers runtime
+pnpm db:generate   # Generate a migration from the schema
+pnpm db:migrate    # Apply migrations to DATABASE_URL
+pnpm db:push       # Push the schema without a migration (throwaway local databases only)
 pnpm run deploy    # Build and deploy to Cloudflare
 pnpm lab           # Compare image importers
 ```

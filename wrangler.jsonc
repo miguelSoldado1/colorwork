@@ -13,5 +13,11 @@
       "invocation_logs": true,
       "head_sampling_rate": 1
     }
-  }
+  },
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "0e5237bbc1044749bb0153e00226f0a2"
+    }
+  ]
 }
