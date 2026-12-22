@@ -270,7 +270,10 @@ function createPuzzleFromPixelData(data: Uint8ClampedArray, options: ImageImport
 }
 
 export function createImportedPuzzleId(name: string) {
-  return `${createSimplifiedPuzzleId(name)}-${Date.now().toString(36)}`;
+  const randomBytes = crypto.getRandomValues(new Uint8Array(6));
+  const suffix = Array.from(randomBytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+
+  return `${createSimplifiedPuzzleId(name)}-${suffix}`;
 }
 
 interface ImageRender {
