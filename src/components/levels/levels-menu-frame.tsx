@@ -1,3 +1,4 @@
+import { AccountStatus } from "@/components/account/account-status";
 import { SiteFooter } from "@/components/app/site-footer";
 import { ArtistCallout } from "@/components/levels/artist-callout";
 import type { ReactNode } from "react";
@@ -17,9 +18,7 @@ export function LevelsMenuFrame({ children, summary }: LevelsMenuFrameProps) {
           <p className="mt-2 max-w-xl text-muted-foreground text-sm">
             A quiet place to color at your own pace. Choose an artwork or bring your own image.
           </p>
-          <p className="mt-2 text-muted-foreground text-xs">
-            Free, no account. Images and progress stay in this browser.
-          </p>
+          <AccountStatus />
           <p className="mt-1 text-muted-foreground text-xs">{summary}</p>
         </header>
         {children}

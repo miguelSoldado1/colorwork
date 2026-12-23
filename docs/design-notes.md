@@ -34,6 +34,14 @@ A preview shows full color once finished, and the same muted target tone as the 
 
 The palette strip in the preview always shows true colors with no progress state because it describes what the piece contains. "See full artwork" is the one deliberate peek at an unfinished piece in color. It stays inside the preview and resets whenever selection changes.
 
+### Account
+
+Signing in only exists to sync progress, so the account lives in the menu line that says where progress is kept. There is no avatar or profile, and boards have no account controls. The sign-in link stays hidden until the session is known, so signed-in and offline players don't see it by mistake.
+
+Google sets the colors and logo of its button and requires its own font for any text inside it, so the sign-in buttons show only a logo, with the name underneath in the pixel font. Google also needs to be at least as prominent as the other options, so every button uses its style.
+
+Colorwork stores the player's email but not their name or picture. Deleting an account leaves the progress in the browser alone.
+
 ### Artist invitation
 
 A sticky strip near the bottom of the menu invites pixel artists to email their work. It's styled like one more row of the artwork list so it reads as an empty slot in the collection. Earlier we tried a floating corner card (it cut through thumbnails) and a full-width strip (it looked like a cookie banner).
