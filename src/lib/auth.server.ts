@@ -53,6 +53,9 @@ export function getAuth() {
       },
     },
     user: {
+      additionalFields: {
+        importLimit: { input: false, required: false, returned: false, type: "number" },
+      },
       deleteUser: { enabled: true },
       // Otherwise, an account with someone else's unverified email blocks the real owner from signing in.
       validateUserInfo: ({ user: { emailVerified } }) => (emailVerified ? undefined : { error: "email_not_verified" }),

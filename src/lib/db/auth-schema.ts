@@ -1,4 +1,4 @@
-import { boolean, index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, index, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
 export const user = pgTable.withRLS("user", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -6,6 +6,7 @@ export const user = pgTable.withRLS("user", {
   emailVerified: boolean("email_verified").default(false).notNull(),
   id: text("id").primaryKey(),
   image: text("image"),
+  importLimit: integer("import_limit"),
   name: text("name").notNull(),
   updatedAt: timestamp("updated_at")
     .defaultNow()
