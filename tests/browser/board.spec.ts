@@ -455,7 +455,7 @@ test.describe("coloring board", () => {
     await expect(page.getByRole("group", { name: "0 of 16 pixels painted" })).toBeVisible();
     await expect(confirmation).toBeHidden();
     await expect(startOver).toBeDisabled();
-    await expect.poll(() => hasStoredProgress(page, artworkId)).toBe(false);
+    await expect.poll(() => getStoredPaintedCount(page, artworkId)).toBe(0);
   });
 
   test("keeps the keyboard cursor visible across zoomed viewport edges", async ({ page }) => {

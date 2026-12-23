@@ -1,6 +1,6 @@
 import { trackPuzzleReset } from "@/analytics/posthog";
 import Reload from "@/assets/icons/reload.svg?react";
-import { clearPuzzleProgress } from "@/coloring/progress-storage";
+import { restartPuzzleProgress } from "@/coloring/progress-storage";
 import { Button } from "@/components/ui/button";
 import { useConfirmAction } from "@/components/ui/use-confirm-action";
 import { CONFIRM_LAYER } from "./confirm-layer";
@@ -14,7 +14,7 @@ export function StartOverControl({ level }: StartOverControlProps) {
   const { cancelProps, confirmationProps, confirming, confirmProps, failed, rootProps, triggerProps } =
     useConfirmAction({
       onConfirm: async () => {
-        await clearPuzzleProgress(level.puzzle);
+        await restartPuzzleProgress(level.puzzle);
         trackPuzzleReset({
           paintedCellsBeforeReset: level.paintedCount,
           puzzle: level.puzzle,

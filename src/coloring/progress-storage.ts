@@ -58,7 +58,7 @@ export async function loadPuzzleProgress(
   }
 
   try {
-    return restoreProgress(puzzle, record.paintedCells);
+    return { ...restoreProgress(puzzle, record.paintedCells), attempt: record.attempt ?? 1 };
   } catch {
     // A malformed record behaves like an untouched puzzle; later saves replace it.
   }
@@ -71,6 +71,7 @@ export async function savePuzzleProgress(
 ) {
   await repository.put({
     artworkId: puzzle.id,
+    attempt: progress.attempt,
     paintedCells: encodeBitset(progress),
     puzzleSignature: createPuzzleSignature(puzzle),
     updatedAt: Date.now(),
@@ -79,7 +80,17 @@ export async function savePuzzleProgress(
   notifyProgressChanged(puzzle.id);
 }
 
-export async function clearPuzzleProgress(
+export async function restartPuzzleProgress(
+  puzzle: PuzzleDefinition,
+  repository: ProgressRepository = indexedDbProgressRepository
+) {
+  const stored = await repository.get(puzzle.id);
+  const progress = { ...createPuzzleProgress(puzzle), attempt: (stored?.attempt ?? 1) + 1 };
+  await savePuzzleProgress(puzzle, progress, repository);
+  return progress;
+}
+
+export async function deletePuzzleProgress(
   puzzle: PuzzleDefinition,
   repository: ProgressRepository = indexedDbProgressRepository
 ) {

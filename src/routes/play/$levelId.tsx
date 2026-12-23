@@ -12,11 +12,11 @@ import {
   trackPuzzleReset,
   trackPuzzleStarted,
 } from "@/analytics/posthog";
-import { clonePuzzleProgress, createProgressSummary, createPuzzleProgress } from "@/coloring/progress";
+import { clonePuzzleProgress, createProgressSummary } from "@/coloring/progress";
 import {
-  clearPuzzleProgress,
   createProgressSaveController,
   type ProgressSaveStatus,
+  restartPuzzleProgress,
 } from "@/coloring/progress-storage";
 import { ArtworkCredit } from "@/components/artwork/artwork-credit";
 import { ArtworkLoadError, ArtworkLoading } from "@/components/board/artwork-load-state";
@@ -351,9 +351,7 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
 
     try {
       await progressSaver.discard();
-      await clearPuzzleProgress(puzzle);
-
-      const emptyProgress = createPuzzleProgress(puzzle);
+      const emptyProgress = await restartPuzzleProgress(puzzle);
       trackPuzzleReset({ paintedCellsBeforeReset, puzzle, source: artworkSource, surface: "board" });
       paintedCellsRef.current = 0;
       completedRef.current = false;
@@ -367,7 +365,7 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
       setResetVersion((version) => version + 1);
       resettingRef.current = false;
     } catch (error) {
-      // Discard removes the pending snapshot; restore it if deleting the stored record fails.
+      // Discard removes the pending snapshot; restore it if starting over fails.
       progressSaver.schedule(progress, true);
       resettingRef.current = false;
       throw error;

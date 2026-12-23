@@ -14,6 +14,7 @@ export interface PuzzleDefinition {
 }
 
 export interface PuzzleProgress {
+  attempt: number;
   paintedByColor: Uint32Array;
   paintedCount: number;
   paintedPixels: Uint8Array;

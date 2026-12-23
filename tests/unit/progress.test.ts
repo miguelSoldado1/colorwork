@@ -39,6 +39,7 @@ describe("createPuzzleProgress", () => {
 describe("clonePuzzleProgress", () => {
   it("preserves progress in independent mutable buffers", () => {
     const progress = createPuzzleProgress(smallPuzzle);
+    progress.attempt = 2;
     progress.paintedPixels[1] = 1;
     progress.paintedByColor[1] = 1;
     progress.paintedCount = 1;
@@ -48,6 +49,7 @@ describe("clonePuzzleProgress", () => {
     progress.paintedByColor[1] = 0;
 
     expect(clone).toEqual({
+      attempt: 2,
       paintedByColor: new Uint32Array([0, 1, 0]),
       paintedCount: 1,
       paintedPixels: new Uint8Array([

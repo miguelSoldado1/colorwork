@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createPuzzleProgress } from "@/coloring/progress";
-import { createProgressSaveController, loadPuzzleProgress, savePuzzleProgress } from "@/coloring/progress-storage";
+import {
+  createProgressSaveController,
+  createPuzzleSignature,
+  loadPuzzleProgress,
+  restartPuzzleProgress,
+  savePuzzleProgress,
+} from "@/coloring/progress-storage";
 import type { ProgressRepository } from "@/coloring/progress-storage";
 import type { PuzzleDefinition } from "@/coloring/types";
 import type { StoredProgressV1 } from "@/storage/colorwork-database";
@@ -86,6 +92,34 @@ describe("puzzle progress storage", () => {
 
     const [record] = repository.values.values();
     expect(record.paintedCells).toEqual(new Uint8Array([1, 2]));
+  });
+
+  it("keeps an empty record with a higher attempt after starting over", async () => {
+    const repository = new MemoryProgressRepository();
+    const progress = createPuzzleProgress(puzzle);
+    paintCells(progress, puzzle, [0, 3, 9]);
+    await savePuzzleProgress(puzzle, progress, repository);
+
+    await restartPuzzleProgress(puzzle, repository);
+    const restarted = await restartPuzzleProgress(puzzle, repository);
+    expect(repository.values.get(puzzle.id)).toMatchObject({ attempt: 3, paintedCells: new Uint8Array([0, 0]) });
+
+    paintCells(restarted, puzzle, [3]);
+    await savePuzzleProgress(puzzle, restarted, repository);
+    await expect(loadPuzzleProgress(puzzle, repository)).resolves.toMatchObject({ attempt: 3, paintedCount: 1 });
+  });
+
+  it("reads saves from before attempts were stored as the first attempt", async () => {
+    const repository = new MemoryProgressRepository();
+    repository.values.set(puzzle.id, {
+      artworkId: puzzle.id,
+      paintedCells: new Uint8Array([1, 2]),
+      puzzleSignature: createPuzzleSignature(puzzle),
+      updatedAt: 0,
+      version: 1,
+    });
+
+    await expect(loadPuzzleProgress(puzzle, repository)).resolves.toMatchObject({ attempt: 1, paintedCount: 2 });
   });
 
   it("ignores progress after the immutable puzzle definition changes", async () => {

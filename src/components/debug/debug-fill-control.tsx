@@ -20,7 +20,7 @@ export function DebugFillControl({ onProgress, onSummary, progress, puzzle }: De
 
   function toggleFill(fill: boolean) {
     const nextProgress = fill
-      ? createCompletedPuzzleProgress(puzzle)
+      ? { ...createCompletedPuzzleProgress(puzzle), attempt: progress.attempt }
       : (progressBeforeFillRef.current ?? createPuzzleProgress(puzzle));
 
     progressBeforeFillRef.current = fill ? clonePuzzleProgress(progress) : null;

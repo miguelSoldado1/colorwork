@@ -7,6 +7,7 @@ export function createPuzzleProgress(puzzle: PuzzleDefinition) {
   paintedPixels.fill(UNPAINTED_PIXEL);
 
   return {
+    attempt: 1,
     paintedByColor: new Uint32Array(puzzle.palette.length),
     paintedCount: 0,
     paintedPixels,
@@ -15,6 +16,7 @@ export function createPuzzleProgress(puzzle: PuzzleDefinition) {
 
 export function createCompletedPuzzleProgress(puzzle: PuzzleDefinition) {
   return {
+    attempt: 1,
     paintedByColor: countTargetPixelsByColor(puzzle),
     paintedCount: puzzle.width * puzzle.height,
     paintedPixels: puzzle.targetPixels.slice(),
@@ -23,6 +25,7 @@ export function createCompletedPuzzleProgress(puzzle: PuzzleDefinition) {
 
 export function clonePuzzleProgress(progress: PuzzleProgress) {
   return {
+    attempt: progress.attempt,
     paintedByColor: progress.paintedByColor.slice(),
     paintedCount: progress.paintedCount,
     paintedPixels: progress.paintedPixels.slice(),

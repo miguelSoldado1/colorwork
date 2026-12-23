@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { evaluateImportedPuzzleAchievements } from "@/achievements/process-achievements";
 import { checkAndShowAchievementUnlocks } from "@/achievements/show-achievement-toast";
 import Trash from "@/assets/icons/trash.svg?react";
-import { clearPuzzleProgress } from "@/coloring/progress-storage";
+import { deletePuzzleProgress } from "@/coloring/progress-storage";
 import { Button } from "@/components/ui/button";
 import { useConfirmAction } from "@/components/ui/use-confirm-action";
 import { deleteImportedPuzzle } from "@/levels/imported-levels";
@@ -25,7 +25,7 @@ export function DeleteArtworkControl({ level, onDeleted }: DeleteArtworkControlP
         await deleteImportedPuzzle(level.puzzle.id);
         queryClient.removeQueries({ queryKey: artworkQueryKeys.definition(level.puzzle.id) });
         checkAndShowAchievementUnlocks(evaluateImportedPuzzleAchievements);
-        await clearPuzzleProgress(level.puzzle);
+        await deletePuzzleProgress(level.puzzle);
       },
       onDone: async () => {
         await queryClient.invalidateQueries({ queryKey: artworkQueryKeys.descriptions });

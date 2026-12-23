@@ -24,6 +24,7 @@ export interface StoredArtworkV1 {
 
 export interface StoredProgressV1 {
   artworkId: string;
+  attempt?: number;
   paintedCells: Uint8Array;
   puzzleSignature: string;
   updatedAt: number;
