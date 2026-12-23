@@ -1,0 +1,72 @@
+import { and, eq, inArray, sql } from "drizzle-orm";
+import { mergeProgress } from "@/coloring/merge-progress";
+import { createPuzzleSignature } from "@/coloring/progress-storage";
+import { findLevel } from "@/levels/level-catalog";
+import { getDb } from "@/lib/db";
+import { artworkProgress } from "@/lib/db/schema";
+import type { AuthContext } from "@/lib/auth-middleware";
+import type { GetProgressInput, SaveProgressInput } from "../functions/progress-functions";
+
+export function listProgressService({ userId }: AuthContext) {
+  return getDb()
+    .select({
+      artworkId: artworkProgress.artworkId,
+      attempt: artworkProgress.attempt,
+      paintedCellsHash: sql<string>`encode(sha256(${artworkProgress.paintedCells}), 'hex')`,
+      puzzleSignature: artworkProgress.puzzleSignature,
+      updatedAt: artworkProgress.updatedAt,
+    })
+    .from(artworkProgress)
+    .where(eq(artworkProgress.userId, userId));
+}
+
+export function getProgressService({ artworkIds }: GetProgressInput, { userId }: AuthContext) {
+  return getDb()
+    .select()
+    .from(artworkProgress)
+    .where(and(eq(artworkProgress.userId, userId), inArray(artworkProgress.artworkId, artworkIds)));
+}
+
+export function saveProgressService(data: SaveProgressInput, { userId }: AuthContext) {
+  assertCurrentCatalogArtwork(data);
+
+  return getDb().transaction(async (transaction) => {
+    const [created] = await transaction
+      .insert(artworkProgress)
+      .values({ ...data, paintedCells: Buffer.from(data.paintedCells), userId })
+      .onConflictDoNothing()
+      .returning();
+
+    if (created) {
+      return created;
+    }
+
+    const isSameArtwork = and(eq(artworkProgress.userId, userId), eq(artworkProgress.artworkId, data.artworkId));
+    const [stored] = await transaction.select().from(artworkProgress).where(isSameArtwork).for("update");
+
+    const artworkChanged = stored.puzzleSignature !== data.puzzleSignature;
+    const { attempt, paintedCells, puzzleSignature, updatedAt } = artworkChanged ? data : mergeProgress(stored, data);
+
+    const [updated] = await transaction
+      .update(artworkProgress)
+      .set({ attempt, paintedCells: Buffer.from(paintedCells), puzzleSignature, updatedAt })
+      .where(isSameArtwork)
+      .returning();
+    return updated;
+  });
+}
+
+function assertCurrentCatalogArtwork({ artworkId, paintedCells, puzzleSignature }: SaveProgressInput) {
+  const puzzle = findLevel(artworkId);
+  if (!puzzle) {
+    throw new Error("This artwork can't be synced");
+  }
+
+  if (puzzleSignature !== createPuzzleSignature(puzzle)) {
+    throw new Error("This artwork has changed. Reload Colorwork to keep syncing.");
+  }
+
+  if (paintedCells.length !== Math.ceil((puzzle.width * puzzle.height) / 8)) {
+    throw new Error("This progress doesn't fit the artwork");
+  }
+}

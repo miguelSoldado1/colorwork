@@ -368,7 +368,7 @@ function restoreProgress(puzzle: PuzzleDefinition, bitset: Uint8Array) {
   return progress;
 }
 
-function createPuzzleSignature(puzzle: PuzzleDefinition) {
+export function createPuzzleSignature(puzzle: PuzzleDefinition) {
   const cached = puzzleSignatures.get(puzzle);
   if (cached) {
     return cached;

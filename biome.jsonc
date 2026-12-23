@@ -25,6 +25,9 @@
       "performance": {
         // React Compiler stabilizes JSX callbacks where doing so is useful.
         "noJsxPropsBind": "off"
+      },
+      "suspicious": {
+        "noBitwiseOperators": "off"
       }
     }
   },
@@ -47,5 +50,17 @@
         }
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["src/server/functions/**"],
+      "linter": {
+        "rules": {
+          "performance": {
+            "noNamespaceImport": "off"
+          }
+        }
+      }
+    }
+  ]
 }
