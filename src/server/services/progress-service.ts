@@ -1,9 +1,9 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
-import { mergeProgress } from "@/coloring/merge-progress";
-import { createPuzzleSignature } from "@/coloring/progress-storage";
+import { createPuzzleSignature } from "@/coloring/puzzle-signature";
 import { findLevel } from "@/levels/level-catalog";
 import { getDb } from "@/lib/db";
 import { artworkProgress } from "@/lib/db/schema";
+import { mergeProgress } from "@/sync/merge-progress";
 import type { AuthContext } from "@/lib/auth-middleware";
 import type { GetProgressInput, SaveProgressInput } from "../functions/progress-functions";
 

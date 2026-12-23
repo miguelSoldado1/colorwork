@@ -2,11 +2,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createPuzzleProgress } from "@/coloring/progress";
 import {
   createProgressSaveController,
-  createPuzzleSignature,
   loadPuzzleProgress,
   restartPuzzleProgress,
   savePuzzleProgress,
 } from "@/coloring/progress-storage";
+import { createPuzzleSignature } from "@/coloring/puzzle-signature";
 import type { ProgressRepository } from "@/coloring/progress-storage";
 import type { PuzzleDefinition } from "@/coloring/types";
 import type { StoredProgressV1 } from "@/storage/colorwork-database";

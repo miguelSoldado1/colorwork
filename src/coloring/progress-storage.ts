@@ -1,5 +1,6 @@
 import { getColorworkDatabase } from "../storage/colorwork-database";
 import { createPuzzleProgress, UNPAINTED_PIXEL } from "./progress";
+import { createPuzzleSignature } from "./puzzle-signature";
 import type { StoredProgressV1 } from "../storage/colorwork-database";
 import type { PuzzleDefinition, PuzzleProgress } from "./types";
 
@@ -8,7 +9,6 @@ const STORAGE_CHANNEL = "colorwork:progress";
 const STORAGE_VERSION = 1;
 
 let progressChannel: BroadcastChannel | null | undefined;
-const puzzleSignatures = new WeakMap<PuzzleDefinition, string>();
 
 export interface ProgressRepository {
   delete: (artworkId: string) => Promise<void>;
@@ -377,36 +377,6 @@ function restoreProgress(puzzle: PuzzleDefinition, bitset: Uint8Array) {
     progress.paintedCount += 1;
   }
   return progress;
-}
-
-export function createPuzzleSignature(puzzle: PuzzleDefinition) {
-  const cached = puzzleSignatures.get(puzzle);
-  if (cached) {
-    return cached;
-  }
-
-  const HASH_MODULUS = 4_294_967_291;
-  let hash = 17;
-
-  function mix(value: number) {
-    hash = (hash * 31 + value) % HASH_MODULUS;
-  }
-
-  mix(puzzle.width);
-  mix(puzzle.height);
-  for (const color of puzzle.palette) {
-    for (let index = 0; index < color.length; index += 1) {
-      mix(color.charCodeAt(index));
-    }
-    mix(0);
-  }
-  for (const colorIndex of puzzle.targetPixels) {
-    mix(colorIndex);
-  }
-
-  const signature = `${puzzle.width}x${puzzle.height}:${puzzle.palette.length}:${hash.toString(36)}`;
-  puzzleSignatures.set(puzzle, signature);
-  return signature;
 }
 
 function isStoredProgress(value: unknown): value is StoredProgressV1 {

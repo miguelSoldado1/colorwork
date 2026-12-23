@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { mergeProgress } from "@/coloring/merge-progress";
-import type { SyncedProgress } from "@/coloring/merge-progress";
+import { mergeProgress } from "@/sync/merge-progress";
+import type { SyncedProgress } from "@/sync/merge-progress";
 
 const EARLIER = new Date("2026-12-01T10:00:00Z");
 const LATER = new Date("2026-12-02T10:00:00Z");
