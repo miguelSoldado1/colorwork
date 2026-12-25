@@ -7,7 +7,7 @@ import {
   savePuzzleProgress,
 } from "@/coloring/progress-storage";
 import { createPuzzleSignature } from "@/coloring/puzzle-signature";
-import type { ProgressRepository } from "@/coloring/progress-storage";
+import { MemoryProgressRepository } from "./helpers/memory-progress-repository";
 import type { PuzzleDefinition } from "@/coloring/types";
 import type { StoredProgressV1 } from "@/storage/colorwork-database";
 
@@ -19,35 +19,6 @@ const puzzle = {
   targetPixels: new Uint8Array([0, 1, 0, 1, 0, 1, 0, 1, 0, 1]),
   width: 5,
 } satisfies PuzzleDefinition;
-
-class MemoryProgressRepository implements ProgressRepository {
-  readonly values = new Map<string, StoredProgressV1>();
-  failWrites: boolean;
-  writeAttempts = 0;
-
-  constructor() {
-    this.failWrites = false;
-  }
-
-  delete(artworkId: string) {
-    this.values.delete(artworkId);
-    return Promise.resolve();
-  }
-
-  get(artworkId: string) {
-    const record = this.values.get(artworkId);
-    return Promise.resolve(record ? structuredClone(record) : undefined);
-  }
-
-  put(record: StoredProgressV1) {
-    this.writeAttempts += 1;
-    if (this.failWrites) {
-      return Promise.reject(new DOMException("Storage is unavailable", "QuotaExceededError"));
-    }
-    this.values.set(record.artworkId, structuredClone(record));
-    return Promise.resolve();
-  }
-}
 
 class ControlledProgressRepository extends MemoryProgressRepository {
   readonly pendingWrites: Array<{ record: StoredProgressV1; resolve: () => void }> = [];

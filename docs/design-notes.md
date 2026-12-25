@@ -110,6 +110,10 @@ Holding Space pans until release. Space used to paint alongside Enter, which tur
 
 "Start over" clears progress from either the menu preview or the board header without opening a modal, since the artwork already on screen shows what will be cleared. Both surfaces share `useConfirmAction` while keeping their own layout and wording. Clearing progress is also the only way to repaint a finished piece; opening a finished board restores it completed.
 
+### Syncing with a board open
+
+An open board picks up painting from other devices and tabs without moving the camera, changing the tool or color, or celebrating. If the artwork was started over elsewhere, the board clears too.
+
 ### Renaming imported artwork
 
 Imported artwork is renamed in place by clicking its title on the board. We tried a pencil icon button first and cut it because it duplicated the tool rail icon and ate into the title width on phones.

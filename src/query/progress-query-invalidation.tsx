@@ -8,7 +8,7 @@ export function ProgressQueryInvalidation() {
 
   useEffect(
     () =>
-      subscribeToStoredProgress(async (artworkId) => {
+      subscribeToStoredProgress(async ({ artworkId }) => {
         await Promise.all([
           queryClient.invalidateQueries({ queryKey: artworkQueryKeys.descriptions }),
           queryClient.invalidateQueries({

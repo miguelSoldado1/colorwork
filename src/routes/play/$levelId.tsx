@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { toast } from "sonner";
 import { reconcileAchievements } from "@/achievements/process-achievements";
 import { checkAndShowAchievementUnlocks } from "@/achievements/show-achievement-toast";
@@ -12,9 +12,11 @@ import {
   trackPuzzleReset,
   trackPuzzleStarted,
 } from "@/analytics/posthog";
+import { followStoredProgress } from "@/coloring/follow-stored-progress";
 import { clonePuzzleProgress, createProgressSummary } from "@/coloring/progress";
 import {
   createProgressSaveController,
+  indexedDbProgressRepository,
   type ProgressSaveStatus,
   restartPuzzleProgress,
 } from "@/coloring/progress-storage";
@@ -51,6 +53,7 @@ import { pageHead } from "@/seo/page-head";
 import { loadUserPreferences, saveUserPreferences } from "@/user-preferences";
 import type { QueryClient } from "@tanstack/react-query";
 import type { PuzzleCompletionFact } from "@/achievements/process-achievements";
+import type { ColoringBoardController } from "@/coloring/create-coloring-board";
 import type { ColoringTool, ProgressSummary, PuzzleDefinition, PuzzleProgress } from "@/coloring/types";
 
 export const Route = createFileRoute("/play/$levelId")({
@@ -143,6 +146,7 @@ interface ColoringAppProps {
 
 function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
   const queryClient = useQueryClient();
+  const boardControllerRef = useRef<ColoringBoardController>(null);
   const overviewCanvasRef = useRef<HTMLCanvasElement>(null);
   const persistedArtworkNameRef = useRef(puzzle.name);
   const routeLeftRef = useRef(false);
@@ -185,6 +189,36 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
   }, [artworkSource, initialProgress, puzzle, totalCells]);
 
   useEffect(() => progressSaver.connect(), [progressSaver]);
+
+  function showSummaryWithoutCelebrating(nextSummary: ProgressSummary) {
+    paintedCellsRef.current = nextSummary.paintedCount;
+    paintedByColorRef.current = nextSummary.paintedByColor;
+    completedRef.current = isPuzzleComplete(nextSummary);
+    if (!completedRef.current) {
+      setCelebrateCompletion(false);
+      toast.dismiss(NEXT_ARTWORK_TOAST_ID);
+    }
+    setSummary(nextSummary);
+  }
+
+  const getFollowedProgress = useEffectEvent(() => (resettingRef.current ? undefined : progress));
+  const showStoredProgress = useEffectEvent((storedProgress: PuzzleProgress) => {
+    boardControllerRef.current?.replaceProgress(storedProgress);
+    showSummaryWithoutCelebrating(createProgressSummary(puzzle, progress));
+  });
+  const saveBoardProgress = useEffectEvent(() => progressSaver.schedule(progress, true));
+
+  useEffect(
+    () =>
+      followStoredProgress({
+        getProgress: getFollowedProgress,
+        puzzle,
+        replaceProgress: showStoredProgress,
+        repository: indexedDbProgressRepository,
+        save: saveBoardProgress,
+      }),
+    [puzzle]
+  );
 
   useEffect(() => {
     routeLeftRef.current = false;
@@ -353,14 +387,8 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
       await progressSaver.discard();
       const emptyProgress = await restartPuzzleProgress(puzzle);
       trackPuzzleReset({ paintedCellsBeforeReset, puzzle, source: artworkSource, surface: "board" });
-      paintedCellsRef.current = 0;
-      completedRef.current = false;
-      const emptySummary = createProgressSummary(puzzle, emptyProgress);
-      paintedByColorRef.current = emptySummary.paintedByColor;
-      setCelebrateCompletion(false);
-      toast.dismiss(NEXT_ARTWORK_TOAST_ID);
+      showSummaryWithoutCelebrating(createProgressSummary(puzzle, emptyProgress));
       setProgress(emptyProgress);
-      setSummary(emptySummary);
       setSelectedColor(0);
       setResetVersion((version) => version + 1);
       resettingRef.current = false;
@@ -440,6 +468,7 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
           <ColoringBoard
             celebrateCompletion={celebrateCompletion}
             colorSelection={colorSelection}
+            controllerRef={boardControllerRef}
             highlightMissing={highlightMissing}
             onProgress={updateBoardProgress}
             onSelectColor={setSelectedColor}

@@ -32,6 +32,23 @@ export function clonePuzzleProgress(progress: PuzzleProgress) {
   };
 }
 
+export function combinePuzzleProgress(progress: PuzzleProgress, stored: PuzzleProgress) {
+  const combined = clonePuzzleProgress(stored);
+
+  progress.paintedPixels.forEach((colorIndex, pixelIndex) => {
+    if (colorIndex !== UNPAINTED_PIXEL && combined.paintedPixels[pixelIndex] === UNPAINTED_PIXEL) {
+      combined.paintedPixels[pixelIndex] = colorIndex;
+      combined.paintedByColor[colorIndex] += 1;
+      combined.paintedCount += 1;
+    }
+  });
+  return combined;
+}
+
+export function countPaintedCellBytes({ height, width }: PuzzleDefinition) {
+  return Math.ceil((width * height) / 8);
+}
+
 export function countTargetPixelsByColor(puzzle: PuzzleDefinition) {
   const totals = new Uint32Array(puzzle.palette.length);
 

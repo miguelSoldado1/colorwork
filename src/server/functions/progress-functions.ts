@@ -8,13 +8,13 @@ import * as progressService from "../services/progress-service";
 const artworkIdSchema = z.string().trim().min(1).max(200);
 
 const getProgressSchema = z.object({
-  artworkIds: z.array(artworkIdSchema).min(1).max(50),
+  artworkId: artworkIdSchema,
 });
 
 const saveProgressSchema = z.object({
   artworkId: artworkIdSchema,
   attempt: z.int32().positive(),
-  paintedCells: z.instanceof(Uint8Array),
+  paintedCells: z.instanceof(Uint8Array<ArrayBufferLike>),
   puzzleSignature: z.string().trim().min(1).max(100),
   updatedAt: z.date(),
 });

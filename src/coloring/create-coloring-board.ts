@@ -50,6 +50,8 @@ const WHEEL_SETTLE_DELAY = 150;
 const CELL_EDGE_EPSILON = 0.000_001;
 const MAX_CELL_SNAP_LOSS = 0.1;
 
+export type ColoringBoardController = ReturnType<typeof createColoringBoard>;
+
 export const TARGET_GUIDE_MAX_ALPHA = 0.42;
 export const SELECTION_ALPHA = 0.3;
 
@@ -91,15 +93,6 @@ export function createColoringBoard({
     writePaintedPixel(targetImage.data, index, [gray, gray, gray, 255]);
   }
   targetContext.putImageData(targetImage, 0, 0);
-
-  for (let index = 0; index < progress.paintedPixels.length; index += 1) {
-    const colorIndex = progress.paintedPixels[index];
-    if (colorIndex === UNPAINTED_PIXEL) {
-      continue;
-    }
-    writePaintedPixel(paintedImage.data, index, paletteRgba[colorIndex]);
-  }
-  paintedContext.putImageData(paintedImage, 0, 0);
 
   let selectedColor = initialSelectedColor;
   let selectedTool = initialTool;
@@ -144,6 +137,17 @@ export function createColoringBoard({
   let frameId: number | undefined;
   let progressFrameId: number | undefined;
   let destroyed = false;
+
+  function rebuildPaintedLayer() {
+    paintedImage.data.fill(0);
+    for (let index = 0; index < progress.paintedPixels.length; index += 1) {
+      const colorIndex = progress.paintedPixels[index];
+      if (colorIndex !== UNPAINTED_PIXEL) {
+        writePaintedPixel(paintedImage.data, index, paletteRgba[colorIndex]);
+      }
+    }
+    paintedContext.putImageData(paintedImage, 0, 0);
+  }
 
   function rebuildSelectionLayer() {
     selectionImage.data.fill(0);
@@ -352,10 +356,19 @@ export function createColoringBoard({
     if (progressFrameId !== undefined || destroyed) {
       return;
     }
-    progressFrameId = requestAnimationFrame(() => {
-      progressFrameId = undefined;
-      onProgress(createProgressSummary(puzzle, progress, totalByColor));
-    });
+    progressFrameId = requestAnimationFrame(reportProgress);
+  }
+
+  function reportPendingStrokes() {
+    if (progressFrameId !== undefined) {
+      cancelAnimationFrame(progressFrameId);
+      reportProgress();
+    }
+  }
+
+  function reportProgress() {
+    progressFrameId = undefined;
+    onProgress(createProgressSummary(puzzle, progress, totalByColor));
   }
 
   function render() {
@@ -1317,6 +1330,7 @@ export function createColoringBoard({
   }
 
   updateCursor();
+  rebuildPaintedLayer();
   rebuildSelectionLayer();
   resize();
 
@@ -1336,6 +1350,16 @@ export function createColoringBoard({
     },
     paintCell(index: number) {
       paintCell({ x: index % puzzle.width, y: Math.floor(index / puzzle.width) });
+    },
+    replaceProgress(nextProgress: PuzzleProgress) {
+      reportPendingStrokes();
+      progress.attempt = nextProgress.attempt;
+      progress.paintedByColor.set(nextProgress.paintedByColor);
+      progress.paintedCount = nextProgress.paintedCount;
+      progress.paintedPixels.set(nextProgress.paintedPixels);
+      rebuildPaintedLayer();
+      rebuildSelectionLayer();
+      scheduleRender();
     },
     setHighlightMissing(highlighted: boolean) {
       highlightMissing = highlighted;

@@ -1,19 +1,43 @@
 import { getColorworkDatabase } from "../storage/colorwork-database";
-import { createPuzzleProgress, UNPAINTED_PIXEL } from "./progress";
+import { countPaintedCellBytes, createPuzzleProgress, UNPAINTED_PIXEL } from "./progress";
 import { createPuzzleSignature } from "./puzzle-signature";
 import type { StoredProgressV1 } from "../storage/colorwork-database";
 import type { PuzzleDefinition, PuzzleProgress } from "./types";
 
 const STORAGE_EVENT = "colorwork:progress-changed";
+const BEFORE_SAVE_EVENT = "colorwork:before-progress-save";
 const STORAGE_CHANNEL = "colorwork:progress";
 const STORAGE_VERSION = 1;
 
 let progressChannel: BroadcastChannel | null | undefined;
 
+export type ProgressChange = (record: StoredProgressV1 | undefined) => StoredProgressV1 | undefined;
+
 export interface ProgressRepository {
   delete: (artworkId: string) => Promise<void>;
   get: (artworkId: string) => Promise<StoredProgressV1 | undefined>;
   put: (record: StoredProgressV1) => Promise<void>;
+  update: (artworkId: string, change: ProgressChange) => Promise<StoredProgressV1 | undefined>;
+}
+
+export interface StoredProgressEvent {
+  artworkId: string;
+  attemptChange?: "renumbered" | "restarted";
+  record?: StoredProgressV1;
+}
+
+interface StorePuzzleProgressOptions {
+  attemptChange?: StoredProgressEvent["attemptChange"];
+  progress: PuzzleProgress;
+  puzzle: PuzzleDefinition;
+  repository: ProgressRepository;
+}
+
+interface UpdatePuzzleProgressOptions {
+  artworkId: string;
+  attemptChange: StoredProgressEvent["attemptChange"];
+  change: ProgressChange;
+  repository: ProgressRepository;
 }
 
 export type ProgressSaveStatus = "error" | "idle" | "saved" | "saving";
@@ -24,7 +48,7 @@ interface ProgressSaveControllerOptions {
   repository?: ProgressRepository;
 }
 
-const indexedDbProgressRepository: ProgressRepository = {
+export const indexedDbProgressRepository: ProgressRepository = {
   async delete(artworkId) {
     const database = await getColorworkDatabase();
     await database.delete("progress", artworkId);
@@ -40,6 +64,14 @@ const indexedDbProgressRepository: ProgressRepository = {
     transaction.commit?.();
     await Promise.all([write, transaction.done]);
   },
+  async update(artworkId, change) {
+    const database = await getColorworkDatabase();
+    const transaction = database.transaction("progress", "readwrite");
+    const record = change(await transaction.store.get(artworkId));
+    await Promise.all([record && transaction.store.put(record), transaction.done]);
+
+    return record;
+  },
 };
 
 const DEBOUNCE_DELAY = 750;
@@ -52,15 +84,12 @@ export async function loadPuzzleProgress(
   puzzle: PuzzleDefinition,
   repository: ProgressRepository = indexedDbProgressRepository
 ) {
-  const record = await repository.get(puzzle.id);
-  if (!(record && isStoredProgress(record)) || record.puzzleSignature !== createPuzzleSignature(puzzle)) {
-    return;
-  }
+  return restorePuzzleProgress(puzzle, await repository.get(puzzle.id));
+}
 
-  try {
+export function restorePuzzleProgress(puzzle: PuzzleDefinition, record: StoredProgressV1 | undefined) {
+  if (isProgressForPuzzle(puzzle, record)) {
     return { ...restoreProgress(puzzle, record.paintedCells), attempt: record.attempt ?? 1 };
-  } catch {
-    // A malformed record behaves like an untouched puzzle; later saves replace it.
   }
 }
 
@@ -69,15 +98,33 @@ export async function savePuzzleProgress(
   progress: PuzzleProgress,
   repository: ProgressRepository = indexedDbProgressRepository
 ) {
-  await repository.put({
+  await storePuzzleProgress({ progress, puzzle, repository });
+}
+
+async function storePuzzleProgress({ attemptChange, progress, puzzle, repository }: StorePuzzleProgressOptions) {
+  const record: StoredProgressV1 = {
     artworkId: puzzle.id,
     attempt: progress.attempt,
     paintedCells: encodeBitset(progress),
     puzzleSignature: createPuzzleSignature(puzzle),
     updatedAt: Date.now(),
     version: STORAGE_VERSION,
-  });
-  notifyProgressChanged(puzzle.id);
+  };
+  notifyBeforeProgressSave(record);
+  await repository.put(record);
+  notifyProgressChanged({ artworkId: puzzle.id, attemptChange, record });
+}
+
+export async function updatePuzzleProgress({
+  artworkId,
+  attemptChange,
+  change,
+  repository,
+}: UpdatePuzzleProgressOptions) {
+  const record = await repository.update(artworkId, change);
+  if (record) {
+    notifyProgressChanged({ artworkId, attemptChange, record });
+  }
 }
 
 export async function restartPuzzleProgress(
@@ -86,7 +133,7 @@ export async function restartPuzzleProgress(
 ) {
   const stored = await repository.get(puzzle.id);
   const progress = { ...createPuzzleProgress(puzzle), attempt: (stored?.attempt ?? 1) + 1 };
-  await savePuzzleProgress(puzzle, progress, repository);
+  await storePuzzleProgress({ attemptChange: "restarted", progress, puzzle, repository });
   return progress;
 }
 
@@ -95,7 +142,7 @@ export async function deletePuzzleProgress(
   repository: ProgressRepository = indexedDbProgressRepository
 ) {
   await repository.delete(puzzle.id);
-  notifyProgressChanged(puzzle.id);
+  notifyProgressChanged({ artworkId: puzzle.id });
 }
 
 export async function clearAllPuzzleProgress() {
@@ -103,31 +150,24 @@ export async function clearAllPuzzleProgress() {
   const artworkIds = await database.getAllKeys("progress");
   await database.clear("progress");
   for (const artworkId of artworkIds) {
-    notifyProgressChanged(artworkId);
+    notifyProgressChanged({ artworkId });
   }
 }
 
-export function subscribeToStoredProgress(onChange: (artworkId: string) => void) {
+export function subscribeToStoredProgress(onChange: (event: StoredProgressEvent) => void) {
   if (typeof window === "undefined") {
     return () => undefined;
   }
 
   function handleLocalChange(event: Event) {
-    const artworkId = (event as CustomEvent<unknown>).detail;
-    if (typeof artworkId === "string") {
-      onChange(artworkId);
-    }
+    onChange((event as CustomEvent<StoredProgressEvent>).detail);
   }
 
   window.addEventListener(STORAGE_EVENT, handleLocalChange);
 
   const channel = getProgressChannel();
   if (channel) {
-    const handleBroadcastChange = (event: MessageEvent<unknown>) => {
-      if (typeof event.data === "string") {
-        onChange(event.data);
-      }
-    };
+    const handleBroadcastChange = (event: MessageEvent<StoredProgressEvent>) => onChange(event.data);
     channel.addEventListener("message", handleBroadcastChange);
 
     return () => {
@@ -139,6 +179,15 @@ export function subscribeToStoredProgress(onChange: (artworkId: string) => void)
   return () => {
     window.removeEventListener(STORAGE_EVENT, handleLocalChange);
   };
+}
+
+export function subscribeBeforeProgressSave(onBeforeSave: (record: StoredProgressV1) => void) {
+  function handleBeforeSave(event: Event) {
+    onBeforeSave((event as CustomEvent<StoredProgressV1>).detail);
+  }
+
+  window.addEventListener(BEFORE_SAVE_EVENT, handleBeforeSave);
+  return () => window.removeEventListener(BEFORE_SAVE_EVENT, handleBeforeSave);
 }
 
 export function createProgressSaveController({
@@ -358,11 +407,6 @@ function encodeBitset(progress: PuzzleProgress) {
 }
 
 function restoreProgress(puzzle: PuzzleDefinition, bitset: Uint8Array) {
-  const expectedLength = Math.ceil((puzzle.width * puzzle.height) / 8);
-  if (bitset.length !== expectedLength) {
-    throw new RangeError("Stored progress has the wrong cell count.");
-  }
-
   const progress = createPuzzleProgress(puzzle);
   for (let pixelIndex = 0; pixelIndex < progress.paintedPixels.length; pixelIndex += 1) {
     const byte = bitset[Math.floor(pixelIndex / 8)];
@@ -377,6 +421,14 @@ function restoreProgress(puzzle: PuzzleDefinition, bitset: Uint8Array) {
     progress.paintedCount += 1;
   }
   return progress;
+}
+
+export function isProgressForPuzzle(puzzle: PuzzleDefinition, record: unknown): record is StoredProgressV1 {
+  return (
+    isStoredProgress(record) &&
+    record.puzzleSignature === createPuzzleSignature(puzzle) &&
+    record.paintedCells.length === countPaintedCellBytes(puzzle)
+  );
 }
 
 function isStoredProgress(value: unknown): value is StoredProgressV1 {
@@ -394,16 +446,22 @@ function isStoredProgress(value: unknown): value is StoredProgressV1 {
   );
 }
 
-function notifyProgressChanged(artworkId: string) {
+function notifyBeforeProgressSave(record: StoredProgressV1) {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(BEFORE_SAVE_EVENT, { detail: record }));
+  }
+}
+
+function notifyProgressChanged(change: StoredProgressEvent) {
   if (typeof window === "undefined") {
     return;
   }
 
-  window.dispatchEvent(new CustomEvent(STORAGE_EVENT, { detail: artworkId }));
+  window.dispatchEvent(new CustomEvent(STORAGE_EVENT, { detail: change }));
   const channel = getProgressChannel();
   if (channel) {
     try {
-      channel.postMessage(artworkId);
+      channel.postMessage(change);
     } catch {
       // Cross-tab synchronization is best effort; the local notification already succeeded.
     }

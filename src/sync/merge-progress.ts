@@ -5,6 +5,10 @@ export interface SyncedProgress {
   updatedAt: Date;
 }
 
+export function isBlankProgress({ paintedCells }: SyncedProgress) {
+  return paintedCells.every((byte) => byte === 0);
+}
+
 export function mergeProgress(first: SyncedProgress, second: SyncedProgress): SyncedProgress {
   if (first.attempt !== second.attempt) {
     return first.attempt > second.attempt ? first : second;

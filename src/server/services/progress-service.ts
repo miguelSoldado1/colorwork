@@ -1,4 +1,5 @@
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
+import { countPaintedCellBytes } from "@/coloring/progress";
 import { createPuzzleSignature } from "@/coloring/puzzle-signature";
 import { findLevel } from "@/levels/level-catalog";
 import { getDb } from "@/lib/db";
@@ -14,17 +15,18 @@ export function listProgressService({ userId }: AuthContext) {
       attempt: artworkProgress.attempt,
       paintedCellsHash: sql<string>`encode(sha256(${artworkProgress.paintedCells}), 'hex')`,
       puzzleSignature: artworkProgress.puzzleSignature,
-      updatedAt: artworkProgress.updatedAt,
     })
     .from(artworkProgress)
     .where(eq(artworkProgress.userId, userId));
 }
 
-export function getProgressService({ artworkIds }: GetProgressInput, { userId }: AuthContext) {
-  return getDb()
+export async function getProgressService({ artworkId }: GetProgressInput, { userId }: AuthContext) {
+  const rows = await getDb()
     .select()
     .from(artworkProgress)
-    .where(and(eq(artworkProgress.userId, userId), inArray(artworkProgress.artworkId, artworkIds)));
+    .where(and(eq(artworkProgress.userId, userId), eq(artworkProgress.artworkId, artworkId)));
+
+  return rows.at(0);
 }
 
 export function saveProgressService(data: SaveProgressInput, { userId }: AuthContext) {
@@ -66,7 +68,7 @@ function assertCurrentCatalogArtwork({ artworkId, paintedCells, puzzleSignature 
     throw new Error("This artwork has changed. Reload Colorwork to keep syncing.");
   }
 
-  if (paintedCells.length !== Math.ceil((puzzle.width * puzzle.height) / 8)) {
+  if (paintedCells.length !== countPaintedCellBytes(puzzle)) {
     throw new Error("This progress doesn't fit the artwork");
   }
 }

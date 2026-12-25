@@ -2,11 +2,13 @@ import { useEffect, useEffectEvent, useId, useRef } from "react";
 import { createColoringBoard } from "@/coloring/create-coloring-board";
 import { CompletionConfetti } from "@/components/board/completion-confetti";
 import type { RefObject } from "react";
+import type { ColoringBoardController } from "@/coloring/create-coloring-board";
 import type { ColoringTool, ProgressSummary, PuzzleDefinition, PuzzleProgress } from "@/coloring/types";
 
 interface ColoringBoardProps {
   celebrateCompletion: boolean;
   colorSelection: { colorIndex: number };
+  controllerRef: RefObject<ColoringBoardController | null>;
   highlightMissing: boolean;
   onProgress: (summary: ProgressSummary) => void;
   onSelectColor: (colorIndex: number) => void;
@@ -21,6 +23,7 @@ interface ColoringBoardProps {
 export function ColoringBoard({
   celebrateCompletion,
   colorSelection,
+  controllerRef,
   highlightMissing,
   onProgress,
   onSelectColor,
@@ -33,7 +36,6 @@ export function ColoringBoard({
 }: ColoringBoardProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const controllerRef = useRef<ReturnType<typeof createColoringBoard> | null>(null);
   const boardInstructionsId = useId();
   const getBoardSettings = useEffectEvent(() => ({
     gridVisible: showGrid,
@@ -70,27 +72,27 @@ export function ColoringBoard({
       controller.destroy();
       controllerRef.current = null;
     };
-  }, [overviewCanvasRef, progress, puzzle]);
+  }, [controllerRef, overviewCanvasRef, progress, puzzle]);
 
   useEffect(() => {
     controllerRef.current?.setSelectedColor(colorSelection.colorIndex);
-  }, [colorSelection]);
+  }, [colorSelection, controllerRef]);
 
   useEffect(() => {
     controllerRef.current?.setShowGrid(showGrid);
-  }, [showGrid]);
+  }, [controllerRef, showGrid]);
 
   useEffect(() => {
     controllerRef.current?.setShowNumbers(showNumbers);
-  }, [showNumbers]);
+  }, [controllerRef, showNumbers]);
 
   useEffect(() => {
     controllerRef.current?.setHighlightMissing(highlightMissing);
-  }, [highlightMissing]);
+  }, [controllerRef, highlightMissing]);
 
   useEffect(() => {
     controllerRef.current?.setTool(tool);
-  }, [tool]);
+  }, [controllerRef, tool]);
 
   return (
     <div className="grid h-full min-h-0 w-full min-w-0 place-items-center" ref={containerRef}>

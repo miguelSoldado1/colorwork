@@ -10,6 +10,7 @@ import { useServiceWorkerUpdates } from "@/pwa/use-service-worker-updates";
 import { ProgressQueryInvalidation } from "@/query/progress-query-invalidation";
 import { pageHead } from "@/seo/page-head";
 import appCss from "@/styles/index.css?url";
+import { BackgroundSync } from "@/sync/background-sync";
 import type { QueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
@@ -87,6 +88,7 @@ function RootRoute() {
   return (
     <>
       <ProgressQueryInvalidation />
+      <BackgroundSync />
       <Outlet />
       <Toaster />
     </>
