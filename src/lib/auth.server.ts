@@ -39,6 +39,7 @@ export function getAuth() {
     plugins: [tanstackStartCookies()],
     secret: BETTER_AUTH_SECRET,
     session: {
+      cookieCache: { enabled: true, maxAge: 60 * 5 },
       expiresIn: 60 * 60 * 24 * 90,
       freshAge: 0,
     },
