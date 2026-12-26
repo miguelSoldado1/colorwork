@@ -64,6 +64,12 @@ export const ACHIEVEMENTS = [
     name: "First import",
   },
   {
+    criteria: { metric: "stored-imported-puzzles", threshold: 5 },
+    description: "Keep 5 imported artworks in your collection. Now that's a gallery.",
+    id: "personal-collection",
+    name: "Personal collection",
+  },
+  {
     criteria: { metric: "completed-imported-puzzles", threshold: 1 },
     description: "Finish an artwork you imported. This one is all yours.",
     id: "custom-finish",
@@ -74,11 +80,5 @@ export const ACHIEVEMENTS = [
     description: "Finish 3 artworks you imported. Your pictures, your palette.",
     id: "custom-trio",
     name: "Three of your own",
-  },
-  {
-    criteria: { metric: "stored-imported-puzzles", threshold: 20 },
-    description: "Keep 20 imported artworks in your collection. Now that's a gallery.",
-    id: "personal-collection",
-    name: "Personal collection",
   },
 ] as const satisfies readonly AchievementDefinition[];

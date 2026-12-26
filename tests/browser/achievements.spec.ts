@@ -47,11 +47,11 @@ for (const width of [390, 1280]) {
     expect(after).toEqual(before);
     await expect(page.getByText("1 more artwork", { exact: true })).toHaveCount(2);
     await expect(page.getByText("5 more artworks", { exact: true })).toBeVisible();
-    await expect(page.getByText("20 / 20", { exact: true })).toBeVisible();
+    await expect(page.getByText("5 / 5", { exact: true })).toBeVisible();
     await expect(page.locator("#achievement-personal-collection").getByRole("link")).toHaveCount(0);
     await expect(page.getByRole("progressbar", { name: "Personal collection progress" })).toHaveAttribute(
       "aria-valuenow",
-      "20"
+      "5"
     );
     await expect(page.getByRole("progressbar", { name: "First finish progress" })).toHaveAttribute(
       "aria-valuenow",
@@ -68,7 +68,7 @@ test("opens a linked achievement and respects reduced motion", async ({ page }) 
   await expect(card).toBeFocused();
   await expect(card).toBeInViewport();
   await expect(card).toHaveCSS("animation-timing-function", "steps(1)");
-  await expect(card.getByText("20 more imports", { exact: true })).toBeVisible();
+  await expect(card.getByText("5 more imports", { exact: true })).toBeVisible();
 });
 
 test("opens achievements from the footer", async ({ page }) => {
