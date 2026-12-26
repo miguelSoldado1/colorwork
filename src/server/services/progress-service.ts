@@ -11,7 +11,9 @@ import type { AuthContext } from "@/lib/auth-middleware";
 import type { GetProgressInput, SaveProgressInput } from "../functions/progress-functions";
 
 export function listProgressService({ userId }: AuthContext) {
-  return getDb()
+  const db = getDb();
+
+  return db
     .select({
       artworkId: artworkProgress.artworkId,
       attempt: artworkProgress.attempt,
@@ -23,7 +25,9 @@ export function listProgressService({ userId }: AuthContext) {
 }
 
 export async function getProgressService({ artworkId }: GetProgressInput, { userId }: AuthContext) {
-  const rows = await getDb()
+  const db = getDb();
+
+  const rows = await db
     .select()
     .from(artworkProgress)
     .where(and(eq(artworkProgress.userId, userId), eq(artworkProgress.artworkId, artworkId)));
@@ -32,7 +36,9 @@ export async function getProgressService({ artworkId }: GetProgressInput, { user
 }
 
 export function saveProgressService(data: SaveProgressInput, { userId }: AuthContext) {
-  return getDb().transaction(async (transaction) => {
+  const db = getDb();
+
+  return db.transaction(async (transaction) => {
     const puzzle =
       findLevel(data.artworkId) ?? (await findSyncedImport({ artworkId: data.artworkId, db: transaction, userId }));
     assertProgressFitsPuzzle(data, puzzle);

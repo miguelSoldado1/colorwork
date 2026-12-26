@@ -25,13 +25,17 @@ export async function listImportsService({ userId }: AuthContext) {
 }
 
 export function getImportService({ artworkId }: ImportIdInput, { userId }: AuthContext) {
-  return findSyncedImport({ artworkId, db: getDb(), userId });
+  const db = getDb();
+
+  return findSyncedImport({ artworkId, db, userId });
 }
 
 export function saveImportService(data: SaveImportInput, { userId }: AuthContext) {
   assertImportedArtwork(data);
 
-  return getDb().transaction(async (transaction) => {
+  const db = getDb();
+
+  return db.transaction(async (transaction) => {
     const [{ importLimit }] = await selectImportLimit(transaction, userId).for("no key update");
 
     const isSameImport = matchImport(data.id, userId);
@@ -66,7 +70,9 @@ export function saveImportService(data: SaveImportInput, { userId }: AuthContext
 }
 
 export function deleteImportService({ artworkId }: ImportIdInput, { userId }: AuthContext) {
-  return getDb().transaction(async (transaction) => {
+  const db = getDb();
+
+  return db.transaction(async (transaction) => {
     const [deleted] = await transaction
       .update(importedArtwork)
       .set({ deletedAt: new Date(), name: null, palette: null, targetPixels: null })
