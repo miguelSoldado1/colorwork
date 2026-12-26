@@ -249,14 +249,24 @@ export function createColoringBoard({
     geometry.y = Math.round(geometry.y / cellSize) * cellSize;
   }
 
-  function zoomAt(factor: number, screenX = viewportWidth / 2, screenY = viewportHeight / 2) {
+  function settleCamera() {
+    snapCameraToGrid();
+    cameraIsSettled = true;
+    scheduleRender();
+  }
+
+  function zoomAt(factor: number, screenX: number, screenY: number) {
     if (!applyZoom(factor, screenX, screenY)) {
       return;
     }
 
-    snapCameraToGrid();
-    cameraIsSettled = true;
-    scheduleRender();
+    settleCamera();
+  }
+
+  function zoomAtPointer(event: PointerEvent) {
+    const bounds = canvas.getBoundingClientRect();
+    const zoomFactor = selectedTool === "zoom-in" ? ZOOM_STEP : 1 / ZOOM_STEP;
+    zoomAt(zoomFactor, event.clientX - bounds.left, event.clientY - bounds.top);
   }
 
   function applyZoom(factor: number, screenX: number, screenY: number) {
@@ -282,9 +292,7 @@ export function createColoringBoard({
 
   function settleWheelZoom() {
     wheelSettleTimer = undefined;
-    snapCameraToGrid();
-    cameraIsSettled = true;
-    scheduleRender();
+    settleCamera();
   }
 
   function handleWheel(event: WheelEvent) {
@@ -508,11 +516,7 @@ export function createColoringBoard({
   }
 
   function unpaintedFraction() {
-    const total = puzzle.targetPixels.length;
-    if (total === 0) {
-      return 0;
-    }
-    return 1 - progress.paintedCount / total;
+    return 1 - progress.paintedCount / puzzle.targetPixels.length;
   }
 
   function drawVisibleLayer(layer: HTMLCanvasElement) {
@@ -686,18 +690,26 @@ export function createColoringBoard({
     return { x, y };
   }
 
-  function paintCell(cell: Cell) {
-    const index = cell.y * puzzle.width + cell.x;
-    if (puzzle.targetPixels[index] !== selectedColor || progress.paintedPixels[index] !== UNPAINTED_PIXEL) {
-      return;
-    }
+  function isPaintable(index: number) {
+    return puzzle.targetPixels[index] === selectedColor && progress.paintedPixels[index] === UNPAINTED_PIXEL;
+  }
 
+  function markPainted(index: number) {
     progress.paintedPixels[index] = selectedColor;
     progress.paintedCount += 1;
     progress.paintedByColor[selectedColor] += 1;
     writePaintedPixel(paintedImage.data, index, paletteRgba[selectedColor]);
     clearPixel(selectionImage.data, index);
     clearPixel(missingImage.data, index);
+  }
+
+  function paintCell(cell: Cell) {
+    const index = cell.y * puzzle.width + cell.x;
+    if (!isPaintable(index)) {
+      return;
+    }
+
+    markPainted(index);
     paintedContext.putImageData(paintedImage, 0, 0, cell.x, cell.y, 1, 1);
     selectionContext.putImageData(selectionImage, 0, 0, cell.x, cell.y, 1, 1);
     missingContext.putImageData(missingImage, 0, 0, cell.x, cell.y, 1, 1);
@@ -708,7 +720,7 @@ export function createColoringBoard({
 
   function fillConnectedArea(start: Cell) {
     const startIndex = start.y * puzzle.width + start.x;
-    if (puzzle.targetPixels[startIndex] !== selectedColor || progress.paintedPixels[startIndex] !== UNPAINTED_PIXEL) {
+    if (!isPaintable(startIndex)) {
       return;
     }
 
@@ -725,15 +737,10 @@ export function createColoringBoard({
       if (x < visibleCells.startX || x >= visibleCells.endX || y < visibleCells.startY || y >= visibleCells.endY) {
         return;
       }
-      if (puzzle.targetPixels[index] !== selectedColor || progress.paintedPixels[index] !== UNPAINTED_PIXEL) {
+      if (!isPaintable(index)) {
         return;
       }
-      progress.paintedPixels[index] = selectedColor;
-      progress.paintedCount += 1;
-      progress.paintedByColor[selectedColor] += 1;
-      writePaintedPixel(paintedImage.data, index, paletteRgba[selectedColor]);
-      clearPixel(selectionImage.data, index);
-      clearPixel(missingImage.data, index);
+      markPainted(index);
       queue[queueEnd] = index;
       queueEnd += 1;
     }
@@ -799,8 +806,7 @@ export function createColoringBoard({
       return;
     }
     event.preventDefault();
-    cancelColorAdvance();
-    onSelectColor(puzzle.targetPixels[cell.y * puzzle.width + cell.x]);
+    selectCellColorAt(cell);
   }
 
   function selectCellColorAt(cell: Cell) {
@@ -943,11 +949,9 @@ export function createColoringBoard({
       return;
     }
 
-    snapCameraToGrid();
-    cameraIsSettled = true;
+    settleCamera();
     activeOverviewPointerId = undefined;
     overviewCanvas.style.cursor = "grab";
-    scheduleRender();
     if (overviewCanvas.hasPointerCapture(event.pointerId)) {
       overviewCanvas.releasePointerCapture(event.pointerId);
     }
@@ -962,6 +966,12 @@ export function createColoringBoard({
     } else {
       paintCell(cell);
     }
+  }
+
+  function beginPan(event: PointerEvent) {
+    cameraIsSettled = false;
+    previousPointerPosition = { x: event.clientX, y: event.clientY };
+    canvas.style.cursor = "grabbing";
   }
 
   function beginPinchGesture() {
@@ -1002,9 +1012,7 @@ export function createColoringBoard({
       keyboardCell = cell;
     }
     if (selectedTool === "pan") {
-      cameraIsSettled = false;
-      previousPointerPosition = { x: event.clientX, y: event.clientY };
-      canvas.style.cursor = "grabbing";
+      beginPan(event);
     } else {
       pendingTouch = {
         cell,
@@ -1032,11 +1040,9 @@ export function createColoringBoard({
 
     if (selectedTool === "pan") {
       event.preventDefault();
-      cameraIsSettled = false;
       activePointerId = event.pointerId;
-      previousPointerPosition = { x: event.clientX, y: event.clientY };
       canvas.setPointerCapture(event.pointerId);
-      canvas.style.cursor = "grabbing";
+      beginPan(event);
       return;
     }
 
@@ -1049,9 +1055,7 @@ export function createColoringBoard({
       return;
     }
     if (selectedTool === "zoom-in" || selectedTool === "zoom-out") {
-      const bounds = canvas.getBoundingClientRect();
-      const zoomFactor = selectedTool === "zoom-in" ? ZOOM_STEP : 1 / ZOOM_STEP;
-      zoomAt(zoomFactor, event.clientX - bounds.left, event.clientY - bounds.top);
+      zoomAtPointer(event);
       return;
     }
     beginPaintingPointer(event, cell);
@@ -1072,21 +1076,6 @@ export function createColoringBoard({
       return;
     }
     handleSinglePointerDown(event);
-  }
-
-  function moveTouchPan(event: PointerEvent) {
-    if (selectedTool !== "pan" || !previousPointerPosition) {
-      return false;
-    }
-
-    const deltaX = event.clientX - previousPointerPosition.x;
-    const deltaY = event.clientY - previousPointerPosition.y;
-    cameraX -= deltaX / geometry.cellSize;
-    cameraY -= deltaY / geometry.cellSize;
-    previousPointerPosition = { x: event.clientX, y: event.clientY };
-    updateGeometry();
-    scheduleRender();
-    return true;
   }
 
   function movePendingPaint(event: PointerEvent) {
@@ -1133,10 +1122,6 @@ export function createColoringBoard({
     if (event.pointerId !== activePointerId) {
       return true;
     }
-    if (moveTouchPan(event)) {
-      return true;
-    }
-
     if (pendingTouch) {
       movePendingPaint(event);
       return true;
@@ -1188,9 +1173,7 @@ export function createColoringBoard({
     if (selectedTool === "picker") {
       selectCellColor(event, cell);
     } else if (selectedTool === "zoom-in" || selectedTool === "zoom-out") {
-      const bounds = canvas.getBoundingClientRect();
-      const zoomFactor = selectedTool === "zoom-in" ? ZOOM_STEP : 1 / ZOOM_STEP;
-      zoomAt(zoomFactor, event.clientX - bounds.left, event.clientY - bounds.top);
+      zoomAtPointer(event);
     } else if (cell && selectedTool === "bucket") {
       fillConnectedArea(cell);
     } else if (cell && selectedTool === "pencil") {
@@ -1203,9 +1186,7 @@ export function createColoringBoard({
       pinchGesture = getPinchGesture();
     } else if (pinchGesture) {
       pinchGesture = undefined;
-      snapCameraToGrid();
-      cameraIsSettled = true;
-      scheduleRender();
+      settleCamera();
     }
     if (activeTouchPointers.size === 0) {
       touchGestureWasPinch = false;
@@ -1237,20 +1218,7 @@ export function createColoringBoard({
       performPendingTouch(event);
     }
     pendingTouch = undefined;
-
-    if (selectedTool === "pan") {
-      snapCameraToGrid();
-      cameraIsSettled = true;
-      scheduleRender();
-    }
-    activePointerId = undefined;
-    previousCell = undefined;
-    previousPointerPosition = undefined;
-    updateCursor();
-    releasePointerCapture(event);
-    releaseColorAdvance();
-    applyDeferredTool();
-    return true;
+    return false;
   }
 
   function finishPointer(event: PointerEvent) {
@@ -1263,9 +1231,7 @@ export function createColoringBoard({
     }
 
     if (selectedTool === "pan") {
-      snapCameraToGrid();
-      cameraIsSettled = true;
-      scheduleRender();
+      settleCamera();
     }
     activePointerId = undefined;
     previousCell = undefined;
