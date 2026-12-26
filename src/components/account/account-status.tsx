@@ -1,15 +1,26 @@
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { AccountDetails } from "@/components/account/account-details";
 import { AccountDialog } from "@/components/account/account-dialog";
 import { SignInOptions } from "@/components/account/sign-in-options";
 import { authClient } from "@/lib/auth-client";
+import { syncQueryOptions } from "@/query/sync-queries";
+import { loadSyncedAccountId } from "@/sync/synced-account";
 
 export function AccountStatus() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const { data: session, error, isPending } = authClient.useSession();
+  const [syncedAccountId] = useState(loadSyncedAccountId);
+
+  const userId = session?.user.id;
+  const sync = useQuery({ ...syncQueryOptions(userId), enabled: false });
   const [callbackError, setCallbackError] = useState<string>();
 
   const email = session?.user.email;
+  const syncFailed = sync.errorUpdatedAt > sync.dataUpdatedAt;
+  const isFirstSync = !sync.data && syncedAccountId !== userId;
+  const activeLabel = isFirstSync ? "Syncing to" : "Progress syncs to";
+  const syncLabel = syncFailed ? "Couldn't sync to" : activeLabel;
   const sessionUnknown = !session && (isPending || error !== null);
 
   // A failed Google or Discord sign-in returns here with the reason in the URL.
@@ -37,7 +48,7 @@ export function AccountStatus() {
   return (
     <>
       <div className="mt-2 flex min-w-0 items-center gap-1 text-muted-foreground text-xs">
-        <p className="shrink-0">{email ? "Progress syncs to" : "Progress is saved in this browser."}</p>
+        <p className="shrink-0">{email ? syncLabel : "Progress is saved in this browser."}</p>
         <button
           aria-haspopup="dialog"
           aria-label={email ? `Account, ${email}` : undefined}
