@@ -18,6 +18,7 @@ import {
 import { saveImportedPuzzle } from "@/levels/imported-levels";
 import { tryCatch } from "@/lib/try-catch";
 import { artworkQueryKeys } from "@/query/artwork-queries";
+import { syncQueryKeys } from "@/query/sync-queries";
 import type { ChangeEvent } from "react";
 import type { PuzzleDefinition } from "@/coloring/types";
 import type { ImageImportSource } from "@/image-import/import-image";
@@ -124,6 +125,7 @@ export function useImageImport() {
       return setError("Your artwork couldn't be saved. Check browser storage and try again.");
     }
 
+    queryClient.invalidateQueries({ queryKey: syncQueryKeys.all });
     checkAndShowAchievementUnlocks(evaluateImportedPuzzleAchievements);
     trackCustomArtworkImported({
       pixelScale: importSource.pixelScale,

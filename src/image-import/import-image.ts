@@ -1,15 +1,14 @@
 import { createSimplifiedPuzzleId } from "@/coloring/export-puzzle";
 import { getCanvasContext, readThemeColor } from "@/coloring/pixel-raster";
 import { constrainArtworkName } from "@/levels/artwork-name";
+import { isWithinImportLimits, MAX_IMPORT_CELL_COUNT, MAX_IMPORT_GRID_SIDE } from "@/levels/import-limits";
 import { type CropRect, type CropSize, getImageCropRect, type ImageCrop } from "./image-crop";
 import { countDistinctColors, greatestCommonDivisor, measurePixelArt, resampleBlocks } from "./image-resample";
 import { countPixelColors, createIndexedPixelData, suggestPaletteSize } from "./quantize-colors";
 import { cleanUpSpecks } from "./speck-cleanup";
 import type { PuzzleDefinition } from "@/coloring/types";
 
-export const MAX_IMPORT_CELL_COUNT = 65_536;
 export const DEFAULT_IMPORT_CELL_COUNT = 10_000;
-export const MAX_IMPORT_GRID_SIDE = 512;
 
 export const MAX_IMPORT_FILE_BYTES = 12 * 1024 * 1024;
 export const MAX_SOURCE_PIXEL_COUNT = 25_000_000;
@@ -228,10 +227,6 @@ export function getDefaultGridSize({ cellBudget, measurement }: DefaultGridOptio
   }
 
   return best ?? recommended;
-}
-
-function isWithinImportLimits({ height, width }: GridSize) {
-  return Math.max(width, height) <= MAX_IMPORT_GRID_SIDE && width * height <= MAX_IMPORT_CELL_COUNT;
 }
 
 export function createPuzzleFromImage(source: ImageImportSource, options: ImageImportOptions): PuzzleDefinition {

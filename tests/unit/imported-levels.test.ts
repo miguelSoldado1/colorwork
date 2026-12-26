@@ -1,13 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
-  type ArtworkRepository,
   findImportedPuzzle,
   loadImportedPuzzles,
   renameImportedPuzzle,
   saveImportedPuzzle,
 } from "@/levels/imported-levels";
+import { MemoryArtworkRepository } from "./helpers/memory-artwork-repository";
 import type { PuzzleDefinition } from "@/coloring/types";
-import type { StoredArtworkV1 } from "@/storage/colorwork-database";
 
 const puzzle = {
   height: 2,
@@ -17,29 +16,6 @@ const puzzle = {
   targetPixels: new Uint8Array([0, 1, 1, 0]),
   width: 2,
 } satisfies PuzzleDefinition;
-
-class MemoryArtworkRepository implements ArtworkRepository {
-  readonly values = new Map<string, StoredArtworkV1>();
-
-  delete(artworkId: string) {
-    this.values.delete(artworkId);
-    return Promise.resolve();
-  }
-
-  get(artworkId: string) {
-    const record = this.values.get(artworkId);
-    return Promise.resolve(record ? structuredClone(record) : undefined);
-  }
-
-  getAll() {
-    return Promise.resolve(Array.from(this.values.values(), (record) => structuredClone(record)));
-  }
-
-  put(record: StoredArtworkV1) {
-    this.values.set(record.id, structuredClone(record));
-    return Promise.resolve();
-  }
-}
 
 describe("imported artwork storage", () => {
   it("round-trips an imported puzzle through persistent records", async () => {

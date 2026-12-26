@@ -114,11 +114,17 @@ Holding Space pans until release. Space used to paint alongside Enter, which tur
 
 An open board picks up painting from other devices and tabs without moving the camera, changing the tool or color, or celebrating. If the artwork was started over elsewhere, the board clears too.
 
+If an imported artwork is deleted elsewhere, its open board returns to the menu with a short message.
+
+### Syncing imported artwork
+
+An account syncs five imports unless its limit is changed, starting with the oldest. The rest stay in the browser, and their menu preview says so. Deleting an import deletes it on every device and frees its slot for the next one. A delete wins over a rename or painting from another device.
+
 ### Renaming imported artwork
 
 Imported artwork is renamed in place by clicking its title on the board. We tried a pencil icon button first and cut it because it duplicated the tool rail icon and ate into the title width on phones.
 
-The title line stays 24 pixels tall across both states so editing never shifts the board below it. Renaming never changes the artwork id or rebuilds live Canvas state.
+The title line stays 24 pixels tall across both states so editing never shifts the board below it. Renaming never changes the artwork id or rebuilds live Canvas state. A rename from another device shows the next time the board opens.
 
 ## Palette and completion
 

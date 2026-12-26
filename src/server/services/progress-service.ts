@@ -5,6 +5,8 @@ import { findLevel } from "@/levels/level-catalog";
 import { getDb } from "@/lib/db";
 import { artworkProgress } from "@/lib/db/schema";
 import { mergeProgress } from "@/sync/merge-progress";
+import { findSyncedImport } from "./import-service";
+import type { PuzzleDefinition } from "@/coloring/types";
 import type { AuthContext } from "@/lib/auth-middleware";
 import type { GetProgressInput, SaveProgressInput } from "../functions/progress-functions";
 
@@ -30,9 +32,11 @@ export async function getProgressService({ artworkId }: GetProgressInput, { user
 }
 
 export function saveProgressService(data: SaveProgressInput, { userId }: AuthContext) {
-  assertCurrentCatalogArtwork(data);
-
   return getDb().transaction(async (transaction) => {
+    const puzzle =
+      findLevel(data.artworkId) ?? (await findSyncedImport({ artworkId: data.artworkId, db: transaction, userId }));
+    assertProgressFitsPuzzle(data, puzzle);
+
     const [created] = await transaction
       .insert(artworkProgress)
       .values({ ...data, paintedCells: Buffer.from(data.paintedCells), userId })
@@ -58,8 +62,10 @@ export function saveProgressService(data: SaveProgressInput, { userId }: AuthCon
   });
 }
 
-function assertCurrentCatalogArtwork({ artworkId, paintedCells, puzzleSignature }: SaveProgressInput) {
-  const puzzle = findLevel(artworkId);
+function assertProgressFitsPuzzle(
+  { paintedCells, puzzleSignature }: SaveProgressInput,
+  puzzle: PuzzleDefinition | undefined
+) {
   if (!puzzle) {
     throw new Error("This artwork can't be synced");
   }

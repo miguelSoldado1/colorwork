@@ -1,17 +1,18 @@
 import { subscribeBeforeProgressSave } from "@/coloring/progress-storage";
-import { findLevel } from "@/levels/level-catalog";
 import { isBlankProgress } from "./merge-progress";
 import { toSyncedProgress } from "./sync-progress";
 import { loadSyncedAccountId } from "./synced-account";
+import type { PuzzleDefinition } from "@/coloring/types";
 import type { ArtworkProgress } from "./sync-progress";
 
 interface SaveWhenHiddenOptions {
+  findSyncedPuzzle: (artworkId: string) => PuzzleDefinition | undefined;
   save: (progress: ArtworkProgress) => Promise<unknown>;
   sync: () => Promise<unknown>;
   userId: string;
 }
 
-export function saveProgressWhenHidden({ save, sync, userId }: SaveWhenHiddenOptions) {
+export function saveProgressWhenHidden({ findSyncedPuzzle, save, sync, userId }: SaveWhenHiddenOptions) {
   const unsent = new Map<string, ArtworkProgress>();
 
   function sendWhenHidden() {
@@ -29,7 +30,7 @@ export function saveProgressWhenHidden({ save, sync, userId }: SaveWhenHiddenOpt
   }
 
   const unsubscribe = subscribeBeforeProgressSave((record) => {
-    const puzzle = findLevel(record.artworkId);
+    const puzzle = findSyncedPuzzle(record.artworkId);
     const progress = puzzle && toSyncedProgress(puzzle, record);
     const attemptMatchesAccount = loadSyncedAccountId() === userId;
     if (!(progress && attemptMatchesAccount)) {

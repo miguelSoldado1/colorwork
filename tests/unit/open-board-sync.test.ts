@@ -3,7 +3,7 @@ import { followStoredProgress } from "@/coloring/follow-stored-progress";
 import { createPuzzleProgress } from "@/coloring/progress";
 import { createProgressSaveController, loadPuzzleProgress, restorePuzzleProgress } from "@/coloring/progress-storage";
 import { createPuzzleSignature } from "@/coloring/puzzle-signature";
-import { LEVELS } from "@/levels/level-catalog";
+import { findLevel, LEVELS } from "@/levels/level-catalog";
 import { saveProgressWhenHidden } from "@/sync/save-progress-when-hidden";
 import { syncProgress } from "@/sync/sync-progress";
 import { MemoryProgressRepository } from "./helpers/memory-progress-repository";
@@ -27,6 +27,7 @@ beforeEach(() => {
   page = stubBrowserPage(() => syncedAccountId);
   cleanups = [
     saveProgressWhenHidden({
+      findSyncedPuzzle: findLevel,
       save: (progress) => server.save(progress),
       sync: () => sync(),
       userId: "player",

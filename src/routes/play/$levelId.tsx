@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, Navigate } from "@tanstack/react-router";
+import { createFileRoute, Navigate, useNavigate } from "@tanstack/react-router";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { toast } from "sonner";
 import { reconcileAchievements } from "@/achievements/process-achievements";
@@ -47,9 +47,10 @@ import {
   artworkDefinitionQueryOptions,
   artworkDescriptionsQueryOptions,
   artworkProgressQueryOptions,
-  artworkQueryKeys,
 } from "@/query/artwork-queries";
+import { syncQueryKeys } from "@/query/sync-queries";
 import { pageHead } from "@/seo/page-head";
+import { useSyncResult } from "@/sync/use-sync-result";
 import { loadUserPreferences, saveUserPreferences } from "@/user-preferences";
 import type { QueryClient } from "@tanstack/react-query";
 import type { PuzzleCompletionFact } from "@/achievements/process-achievements";
@@ -145,10 +146,10 @@ interface ColoringAppProps {
 }
 
 function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const boardControllerRef = useRef<ColoringBoardController>(null);
   const overviewCanvasRef = useRef<HTMLCanvasElement>(null);
-  const persistedArtworkNameRef = useRef(puzzle.name);
   const routeLeftRef = useRef(false);
   const [artworkName, setArtworkName] = useState(puzzle.name);
   const [renaming, setRenaming] = useState(false);
@@ -225,18 +226,21 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
     return () => {
       routeLeftRef.current = true;
       toast.dismiss(NEXT_ARTWORK_TOAST_ID);
-      const nextName = persistedArtworkNameRef.current;
-      if (nextName === puzzle.name) {
-        return;
-      }
-
-      // Updating this active query during play would replace `puzzle` and rebuild the Canvas.
-      // Refresh it once the route is leaving, so a client-side return starts with the new name.
-      queryClient.setQueryData(artworkQueryKeys.definition(puzzle.id), (cachedPuzzle) =>
-        cachedPuzzle ? { ...cachedPuzzle, name: nextName } : cachedPuzzle
-      );
     };
-  }, [puzzle.id, puzzle.name, queryClient]);
+  }, []);
+
+  const deletedElsewhere = useSyncResult()?.deletedIds.includes(puzzle.id);
+  const leaveDeletedArtwork = useEffectEvent(async () => {
+    await progressSaver.discard();
+    toast("This artwork was deleted on another device.", { id: DELETED_ARTWORK_TOAST_ID });
+    await navigate({ replace: true, to: "/" });
+  });
+
+  useEffect(() => {
+    if (deletedElsewhere) {
+      leaveDeletedArtwork();
+    }
+  }, [deletedElsewhere]);
 
   useEffect(() => {
     saveUserPreferences(preferences);
@@ -363,14 +367,7 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
 
   async function renameArtwork(nextName: string) {
     await renameImportedPuzzle(puzzle.id, nextName);
-    persistedArtworkNameRef.current = nextName;
-    const definitionKey = artworkQueryKeys.definition(puzzle.id);
-    const boardReopened = Boolean(queryClient.getQueryCache().find({ queryKey: definitionKey })?.getObserversCount());
-    if (routeLeftRef.current && !boardReopened) {
-      queryClient.setQueryData(definitionKey, (cachedPuzzle) =>
-        cachedPuzzle ? { ...cachedPuzzle, name: nextName } : cachedPuzzle
-      );
-    }
+    queryClient.invalidateQueries({ queryKey: syncQueryKeys.all });
     setArtworkName(nextName);
     queryClient.setQueryData(artworkDescriptionsQueryOptions().queryKey, (levels) =>
       levels?.map((level) =>
@@ -514,6 +511,7 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
   );
 }
 
+const DELETED_ARTWORK_TOAST_ID = "deleted-artwork";
 const COLOR_FINISHED_VIBRATION = 20;
 const PUZZLE_FINISHED_VIBRATION = [40, 120, 30, 100, 25, 130, 20, 170, 15, 220, 15];
 

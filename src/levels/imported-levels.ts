@@ -1,21 +1,37 @@
 import { isArtworkNameWithinLimit, normalizeArtworkName } from "@/levels/artwork-name";
+import { hasValidPixels } from "@/levels/import-limits";
+import { findLevel } from "@/levels/level-catalog";
 import { getColorworkDatabase } from "@/storage/colorwork-database";
 import type { PuzzleDefinition } from "@/coloring/types";
 import type { StoredArtworkV1 } from "@/storage/colorwork-database";
 
 const STORAGE_VERSION = 1;
 
+export type ArtworkChange = (artwork: StoredArtworkV1 | undefined) => StoredArtworkV1 | undefined;
+
 export interface ArtworkRepository {
   delete: (artworkId: string) => Promise<void>;
+  forgetDeletion: (artworkId: string) => Promise<void>;
   get: (artworkId: string) => Promise<StoredArtworkV1 | undefined>;
   getAll: () => Promise<StoredArtworkV1[]>;
+  getDeletedIds: () => Promise<string[]>;
   put: (artwork: StoredArtworkV1) => Promise<void>;
+  update: (artworkId: string, change: ArtworkChange) => Promise<void>;
 }
 
-const indexedDbArtworkRepository: ArtworkRepository = {
+export const indexedDbArtworkRepository: ArtworkRepository = {
   async delete(artworkId) {
     const database = await getColorworkDatabase();
-    await database.delete("artworks", artworkId);
+    const transaction = database.transaction(["artworks", "deletedArtworks"], "readwrite");
+    await Promise.all([
+      transaction.objectStore("artworks").delete(artworkId),
+      transaction.objectStore("deletedArtworks").put({ artworkId, version: STORAGE_VERSION }),
+      transaction.done,
+    ]);
+  },
+  async forgetDeletion(artworkId) {
+    const database = await getColorworkDatabase();
+    await database.delete("deletedArtworks", artworkId);
   },
   async get(artworkId) {
     const database = await getColorworkDatabase();
@@ -25,9 +41,24 @@ const indexedDbArtworkRepository: ArtworkRepository = {
     const database = await getColorworkDatabase();
     return database.getAll("artworks");
   },
+  async getDeletedIds() {
+    const database = await getColorworkDatabase();
+    return database.getAllKeys("deletedArtworks");
+  },
   async put(artwork) {
     const database = await getColorworkDatabase();
     await database.put("artworks", artwork);
+  },
+  async update(artworkId, change) {
+    const database = await getColorworkDatabase();
+    const transaction = database.transaction(["artworks", "deletedArtworks"], "readwrite");
+    const artworks = transaction.objectStore("artworks");
+    const [stored, deletion] = await Promise.all([
+      artworks.get(artworkId),
+      transaction.objectStore("deletedArtworks").get(artworkId),
+    ]);
+    const artwork = deletion ? undefined : change(stored);
+    await Promise.all([artwork && artworks.put(artwork), transaction.done]);
   },
 };
 
@@ -83,63 +114,47 @@ export async function renameImportedPuzzle(
 }
 
 export async function findImportedPuzzle(id: string, repository: ArtworkRepository = indexedDbArtworkRepository) {
-  return restorePuzzle(await repository.get(id));
+  const artwork = await repository.get(id);
+  return isStoredArtwork(artwork) ? toPuzzle(artwork) : undefined;
 }
 
 export async function loadImportedPuzzles(repository: ArtworkRepository = indexedDbArtworkRepository) {
-  const records = await repository.getAll();
-  const puzzles: PuzzleDefinition[] = [];
-
-  for (const record of records.toSorted((first, second) => first.createdAt - second.createdAt)) {
-    const puzzle = restorePuzzle(record);
-    if (puzzle) {
-      puzzles.push(puzzle);
-    }
-  }
-
-  return puzzles;
+  const artworks = await loadImportedArtworks(repository);
+  return artworks.map(toPuzzle);
 }
 
-function restorePuzzle(value: unknown) {
+export async function loadImportedArtworks(repository: ArtworkRepository) {
+  const records = await repository.getAll();
+  return records
+    .filter((record) => isStoredArtwork(record) && !findLevel(record.id))
+    .toSorted((first, second) => first.createdAt - second.createdAt);
+}
+
+function toPuzzle({ height, id, name, palette, targetPixels, width }: StoredArtworkV1): PuzzleDefinition {
+  return { height, id, name, palette: [...palette], targetPixels: targetPixels.slice(), width };
+}
+
+function isStoredArtwork(value: unknown): value is StoredArtworkV1 {
   if (!(value && typeof value === "object")) {
-    return;
+    return false;
   }
 
-  const record = value as Partial<StoredArtworkV1>;
-  if (
-    record.version !== STORAGE_VERSION ||
-    typeof record.id !== "string" ||
-    !record.id ||
-    typeof record.name !== "string" ||
-    typeof record.width !== "number" ||
-    typeof record.height !== "number" ||
-    !Number.isInteger(record.width) ||
-    !Number.isInteger(record.height) ||
-    record.width < 1 ||
-    record.height < 1 ||
-    !Array.isArray(record.palette) ||
-    record.palette.length < 1 ||
-    !record.palette.every((color) => typeof color === "string") ||
-    !(record.targetPixels instanceof Uint8Array) ||
-    record.targetPixels.length !== record.width * record.height ||
-    typeof record.createdAt !== "number" ||
-    typeof record.updatedAt !== "number"
-  ) {
-    return;
-  }
+  const { createdAt, height, id, name, palette, targetPixels, updatedAt, version, width } =
+    value as Partial<StoredArtworkV1>;
+  const hasIdentity = typeof id === "string" && id !== "" && typeof name === "string";
+  const hasTimestamps = typeof createdAt === "number" && typeof updatedAt === "number";
+  const hasSize = isPositiveInteger(width) && isPositiveInteger(height);
+  const hasPalette =
+    Array.isArray(palette) && palette.length > 0 && palette.every((color) => typeof color === "string");
+  const hasPixels =
+    hasSize &&
+    hasPalette &&
+    targetPixels instanceof Uint8Array &&
+    hasValidPixels({ height, palette, targetPixels, width });
 
-  for (const colorIndex of record.targetPixels) {
-    if (colorIndex >= record.palette.length) {
-      return;
-    }
-  }
+  return version === STORAGE_VERSION && hasIdentity && hasTimestamps && hasPixels;
+}
 
-  return {
-    height: record.height,
-    id: record.id,
-    name: record.name,
-    palette: [...record.palette],
-    targetPixels: record.targetPixels.slice(),
-    width: record.width,
-  } satisfies PuzzleDefinition;
+function isPositiveInteger(value: unknown): value is number {
+  return Number.isInteger(value) && Number(value) > 0;
 }

@@ -138,11 +138,11 @@ export async function restartPuzzleProgress(
 }
 
 export async function deletePuzzleProgress(
-  puzzle: PuzzleDefinition,
+  artworkId: string,
   repository: ProgressRepository = indexedDbProgressRepository
 ) {
-  await repository.delete(puzzle.id);
-  notifyProgressChanged({ artworkId: puzzle.id });
+  await repository.delete(artworkId);
+  notifyProgressChanged({ artworkId });
 }
 
 export async function clearAllPuzzleProgress() {

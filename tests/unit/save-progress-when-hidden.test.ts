@@ -8,8 +8,14 @@ import { stubBrowserPage } from "./helpers/stub-browser-page";
 import type { ArtworkProgress } from "@/sync/sync-progress";
 
 const [puzzle] = LEVELS;
+const syncedImport = { ...puzzle, id: "synced-import" };
+const unsyncedImport = { ...puzzle, id: "unsynced-import" };
 const save = vi.fn((_progress: ArtworkProgress) => Promise.resolve());
 const sync = vi.fn(() => Promise.resolve());
+
+function findSyncedPuzzle(artworkId: string) {
+  return [puzzle, syncedImport].find(({ id }) => id === artworkId);
+}
 
 let page: ReturnType<typeof stubBrowserPage>;
 let syncedAccountId: string | null;
@@ -18,7 +24,7 @@ let stop: () => void;
 beforeEach(() => {
   syncedAccountId = "player";
   page = stubBrowserPage(() => syncedAccountId);
-  stop = saveProgressWhenHidden({ save, sync, userId: "player" });
+  stop = saveProgressWhenHidden({ findSyncedPuzzle, save, sync, userId: "player" });
 });
 
 afterEach(() => {
@@ -64,6 +70,16 @@ describe("saveProgressWhenHidden", () => {
     await paint([0]);
     page.hide();
     expect(save).not.toHaveBeenCalled();
+  });
+
+  it("sends painting on synced imports only", () => {
+    for (const imported of [syncedImport, unsyncedImport]) {
+      const progress = createPuzzleProgress(imported);
+      progress.paintedPixels[0] = imported.targetPixels[0];
+      savePuzzleProgress(imported, progress, new MemoryProgressRepository());
+    }
+    page.hide();
+    expect(save.mock.calls.map(([{ artworkId }]) => artworkId)).toEqual(["synced-import"]);
   });
 
   it("leaves a restart to the full sync, so it can't clear painting from another device", async () => {

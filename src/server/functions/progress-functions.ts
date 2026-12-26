@@ -5,7 +5,7 @@ import * as progressService from "../services/progress-service";
 
 // Schemas
 
-const artworkIdSchema = z.string().trim().min(1).max(200);
+export const artworkIdSchema = z.string().trim().min(1).max(300);
 
 const getProgressSchema = z.object({
   artworkId: artworkIdSchema,

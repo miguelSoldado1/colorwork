@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useConfirmAction } from "@/components/ui/use-confirm-action";
 import { deleteImportedPuzzle } from "@/levels/imported-levels";
 import { artworkQueryKeys } from "@/query/artwork-queries";
+import { syncQueryKeys } from "@/query/sync-queries";
 import { CONFIRM_LAYER } from "./confirm-layer";
 import type { LevelDescription } from "@/levels/describe-level";
 
@@ -23,11 +24,11 @@ export function DeleteArtworkControl({ level, onDeleted }: DeleteArtworkControlP
       // The artwork goes first so a failed progress delete leaves an unreachable record, not a reset board.
       onConfirm: async () => {
         await deleteImportedPuzzle(level.puzzle.id);
-        queryClient.removeQueries({ queryKey: artworkQueryKeys.definition(level.puzzle.id) });
         checkAndShowAchievementUnlocks(evaluateImportedPuzzleAchievements);
-        await deletePuzzleProgress(level.puzzle);
+        await deletePuzzleProgress(level.puzzle.id);
       },
       onDone: async () => {
+        queryClient.invalidateQueries({ queryKey: syncQueryKeys.all });
         await queryClient.invalidateQueries({ queryKey: artworkQueryKeys.descriptions });
         onDeleted();
       },

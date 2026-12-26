@@ -2,7 +2,7 @@ import { openDB } from "idb";
 import type { DBSchema } from "idb";
 
 const DATABASE_NAME = "colorwork";
-const DATABASE_VERSION = 2;
+const DATABASE_VERSION = 3;
 
 export interface StoredAchievementUnlockV1 {
   achievementId: string;
@@ -20,6 +20,11 @@ export interface StoredArtworkV1 {
   updatedAt: number;
   version: 1;
   width: number;
+}
+
+export interface StoredArtworkDeletionV1 {
+  artworkId: string;
+  version: 1;
 }
 
 export interface StoredProgressV1 {
@@ -45,6 +50,10 @@ interface ColorworkDatabase extends DBSchema {
   artworks: {
     key: string;
     value: StoredArtworkV1;
+  };
+  deletedArtworks: {
+    key: string;
+    value: StoredArtworkDeletionV1;
   };
   progress: {
     key: string;
@@ -80,6 +89,9 @@ export function getColorworkDatabase() {
         }
         if (!database.objectStoreNames.contains("artworks")) {
           database.createObjectStore("artworks", { keyPath: "id" });
+        }
+        if (!database.objectStoreNames.contains("deletedArtworks")) {
+          database.createObjectStore("deletedArtworks", { keyPath: "artworkId" });
         }
         if (!database.objectStoreNames.contains("progress")) {
           database.createObjectStore("progress", { keyPath: "artworkId" });

@@ -10,6 +10,7 @@ import { LevelPreview } from "@/components/levels/level-preview";
 import { LevelSpecs } from "@/components/levels/level-specs";
 import { StartOverControl } from "@/components/levels/start-over-control";
 import { Button } from "@/components/ui/button";
+import { useSyncResult } from "@/sync/use-sync-result";
 import type { LevelDescription } from "@/levels/describe-level";
 
 interface ArtworkPreviewPanelProps {
@@ -22,6 +23,9 @@ const ACTION_LINK =
 export function ArtworkPreviewPanel({ level }: ArtworkPreviewPanelProps) {
   const panelRef = useRef<HTMLElement>(null);
   const [revealing, setRevealing] = useState(false);
+  const syncResult = useSyncResult();
+
+  const isOverImportLimit = syncResult?.unsyncedIds.includes(level.puzzle.id);
 
   function focusPanel() {
     panelRef.current?.focus();
@@ -69,6 +73,11 @@ export function ArtworkPreviewPanel({ level }: ArtworkPreviewPanelProps) {
             <StartOverControl key={`start-over-${level.puzzle.id}`} level={level} />
             {level.source === "imported" ? (
               <DeleteArtworkControl key={`delete-${level.puzzle.id}`} level={level} onDeleted={focusPanel} />
+            ) : null}
+            {isOverImportLimit ? (
+              <p className="text-balance text-center text-muted-foreground text-xs">
+                Only in this browser. Your account syncs up to {syncResult?.importLimit} imports.
+              </p>
             ) : null}
           </div>
         </div>

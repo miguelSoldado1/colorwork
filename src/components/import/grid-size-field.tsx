@@ -8,8 +8,8 @@ import {
   getMaximumImportGridSide,
   getRecommendedGridSize,
   type ImageImportSource,
-  MAX_IMPORT_GRID_SIDE,
 } from "@/image-import/import-image";
+import { MAX_IMPORT_GRID_SIDE } from "@/levels/import-limits";
 
 const MIN_GRID_SIZE = 1;
 

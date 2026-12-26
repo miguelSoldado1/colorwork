@@ -17,6 +17,7 @@ export function artworkDefinitionQueryOptions(artworkId: string) {
   const catalogPuzzle = findLevel(artworkId);
 
   return queryOptions({
+    gcTime: 0,
     initialData: catalogPuzzle,
     queryFn: async () => catalogPuzzle ?? (await findImportedPuzzle(artworkId)) ?? null,
     queryKey: artworkQueryKeys.definition(artworkId),
@@ -41,9 +42,7 @@ export function artworkProgressQueryOptions(puzzle: PuzzleDefinition) {
 }
 
 export async function loadArtworkDescriptions() {
-  const imports = (await loadImportedPuzzles()).filter(
-    (puzzle) => !LEVELS.some((catalogPuzzle) => catalogPuzzle.id === puzzle.id)
-  );
+  const imports = await loadImportedPuzzles();
 
   const entries = [
     ...LEVELS.map((puzzle) => ({ puzzle, source: "catalog" as const })),
