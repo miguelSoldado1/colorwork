@@ -1,10 +1,10 @@
 # Colorwork design notes
 
-These are the product and interaction decisions that are easy to lose when you only read the code. `AGENTS.md` has the short implementation rules. This file covers why things work the way they do, plus the versions we tried and dropped.
+How Colorwork behaves and why, for the decisions you can't see by reading the code. The short implementation rules are in `AGENTS.md`.
 
 ## Product shape
 
-Colorwork has two main views, the artwork menu at `/` and the coloring board at `/play/$levelId`. An unknown artwork id redirects home. Other unknown paths get a text-only `noindex` not-found page that reassures the player their saved work is safe. We tried a paintable "404" board once and cut it because a dead end doesn't need a puzzle.
+Colorwork has two main views, the artwork menu at `/` and the coloring board at `/play/$levelId`. An unknown artwork id redirects home. Other unknown paths get a text-only `noindex` not-found page that reassures the player their saved work is safe.
 
 The interface stays near-colorless warm graphite so the artwork owns every saturated pixel. Muted sage is the only accent, reserved for selection, progress, and focus.
 
@@ -14,13 +14,13 @@ Completion text uses painted and total cell counts. The board header on phones s
 
 Interface icons in `src/assets/icons` are pixel art on a 12 × 12 grid. Each art pixel is a 2 × 2 square in the `24 × 24` viewBox, so every shape starts and ends on even coordinates. Lines are one art pixel thick, and the outer ring of art pixels stays empty. A symbol with a single centered line, like an arrow shaft, sits half an art pixel off center instead of leaving the grid.
 
-Ten icons use odd coordinates: `brush`, `download`, `hand`, `link`, `unlink`, `reload`, `rotate`, `target`, `trash`, and `trophy`. We redrew the older ones on the grid and preferred the originals. Icons we draw ourselves follow the grid.
+Ten older icons use odd coordinates and stay that way: `brush`, `download`, `hand`, `link`, `unlink`, `reload`, `rotate`, `target`, `trash`, and `trophy`. New icons follow the grid.
 
 Icons render at 24 pixels in controls and 12 pixels beside small text. At other sizes, such as 18 or 22, art pixels land on uneven screen pixels. Every icon sets `shape-rendering="crispEdges"`, fills with `currentColor`, and is `aria-hidden` because its control carries the accessible name.
 
 ## Artwork menu
 
-The menu pairs a dense table with `ArtworkPreviewPanel`. The table holds titles and progress; the panel holds the preview, grid size, and palette. Neither side repeats what the other shows better.
+The menu pairs a dense table with `ArtworkPreviewPanel`. The table holds titles and progress, and the panel holds the preview, grid size, and palette. Neither side repeats what the other shows better.
 
 Selection lives in client state and never touches the URL. The menu opens on the unfinished artwork the player last painted, built-in or imported, so returning players land on "Keep painting" without hunting. Only painting counts. Opening a board to look around won't bump the piece actually in progress. If that artwork was finished or deleted, selection falls back to the first unfinished artwork. Something is always selected, so the preview column never needs an empty state or a close button.
 
@@ -44,19 +44,21 @@ Colorwork stores the player's email but not their name or picture. Deleting an a
 
 ### Artist invitation
 
-A sticky strip near the bottom of the menu invites pixel artists to email their work. It's styled like one more row of the artwork list so it reads as an empty slot in the collection. Earlier we tried a floating corner card (it cut through thumbnails) and a full-width strip (it looked like a cookie banner).
+A sticky strip near the bottom of the menu invites pixel artists to email their work. It's styled like one more row of the artwork list so it reads as an empty slot in the collection.
 
-Because it's sticky rather than fixed, it settles under the footer at the bottom of the page instead of covering it. Dismissing it hides it for good in that browser, and "Submit art" in the footer opens the same email draft. The menu copy only promises credit and a link back; terms live in the prefilled email draft instead of cluttering the page.
+Because it's sticky rather than fixed, it settles under the footer at the bottom of the page instead of covering it. Dismissing it hides it for good in that browser, and "Submit art" in the footer opens the same email draft. The menu copy only promises credit and a link back. The terms are in the email draft.
 
 ## Importing artwork
 
 Import starts from the menu, saves the puzzle to IndexedDB, and opens it through the normal board route. Menu components read progress through `describeLevel` and never touch storage or raw pixel arrays directly.
 
-New imports default to about 10,000 cells. They used to start at the 65,536-cell limit, and most players never lowered it. Players who want more detail can still turn the grid up. With the aspect ratio locked, the grid stops at the artwork's native resolution so we don't split art pixels into identical cells.
+New imports start at about 10,000 cells, since most players never change the size. Anyone who wants more detail can turn the grid up to 65,536 cells. With the aspect ratio locked, the grid stops at the artwork's native resolution so we don't split art pixels into identical cells.
 
-Most imports are phone photos, but pixel art has to stay faithful to its pixels and palette. Pixel art opens at its native resolution, or a whole fraction of it near the cell budget, so each cell covers whole art pixels. Sources with up to 32 colors keep every color. For the rest, we merge colors that look nearly the same and suggest however many are left, because a fixed 16 was too many for simple pictures and too few for colorful ones. Suggestions stay between 8 and 24. Faint drawings lose their lines below that, and colorful photos gain little above it.
+Most imports are phone photos, but pixel art has to stay faithful to its pixels and palette. Pixel art opens at its native resolution, or a whole fraction of it near the cell budget, so each cell covers whole art pixels. Sources with up to 32 colors keep every color. For the rest, we merge colors that look nearly the same and suggest however many are left. Suggestions stay between 8 and 24. Faint drawings lose their lines below that, and colorful photos gain little above it.
 
-Each cell samples a block of source pixels rather than one. Sources with 256 colors or fewer take the block's most common color so pixel art never gains blended shades. Everything else averages the block. Palettes are chosen by how different colors look (in OKLab) instead of by raw RGB, which cut the average color error by about a third when reducing catalog pieces. We dropped point-sampling because picking one pixel per cell on a photo roughly doubled single-cell islands, the most tedious part to paint. The import lab at `import-lab/` lets us compare importers on gitignored fixtures in `import-lab/fixtures/`.
+Each cell samples a block of source pixels. In photos, that leaves fewer stray single cells, which are the most tedious part to paint. Sources with 256 colors or fewer take the block's most common color so pixel art never gains blended shades. Everything else averages the block.
+
+Palettes are chosen by how different colors look (in OKLab), which matches the source more closely than raw RGB. The import lab at `import-lab/` lets us compare importers on gitignored fixtures in `import-lab/fixtures/`.
 
 ### Photo landing page
 
@@ -64,7 +66,9 @@ Each cell samples a block of source pixels rather than one. Sources with 256 col
 
 The hero is the real board running Boo with unsaved progress. On load, it paints itself partway in rough pencil strokes, most-used color first, then stops with the next color selected so visitors can paint the rest. Boo is small on purpose so each cell is big enough to read every stroke. Reduced motion jumps straight to the stopped state.
 
-`/`, `/achievements`, `/photo-to-pixel-art`, `/privacy`, and catalog `/play` routes are prerendered at build time so crawlers and link previews get real HTML and head tags without JavaScript. Because Canvas can't draw at build time, the photo hero renders its first frame as an inline SVG underneath. The menu's first render lists the catalog without stored data, and progress counts, the preview, imported artwork and "New" badges appear once storage loads.
+`/`, `/achievements`, `/photo-to-pixel-art`, `/privacy`, and catalog `/play` routes are prerendered at build time so crawlers and link previews get real HTML and head tags without JavaScript.
+
+Canvas can't draw at build time, so the photo hero renders its first frame as an inline SVG underneath. The menu's first render lists only the catalog. Progress counts, the preview, imported artwork, and "New" badges appear once storage loads.
 
 ### Cropping
 
@@ -72,17 +76,17 @@ Cropping is optional. The import dialog shows the processed puzzle first, and "A
 
 The dialog holds one fixed size across both modes so toggling crop, wrapping palettes, or showing an error never resizes or shifts the modal. The frame stays fixed while the image moves behind it. Apply returns to the processed preview, Cancel throws away the staged crop, and Reset returns to the original shape at fitted scale. Changing the grid after cropping keeps the normalized center and zoom, then refits to the new aspect ratio.
 
-### Speck cleanup
-
-"Clean up specks" is a checkbox under the palette for photos and starts off. It gives cells almost halfway between two palette colors the color of their neighbors. On test photos, it cut single cells by about four fifths and kept faces sharp. Merging specks after quantization looked blotchy, and smoothing the photo first blurred detail and removed few specks. It stays off because a blind test was a tie. Portraits looked better with it, and food, flowers and landscapes looked better without it. Pixel art does not get it, because its single cells are drawn on purpose, like eyes, and cleanup erases them. A source with 256 colors or fewer counts as pixel art, so photos always get the checkbox.
-
-We tried contrast and saturation sliders in an "Advanced" panel and removed them. Few players import photos, and a phone's photo editor already does both.
-
-Presets set the crop shape: Original, 1:1, 4:3, 3:2 and 16:9. Rotate flips the current shape between landscape and portrait and is disabled on Original, since that shape is the picture's own. Portrait sources start in portrait. Changing shape or zoom keeps the player's cell density, so a tighter crop gives fewer cells at the same detail. Linked grid size fields keep the crop's shape instead of the source's. We skipped free-form edge handles because they fight the fixed frame and are fiddly on touch.
+Presets set the crop shape: Original, 1:1, 4:3, 3:2, and 16:9. Rotate flips the current shape between landscape and portrait and is disabled on Original, since that shape is the picture's own. Portrait sources start in portrait. Changing shape or zoom keeps the player's cell density, so a tighter crop gives fewer cells at the same detail. Linked grid size fields keep the crop's shape instead of the source's.
 
 Pixel art crops snap to whole art pixels, with a whole number of art pixels per cell.
 
 While dragging, the crop center snaps to the picture's center lines when it comes within a few screen pixels, and a hairline guide marks each snapped axis. Arrow keys and zoom do not snap.
+
+### Speck cleanup
+
+Photos get a "Clean up specks" checkbox under the palette. When a cell falls almost halfway between two palette colors, it takes the color of its neighbors. The checkbox starts off because cleanup helps portraits but makes food, flowers, and landscapes look worse.
+
+Pixel art doesn't get the checkbox. Its single cells are drawn on purpose, like eyes, and cleanup would erase them. Any source with 256 colors or fewer counts as pixel art.
 
 ### Names and downloads
 
@@ -102,13 +106,15 @@ Pencil strokes stop at the Canvas edge and never bridge a gap while the pointer 
 
 ### Controls
 
-`?` opens a controls card from the right end of the palette bar. We dropped a first-time tutorial because the board guide and selected-color wash already teach the loop. Putting `?` in the header made it look like an artwork action, and putting it under the tool rail pushed the last tool off an 800-pixel-tall window. Touch screens skip it since they rarely have a keyboard or hover. They name the selected tool and a one-line hint instead, under the tool rail on phones and in the palette bar on tablets.
+There is no first-time tutorial, because the board guide and selected-color wash already teach the loop.
 
-Holding Space pans until release. Space used to paint alongside Enter, which turned into a trap depending on what had focus, so only Enter paints now. Keyboard tool changes and Space-pan wait for the active stroke to end before switching.
+`?` opens a controls card from the right end of the palette bar. There it doesn't look like an artwork action or take space from the tool rail. Touch screens rarely have a keyboard or hover, so they show the selected tool's name and a one-line hint instead, under the tool rail on phones and in the palette bar on tablets.
+
+Holding Space pans until release. Enter is the only key that paints. Keyboard tool changes and Space-pan wait for the active stroke to end before switching.
 
 ### Starting over
 
-"Start over" clears progress from either the menu preview or the board header without opening a modal, since the artwork already on screen shows what will be cleared. Both surfaces share `useConfirmAction` while keeping their own layout and wording. Clearing progress is also the only way to repaint a finished piece; opening a finished board restores it completed.
+"Start over" clears progress from either the menu preview or the board header without opening a modal, since the artwork already on screen shows what will be cleared. Both surfaces share `useConfirmAction` while keeping their own layout and wording. Clearing progress is also the only way to repaint a finished piece, because a finished board always opens completed.
 
 ### Syncing with a board open
 
@@ -122,9 +128,7 @@ An account syncs five imports unless its limit is changed, starting with the old
 
 ### Renaming imported artwork
 
-Imported artwork is renamed in place by clicking its title on the board. We tried a pencil icon button first and cut it because it duplicated the tool rail icon and ate into the title width on phones.
-
-The title line stays 24 pixels tall across both states so editing never shifts the board below it. Renaming never changes the artwork id or rebuilds live Canvas state. A rename from another device shows the next time the board opens.
+Players rename imported artwork by clicking its title on the board. The title line stays 24 pixels tall while editing, so the board below it never shifts. Renaming never changes the artwork id or rebuilds live Canvas state. A rename from another device shows the next time the board opens.
 
 ## Palette and completion
 
@@ -148,17 +152,19 @@ New unlocks arrive as a top-right toast that links straight to that card on `/ac
 
 ### Page
 
-The menu links to `/achievements` from the footer. We tried four placements in the menu header and cut all of them because a second element there competed with the collection title. The footer hurts discoverability, which is why the toast links directly to the page.
+The menu links to `/achievements` from the footer so nothing competes with the collection title. The footer is easy to miss, which is why the toast links directly to the page.
 
 Each icon shows what the award counts: a trophy for any artwork, a brush for catalog artwork, and a picture for imports.
 
-Cards run one per row in catalog order. Grouping earned and unearned moved a card right after a toast pointed the player to it. Locked cards sit a tone lower with a hollow mark and no date, without badges or lock icons. Every card keeps a progress bar, even single-step awards, and earned cards keep a full bar even if the collection shrinks later.
+Cards run one per row in catalog order. Grouping earned and unearned would move a card right after a toast pointed the player to it. Locked cards sit a tone lower with a hollow mark and no date, without badges or lock icons. Every card keeps a progress bar, even single-step awards, and earned cards keep a full bar even if the collection shrinks later.
 
 ## Installing, updates, and analytics
 
 Colorwork installs as an offline PWA. Pages come from the network when it is available, so a refresh loads the newest version, and the cached app shell is only the offline fallback. The app never reloads mid-session. It checks for updates whenever the player returns to it, and a version that arrives while a session is open shows a neutral Reload toast with no timer. A version found while the page loads gets no toast. It waits until every tab closes, so older open tabs keep their cached code.
 
-Analytics only run in production, using cookieless PostHog. Events never include imported image data, pixel data, or per-cell events. An imported board's id and URL come from its name, and we keep them so one board can be followed from import to completion. Alongside open, start, complete, and reset, a board sends milestone events as painting crosses 25, 50, and 75 percent so we can see where players drop off. Starting over lets milestones fire again. A `/play` link to artwork this browser doesn't have, such as a friend's import, reports its id before redirecting home. The error screen reports the crash that caused it with `captureException`, without automatic exception capture.
+Analytics only run in production, using cookieless PostHog. Events never include image or pixel data, and there are no per-cell events. An imported board's id and URL come from its name, and we keep them so we can follow one board from import to completion.
+
+A board sends an event when it is opened, started, completed, or reset. It also sends one as painting crosses 25, 50, and 75 percent, so we can see where players drop off. Starting over lets those fire again. A `/play` link to artwork this browser doesn't have, such as a friend's import, reports its id before redirecting home. The error screen reports the crash that caused it with `captureException`, without automatic exception capture.
 
 ## Responsive layout
 

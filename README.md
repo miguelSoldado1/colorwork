@@ -1,6 +1,6 @@
 # Colorwork
 
-Colorwork is a browser-based pixel color-by-number game built with React, TypeScript, Vite, Tailwind CSS, and Canvas 2D. Choose one of the included artworks or import an image to turn it into a numbered coloring board.
+Colorwork is a pixel art color-by-number game for the browser, built with React, TypeScript, Vite, Tailwind CSS, and Canvas 2D. Choose one of the included artworks or import an image to turn it into a numbered coloring board.
 
 ## Getting started
 
@@ -17,12 +17,21 @@ Install the Playwright browser engines before running browser tests:
 pnpm exec playwright install chromium firefox webkit
 ```
 
-The artwork menu is available at `/`. Selecting an artwork opens its board at `/play/$levelId`.
-Colorwork runs on TanStack Start on Cloudflare Workers, configured in `wrangler.jsonc`. Cloudflare builds and deploys it from the repo. Don't deploy from your machine, because a local build uses your `.env` values and `localhost` links. Production builds prerender the public pages and list them in `/sitemap.xml`. The sitemap, canonical links, social tags and sign-in use `SITE_URL`, which is set as a build variable in Cloudflare. `public/robots.txt` has the production domain written in, so edit it if the domain changes.
-Sitemap `lastmod` dates live in `scripts/vite/sitemap-pages.ts`. Artwork pages use their `addedOn` date, or `2026-09-06` if they don't have one. Leave that baseline alone. Other pages are dated by hand, so update the date when you add a page or change one significantly. Adding or removing artwork counts as a change to the homepage. A page you forget to list gets the build date.
-Public pages set their title, description, social tags and canonical URL in the route's `head`. The default social image is `/social-preview.png`. Built-in artwork pages get their own at `/og/<id>.png`, drawn at build time.
+The artwork menu is at `/`. Selecting an artwork opens its board at `/play/$levelId`.
 
-Artwork definitions and progress are stored locally in IndexedDB; imported images are processed in this browser and never uploaded. There is no account or cloud sync, so clearing this browser's storage removes local progress and imported artwork. Imported artwork can be deleted from its preview in the menu.
+## Deployment
+
+Colorwork runs on TanStack Start on Cloudflare Workers, configured in `wrangler.jsonc`. Cloudflare builds and deploys it from the repo. Don't deploy from your machine, because a local build uses your `.env` values and `localhost` links.
+
+Production builds prerender the public pages and list them in `/sitemap.xml`. The sitemap, canonical links, social tags, and sign-in use `SITE_URL`, which is set as a build variable in Cloudflare. `public/robots.txt` has the production domain written in, so edit it if the domain changes.
+
+Sitemap `lastmod` dates live in `scripts/vite/sitemap-pages.ts`. Artwork pages use their `addedOn` date, or `2026-09-06` if they don't have one. Leave that baseline alone. Other pages are dated by hand, so update the date when you add a page or change one significantly. Adding or removing artwork counts as a change to the homepage. A page you forget to list gets the build date.
+
+Public pages set their title, description, social tags, and canonical URL in the route's `head`. The default social image is `/social-preview.png`. Built-in artwork pages get their own at `/og/<id>.png`, drawn at build time.
+
+## Player data
+
+Progress, achievements, and imported artwork live in IndexedDB, so clearing the browser's storage removes them. Players who sign in also sync their progress, plus up to five imported boards by default. A synced board is its grid, colors, and name. The original image is converted in the browser and never uploaded.
 
 ## Analytics
 
@@ -33,7 +42,11 @@ VITE_POSTHOG_PROJECT_TOKEN=phc_your_project_token
 VITE_POSTHOG_HOST=https://us.i.posthog.com
 ```
 
-Product events never include imported image data, pixel data, color values, or per-cell events. An imported artwork's ID and board URL come from its name (which defaults to the image filename), so they can appear in events and page URLs. Import events send that ID so a board can be followed from import to completion, along with the source image dimensions, pixel scale, source color count capped at 257, and share of cells with no same-colored neighbor. Page events can include the URL and path, referring site, campaign parameters, browser, operating system, and device details. Configure PostHog for cookieless server-hash mode. Keep person profiles, autocapture, dead clicks, heatmaps, performance capture, session recording, surveys, and feature flags disabled.
+Product events never include image data, pixel data, or color values, and there are no per-cell events.
+
+An imported artwork's ID and board URL come from its name, which defaults to the image filename, so they can appear in events and page URLs. Import events send that ID so we can follow a board from import to completion. They also send the source image's dimensions, pixel scale, and color count (capped at 257), and the share of cells with no same-colored neighbor. Page events can include the URL and path, referring site, campaign parameters, browser, operating system, and device details.
+
+Configure PostHog for cookieless server-hash mode. Keep person profiles, autocapture, dead clicks, heatmaps, performance capture, session recording, surveys, and feature flags disabled.
 
 ## Database
 
@@ -59,32 +72,40 @@ For production, set the same five variables with `pnpm wrangler secret put <name
 - Drag the pencil to paint a continuous stroke.
 - Use the bucket to fill a connected matching region inside the visible area.
 - Use the pipette, or middle-click a cell, to select its target color.
-- Use the zoom tools to zoom around the pointer and the hand tool to pan.
+- Zoom around the pointer with the zoom tools, or pan with the hand tool.
 - Toggle the grid, cell numbers, or the highlight for missing cells from the tool rail.
 - Click or drag the minimap to move around the board.
 
-The menu also accepts PNG, JPG, and WebP images. The importer reduces the image to a configurable grid and palette before opening it as a new board.
+The menu also accepts PNG, JPG, and WebP images. The importer reduces the image to a configurable grid and palette before opening it as a new board. You can delete imported artwork from its preview in the menu.
 
 ## How it works
 
-React owns the interface and summarized progress state. The coloring surface is an imperative Canvas controller that owns pixel rendering, camera state, pointer input, painting, and frame scheduling. Pixel data is stored in flat typed arrays rather than React state or individual DOM elements.
-
-The main source areas are:
+React owns the interface and a summary of the progress. The board itself is a Canvas controller that handles pixel rendering, the camera, pointer input, painting, and frame scheduling. Pixel data lives in flat typed arrays, so a large board never becomes thousands of DOM elements or React updates.
 
 ```text
 src/
-|-- coloring/    Canvas controller, image import, and progress logic
-|-- components/  Interface grouped by feature
-|-- levels/      Catalog, descriptions, previews, and imported levels
-|-- lib/         Shared utilities
-|-- puzzles/     Included artwork definitions
-|-- query/       Artwork and progress queries
-|-- routes/      Artwork menu and board routes
-|-- storage/     IndexedDB schema and access
-`-- styles/      Theme tokens and global styles
+|-- achievements/  Achievement catalog, rules, and storage
+|-- analytics/     PostHog events
+|-- assets/        Icons and sign-in logos
+|-- coloring/      Canvas controller, progress logic, and exports
+|-- components/    Interface grouped by feature
+|-- debug/         Development-only helpers
+|-- image-import/  Cropping, resampling, and color reduction for imports
+|-- keyboard/      Game shortcuts
+|-- levels/        Catalog, descriptions, previews, and imported levels
+|-- lib/           Auth, database client, and shared utilities
+|-- puzzles/       Included artwork definitions
+|-- pwa/           Service worker updates
+|-- query/         Artwork, progress, achievement, and sync queries
+|-- routes/        Pages and the auth API route
+|-- seo/           Page metadata
+|-- server/        Server functions and their services
+|-- storage/       IndexedDB schema and browser storage helpers
+|-- styles/        Theme tokens and global styles
+`-- sync/          Progress and import syncing for signed-in players
 ```
 
-For the product and interaction rationale behind the implementation, see [Design notes](docs/design-notes.md). Coding agents and contributors should also follow [AGENTS.md](AGENTS.md).
+The [design notes](docs/design-notes.md) explain how the app behaves and why. Contributors and coding agents should also follow [AGENTS.md](AGENTS.md).
 
 ## Development commands
 
@@ -104,16 +125,16 @@ pnpm db:push       # Push the schema without a migration (until real users sign 
 pnpm lab           # Compare image importers
 ```
 
-Run only the Firefox and WebKit smoke projects with:
+Firefox is off by default. Run the Firefox and WebKit smoke projects with:
 
 ```sh
-pnpm test:browser --project=firefox-smoke --project=webkit-smoke
+PLAYWRIGHT_FIREFOX=1 pnpm test:browser --project=firefox-smoke --project=webkit-smoke
 ```
 
-Run the desktop and mobile Safari/WebKit smoke projects with:
+Run the desktop and mobile WebKit smoke projects with:
 
 ```sh
 pnpm test:browser --project=webkit-smoke --project=webkit-mobile-smoke
 ```
 
-Set `VITE_DEBUG=1` to show a debug fill control in the development server or in a build. It can temporarily complete the current board and restore the preceding progress. Builds without `VITE_DEBUG` never include the control.
+Set `VITE_DEBUG=1` to show a debug fill control in the development server or in a build. It fills the current board, then puts the earlier progress back when you turn it off. Builds without `VITE_DEBUG` never include the control.
