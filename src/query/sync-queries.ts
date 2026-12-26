@@ -1,16 +1,30 @@
 import { queryOptions } from "@tanstack/react-query";
+import { showAchievementToast } from "@/achievements/show-achievement-toast";
 import { indexedDbProgressRepository } from "@/coloring/progress-storage";
 import { logSync } from "@/debug/log-sync";
 import { indexedDbArtworkRepository, loadImportedPuzzles } from "@/levels/imported-levels";
 import { LEVELS } from "@/levels/level-catalog";
+import { tryCatch } from "@/lib/try-catch";
+import { listAchievements, saveAchievements } from "@/server/functions/achievement-functions";
 import { deleteImport, getImport, listImports, saveImport } from "@/server/functions/import-functions";
 import { getProgress, listProgress, saveProgress } from "@/server/functions/progress-functions";
+import { syncAchievements } from "@/sync/sync-achievements";
 import { syncImports } from "@/sync/sync-imports";
 import { syncProgress } from "@/sync/sync-progress";
 import { clearSyncedAccountId, loadSyncedAccountId, saveSyncedAccountId } from "@/sync/synced-account";
+import { achievementQueryKeys } from "./achievement-queries";
 import { artworkQueryKeys } from "./artwork-queries";
+import type { AchievementServer } from "@/sync/sync-achievements";
 import type { ImportServer } from "@/sync/sync-imports";
 import type { ProgressServer } from "@/sync/sync-progress";
+
+const achievementServer: AchievementServer = {
+  list: () => listAchievements(),
+  save: (achievements) => {
+    logSync(`Uploading ${achievements.completions.length} finishes and ${achievements.unlocks.length} awards`);
+    return saveAchievements({ data: achievements });
+  },
+};
 
 const importServer: ImportServer = {
   delete: (artworkId) => {
@@ -76,6 +90,15 @@ export function syncQueryOptions(userId: string | undefined) {
         server: progressServer,
       });
       saveSyncedAccountId(userId);
+
+      const { error } = await tryCatch(
+        syncAchievements({ onUnlocked: showAchievementToast, server: achievementServer })
+      );
+      if (error) {
+        logSync(`Achievements failed, trying again on the next sync: ${error.message}`);
+      }
+
+      client.invalidateQueries({ queryKey: achievementQueryKeys.all });
       logSync("Finished");
       return { ...imports, syncedImports };
     },

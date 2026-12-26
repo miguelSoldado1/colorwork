@@ -17,6 +17,11 @@ export interface PuzzleCompletionFact {
   source: LevelSource;
 }
 
+export interface AccountUnlock {
+  achievementId: string;
+  unlockedAt: Date;
+}
+
 export interface AchievementState {
   metricValues: AchievementMetricValues;
   unlockedAchievements: ReadonlyMap<string, StoredAchievementUnlockV1>;
@@ -33,6 +38,14 @@ export function evaluateImportedPuzzleAchievements() {
     .then(trackUnlocks);
 }
 
+export function recordAccountUnlocks(unlocks: readonly AccountUnlock[]) {
+  return indexedDbAchievementRepository.update((transaction) => {
+    for (const { achievementId, unlockedAt } of unlocks) {
+      transaction.recordUnlock({ achievementId, unlockedAt: unlockedAt.getTime(), version: 1 });
+    }
+  });
+}
+
 export async function reconcileAchievements(completions: readonly PuzzleCompletionFact[]) {
   const now = Date.now();
 
@@ -44,6 +57,7 @@ export async function reconcileAchievements(completions: readonly PuzzleCompleti
     const newlyUnlocked = unlockMatchingAchievements(transaction, ALL_ACHIEVEMENT_METRICS, now);
 
     return {
+      completedPuzzles: [...transaction.completedPuzzles.values()],
       newlyUnlocked,
       state: {
         metricValues: getAchievementMetricValues(transaction),

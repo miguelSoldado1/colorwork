@@ -57,7 +57,8 @@ export const indexedDbAchievementRepository: AchievementRepository = {
           return true;
         },
         recordUnlock(record) {
-          if (unlockedAchievements.has(record.achievementId)) {
+          const stored = unlockedAchievements.get(record.achievementId);
+          if (stored && stored.unlockedAt <= record.unlockedAt) {
             return false;
           }
 

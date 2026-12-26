@@ -36,9 +36,7 @@ export function AchievementSummary({ action, achievements, failed, unlockedIds }
 
         {renderTitle()}
 
-        <p className="mt-4 max-w-lg text-muted-foreground text-sm leading-6">
-          Finish artworks and build a collection. Unlocks are saved in this browser.
-        </p>
+        <p className="mt-4 max-w-lg text-muted-foreground text-sm leading-6">Finish artworks and build a collection.</p>
       </div>
       {action}
     </header>

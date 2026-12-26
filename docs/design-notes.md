@@ -146,6 +146,8 @@ When a catalog board finishes, an "Up next" toast offers the next unfinished pie
 
 Awards stay earned even if the player later deletes imported artwork.
 
+When a player is signed in, finishes from all their devices count together. Awards they already earned on another device appear without a toast.
+
 ### Toast
 
 New unlocks arrive as a top-right toast that links straight to that card on `/achievements`. Bottom placement would cover the palette on phones, where the player's hand sits. Toasts stay expanded rather than stacked because a fan-out shifts under the pointer while you're trying to read it. A sage hairline runs down over six seconds to show remaining time without a close button, pausing on hover.

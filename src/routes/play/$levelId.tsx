@@ -326,6 +326,7 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
     await checkAndShowAchievementUnlocks(() =>
       reconcilePuzzleCompletionAchievements(queryClient, { artworkId: puzzle.id, source: artworkSource })
     );
+    queryClient.invalidateQueries({ queryKey: syncQueryKeys.all });
 
     const levels = await queryClient.fetchQuery({ ...artworkDescriptionsQueryOptions(), staleTime: 0 });
     const next = findNextArtwork(levels, puzzle.id);

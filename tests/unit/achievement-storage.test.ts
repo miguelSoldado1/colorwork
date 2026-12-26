@@ -4,10 +4,10 @@ import {
   evaluateImportedPuzzleAchievements,
   getAchievementMetricValues,
   reconcileAchievements,
+  recordAccountUnlocks,
 } from "@/achievements/process-achievements";
 import { trackAchievementUnlocked } from "@/analytics/posthog";
-import type { AchievementRepository, AchievementTransaction } from "@/achievements/achievement-storage";
-import type { StoredAchievementUnlockV1, StoredPuzzleCompletionV1 } from "@/storage/colorwork-database";
+import { MemoryAchievementRepository } from "./helpers/memory-achievement-repository";
 
 const databaseMocks = vi.hoisted(() => ({
   getColorworkDatabase: vi.fn(),
@@ -15,39 +15,6 @@ const databaseMocks = vi.hoisted(() => ({
 
 vi.mock("@/storage/colorwork-database", () => databaseMocks);
 vi.mock("@/analytics/posthog", () => ({ trackAchievementUnlocked: vi.fn() }));
-
-class MemoryAchievementRepository implements AchievementRepository {
-  readonly completedPuzzles = new Map<string, StoredPuzzleCompletionV1>();
-  readonly importedPuzzleIds = new Set<string>();
-  readonly unlockedAchievements = new Map<string, StoredAchievementUnlockV1>();
-
-  update<Result>(operation: (transaction: AchievementTransaction) => Result) {
-    return Promise.resolve(
-      operation({
-        completedPuzzles: this.completedPuzzles,
-        importedPuzzleIds: this.importedPuzzleIds,
-        markChanged: () => undefined,
-        recordCompletion: (record) => {
-          if (this.completedPuzzles.has(record.artworkId)) {
-            return false;
-          }
-
-          this.completedPuzzles.set(record.artworkId, structuredClone(record));
-          return true;
-        },
-        recordUnlock: (record) => {
-          if (this.unlockedAchievements.has(record.achievementId)) {
-            return false;
-          }
-
-          this.unlockedAchievements.set(record.achievementId, structuredClone(record));
-          return true;
-        },
-        unlockedAchievements: this.unlockedAchievements,
-      })
-    );
-  }
-}
 
 interface StoredRecords {
   achievementUnlocks?: unknown[];
@@ -229,6 +196,26 @@ describe("achievement storage", () => {
     expect(storedIds).toEqual({
       completed: ["gobbo"],
       unlocked: ["first-finish"],
+    });
+  });
+
+  it("replaces a stored award's date only with an earlier one", async () => {
+    const { stores } = useStoredRecords({
+      achievementUnlocks: [
+        { achievementId: "first-finish", unlockedAt: 3000, version: 1 },
+        { achievementId: "first-import", unlockedAt: 3000, version: 1 },
+      ],
+    });
+
+    await recordAccountUnlocks([
+      { achievementId: "first-finish", unlockedAt: new Date(1000) },
+      { achievementId: "first-import", unlockedAt: new Date(4000) },
+    ]);
+
+    expect(stores.achievementUnlocks.put).toHaveBeenCalledExactlyOnceWith({
+      achievementId: "first-finish",
+      unlockedAt: 1000,
+      version: 1,
     });
   });
 
