@@ -9,11 +9,6 @@ import type { AchievementDefinition, AchievementMetric } from "./achievement-cat
 import type { AchievementTransaction } from "./achievement-storage";
 import type { AchievementMetricValues } from "./evaluate-achievements";
 
-const COMPLETION_METRICS = {
-  catalog: new Set<AchievementMetric>(["completed-puzzles", "completed-catalog-puzzles"]),
-  imported: new Set<AchievementMetric>(["completed-puzzles", "completed-imported-puzzles"]),
-} as const;
-
 const IMPORT_METRICS = new Set<AchievementMetric>(["stored-imported-puzzles"]);
 const ALL_ACHIEVEMENT_METRICS = new Set(ACHIEVEMENTS.map(({ criteria }) => criteria.metric));
 
@@ -27,17 +22,6 @@ export interface AchievementState {
   unlockedAchievements: ReadonlyMap<string, StoredAchievementUnlockV1>;
 }
 
-export function recordPuzzleCompletion(completion: PuzzleCompletionFact) {
-  const now = Date.now();
-
-  return indexedDbAchievementRepository
-    .update((transaction) => {
-      transaction.recordCompletion({ ...completion, version: 1 });
-      return unlockMatchingAchievements(transaction, COMPLETION_METRICS[completion.source], now);
-    })
-    .then(trackUnlocks);
-}
-
 export function evaluateImportedPuzzleAchievements() {
   const now = Date.now();
 
@@ -49,21 +33,7 @@ export function evaluateImportedPuzzleAchievements() {
     .then(trackUnlocks);
 }
 
-export function reconcileAchievements(completions: readonly PuzzleCompletionFact[]) {
-  const now = Date.now();
-
-  return indexedDbAchievementRepository
-    .update((transaction) => {
-      for (const completion of completions) {
-        transaction.recordCompletion({ ...completion, version: 1 });
-      }
-
-      return unlockMatchingAchievements(transaction, ALL_ACHIEVEMENT_METRICS, now);
-    })
-    .then(trackUnlocks);
-}
-
-export async function reconcileAchievementState(completions: readonly PuzzleCompletionFact[]) {
+export async function reconcileAchievements(completions: readonly PuzzleCompletionFact[]) {
   const now = Date.now();
 
   const result = await indexedDbAchievementRepository.update((transaction) => {
@@ -82,7 +52,7 @@ export async function reconcileAchievementState(completions: readonly PuzzleComp
     };
   });
   trackUnlocks(result.newlyUnlocked);
-  return result.state;
+  return result;
 }
 
 function trackUnlocks(achievements: AchievementDefinition[]) {
@@ -111,7 +81,7 @@ function unlockMatchingAchievements(
   return newlyUnlocked;
 }
 
-export function getAchievementMetricValues(transaction: AchievementTransaction): AchievementMetricValues {
+export function getAchievementMetricValues(transaction: AchievementTransaction) {
   let completedCatalogPuzzles = 0;
   let completedImportedPuzzles = 0;
 

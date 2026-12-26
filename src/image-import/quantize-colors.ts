@@ -27,12 +27,7 @@ interface QuantizedPalette {
   colors: WeightedColor[];
 }
 
-export interface IndexedPixelData {
-  palette: string[];
-  targetPixels: Uint8Array;
-}
-
-export function createIndexedPixelData(data: Uint8ClampedArray, paletteSize: number): IndexedPixelData {
+export function createIndexedPixelData(data: Uint8ClampedArray, paletteSize: number) {
   validatePixelData(data);
   if (!(Number.isInteger(paletteSize) && paletteSize >= 1 && paletteSize <= MAX_INDEXED_COLORS)) {
     throw new RangeError(`Palette size must be an integer between 1 and ${MAX_INDEXED_COLORS}.`);
@@ -241,7 +236,7 @@ function assignToCentroids(colors: LabColor[], centroids: Oklab[]) {
   return clusters;
 }
 
-function getWorstFit(colors: LabColor[], centroids: Oklab[]): Oklab {
+function getWorstFit(colors: LabColor[], centroids: Oklab[]) {
   let [worst] = colors;
   let worstDistance = -1;
   for (const color of colors) {

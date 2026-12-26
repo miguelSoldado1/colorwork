@@ -130,7 +130,7 @@ export async function loadImportedArtworks(repository: ArtworkRepository) {
     .toSorted((first, second) => first.createdAt - second.createdAt);
 }
 
-function toPuzzle({ height, id, name, palette, targetPixels, width }: StoredArtworkV1): PuzzleDefinition {
+function toPuzzle({ height, id, name, palette, targetPixels, width }: StoredArtworkV1) {
   return { height, id, name, palette: [...palette], targetPixels: targetPixels.slice(), width };
 }
 

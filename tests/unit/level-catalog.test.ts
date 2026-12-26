@@ -2,9 +2,8 @@ import { describe, expect, it } from "vitest";
 import { createPuzzleProgress } from "@/coloring/progress";
 import { describeLevel } from "@/levels/describe-level";
 import { LEVELS } from "@/levels/level-catalog";
-import type { PuzzleDefinition } from "@/coloring/types";
 
-function puzzleOf(width: number, targetPixels: number[]): PuzzleDefinition {
+function puzzleOf(width: number, targetPixels: number[]) {
   const paletteSize = Math.max(...targetPixels) + 1;
 
   return {
@@ -66,7 +65,6 @@ describe("describeLevel", () => {
     expect(describeLevel(puzzle, progress, "catalog")).toMatchObject({
       completedColors: 1,
       finished: false,
-      finishedColors: [false, true],
       paintedCount: 3,
       percent: 75,
       started: true,

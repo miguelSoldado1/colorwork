@@ -114,9 +114,8 @@ export function useImageImport() {
   }
 
   async function openPuzzle(puzzle: PuzzleDefinition, speckCleanup: boolean) {
-    const importSource = source;
-    if (!importSource) {
-      return setError("The image import expired. Choose the image again.");
+    if (!source) {
+      return;
     }
 
     setError("");
@@ -128,19 +127,15 @@ export function useImageImport() {
     queryClient.invalidateQueries({ queryKey: syncQueryKeys.all });
     checkAndShowAchievementUnlocks(evaluateImportedPuzzleAchievements);
     trackCustomArtworkImported({
-      pixelScale: importSource.pixelScale,
+      pixelScale: source.pixelScale,
       puzzle,
-      sourceColorCount: importSource.colorCount,
-      sourceHeight: importSource.height,
-      sourceWidth: importSource.width,
+      sourceColorCount: source.colorCount,
+      sourceHeight: source.height,
+      sourceWidth: source.width,
       speckCleanup,
     });
 
-    const filters = { queryKey: artworkQueryKeys.descriptions, refetchType: "none" as const };
-    const invalidationResult = await tryCatch(queryClient.invalidateQueries(filters));
-    if (invalidationResult.error) {
-      return setError("Your artwork was saved, but the artwork list couldn't be refreshed. Try opening it again.");
-    }
+    await queryClient.invalidateQueries({ queryKey: artworkQueryKeys.descriptions, refetchType: "none" });
 
     const navigationResult = await tryCatch(navigate({ params: { levelId: puzzle.id }, to: "/play/$levelId" }));
     if (navigationResult.error) {
@@ -149,7 +144,7 @@ export function useImageImport() {
       );
     }
 
-    importSource.bitmap.close();
+    source.bitmap.close();
   }
 
   const input = (

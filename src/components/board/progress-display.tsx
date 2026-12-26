@@ -5,8 +5,8 @@ interface ProgressDisplayProps {
 }
 
 export function ProgressDisplay({ summary }: ProgressDisplayProps) {
-  const ratio = summary.totalPixels === 0 ? 0 : summary.paintedCount / summary.totalPixels;
-  const percent = summary.totalPixels === 0 ? 0 : Math.floor((summary.paintedCount * 100) / summary.totalPixels);
+  const ratio = summary.paintedCount / summary.totalPixels;
+  const percent = Math.floor((summary.paintedCount * 100) / summary.totalPixels);
   const paintedCount = summary.paintedCount.toLocaleString();
   const totalPixels = summary.totalPixels.toLocaleString();
 

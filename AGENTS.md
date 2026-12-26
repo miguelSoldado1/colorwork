@@ -55,7 +55,7 @@ Read [docs/design-notes.md](docs/design-notes.md) before changing product behavi
 - Put app tables in `src/lib/db/schema.ts`, and keep `auth-schema.ts` for Better Auth's tables.
 - Create tables with `pgTable.withRLS` and no policies. Supabase's public API can expose tables without RLS, and the app connects as the table owner, which bypasses RLS.
 - Until real users sign in, apply schema changes with `pnpm db:push`. After that, run `pnpm db:generate`, read the SQL, then run `pnpm db:migrate`. Commit the migration with the schema, and run it before deploying code that needs it. `db:push` and `db:migrate` act on whatever `DATABASE_URL` points to, which may be the real Supabase database.
-- Give server-only files in `src/lib` a `.server.ts` suffix. Read `VITE_` variables through `@/env` and server variables through `@/env.server`.
+- Give server-only files in `src/lib` a `.server.ts` suffix. Read `VITE_` variables through `@/env` and server variables through `@/env.server`. The one exception is `VITE_DEBUG` in the play route, which is read directly so builds can drop the debug fill control.
 - Use folder-style route files (`play/$levelId.tsx`). Set page metadata in the route's `head` with `pageHead`.
 
 ## Routes and menu data

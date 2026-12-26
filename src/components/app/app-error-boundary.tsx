@@ -14,7 +14,7 @@ interface AppErrorBoundaryState {
 export class AppErrorBoundary extends Component<AppErrorBoundaryProps, AppErrorBoundaryState> {
   state: AppErrorBoundaryState = { hasError: false };
 
-  static getDerivedStateFromError(error: unknown): AppErrorBoundaryState {
+  static getDerivedStateFromError(error: unknown) {
     return { error, hasError: true };
   }
 

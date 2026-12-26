@@ -165,9 +165,7 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
   const [celebrateCompletion, setCelebrateCompletion] = useState(false);
   const [resetVersion, setResetVersion] = useState(0);
   const resettingRef = useRef(false);
-  const completedRef = useRef(isPuzzleComplete(summary));
-  const paintedCellsRef = useRef(initialProgress.paintedCount);
-  const paintedByColorRef = useRef(summary.paintedByColor);
+  const latestSummaryRef = useRef(summary);
   const rememberedRef = useRef(false);
   // A repeated selection must still reach the board to cancel pending color advancement.
   const [colorSelection, setColorSelection] = useState(() => ({
@@ -192,10 +190,8 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
   useEffect(() => progressSaver.connect(), [progressSaver]);
 
   function showSummaryWithoutCelebrating(nextSummary: ProgressSummary) {
-    paintedCellsRef.current = nextSummary.paintedCount;
-    paintedByColorRef.current = nextSummary.paintedByColor;
-    completedRef.current = isPuzzleComplete(nextSummary);
-    if (!completedRef.current) {
+    latestSummaryRef.current = nextSummary;
+    if (!isPuzzleComplete(nextSummary)) {
       setCelebrateCompletion(false);
       toast.dismiss(NEXT_ARTWORK_TOAST_ID);
     }
@@ -290,18 +286,15 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
 
   function updateProgressSummary(nextSummary: ProgressSummary) {
     const nextComplete = isPuzzleComplete(nextSummary);
+    const previous = latestSummaryRef.current;
+    latestSummaryRef.current = nextSummary;
 
-    const previousPaintedCells = paintedCellsRef.current;
-    paintedCellsRef.current = nextSummary.paintedCount;
-    const previousPaintedByColor = paintedByColorRef.current;
-    paintedByColorRef.current = nextSummary.paintedByColor;
-
-    if (previousPaintedCells === 0 && nextSummary.paintedCount > 0) {
+    if (previous.paintedCount === 0 && nextSummary.paintedCount > 0) {
       trackPuzzleStarted({ paintedCells: nextSummary.paintedCount, puzzle, source: artworkSource });
     }
     trackProgressMilestones({
       paintedCells: nextSummary.paintedCount,
-      previousPaintedCells,
+      previousPaintedCells: previous.paintedCount,
       puzzle,
       source: artworkSource,
       totalCells,
@@ -309,11 +302,10 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
 
     const finishedColor = nextSummary.paintedByColor.some(
       (painted, colorIndex) =>
-        painted === nextSummary.totalByColor[colorIndex] && previousPaintedByColor[colorIndex] < painted
+        painted === nextSummary.totalByColor[colorIndex] && previous.paintedByColor[colorIndex] < painted
     );
 
-    if (nextComplete !== completedRef.current) {
-      completedRef.current = nextComplete;
+    if (nextComplete !== isPuzzleComplete(previous)) {
       setCelebrateCompletion(nextComplete);
 
       if (nextComplete) {
@@ -337,7 +329,7 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
 
     const levels = await queryClient.fetchQuery({ ...artworkDescriptionsQueryOptions(), staleTime: 0 });
     const next = findNextArtwork(levels, puzzle.id);
-    const boardStillComplete = completedRef.current && !routeLeftRef.current;
+    const boardStillComplete = isPuzzleComplete(latestSummaryRef.current) && !routeLeftRef.current;
     if (next && boardStillComplete) {
       showNextArtworkToast(next);
     }
@@ -419,13 +411,15 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
           <ArtworkCredit artist={puzzle.artist} />
         </BoardHeading>
         <div className={`${renaming ? "hidden lg:flex" : "flex"} min-h-11 shrink-0 items-center gap-2 sm:gap-4`}>
-          <DebugFillControl
-            key={`${puzzle.id}-${resetVersion}`}
-            onProgress={replaceDebugProgress}
-            onSummary={updateProgressSummary}
-            progress={progress}
-            puzzle={puzzle}
-          />
+          {import.meta.env.VITE_DEBUG ? (
+            <DebugFillControl
+              key={`${puzzle.id}-${resetVersion}`}
+              onProgress={replaceDebugProgress}
+              onSummary={updateProgressSummary}
+              progress={progress}
+              puzzle={puzzle}
+            />
+          ) : null}
           <div className="flex items-center gap-2">
             {artworkSource === "imported" ? (
               <div className="hidden sm:block">
@@ -516,7 +510,7 @@ const COLOR_FINISHED_VIBRATION = 20;
 const PUZZLE_FINISHED_VIBRATION = [40, 120, 30, 100, 25, 130, 20, 170, 15, 220, 15];
 
 function isPuzzleComplete(summary: ProgressSummary) {
-  return summary.totalPixels > 0 && summary.paintedCount >= summary.totalPixels;
+  return summary.paintedCount >= summary.totalPixels;
 }
 
 async function reconcilePuzzleCompletionAchievements(queryClient: QueryClient, completion: PuzzleCompletionFact) {
@@ -528,5 +522,6 @@ async function reconcilePuzzleCompletionAchievements(queryClient: QueryClient, c
     .filter((level) => level.finished)
     .map((level) => ({ artworkId: level.puzzle.id, source: level.source }));
 
-  return reconcileAchievements([...completedPuzzles, completion]);
+  const { newlyUnlocked } = await reconcileAchievements([...completedPuzzles, completion]);
+  return newlyUnlocked;
 }

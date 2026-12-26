@@ -5,7 +5,7 @@ import type { SyncedProgress } from "@/sync/merge-progress";
 const EARLIER = new Date("2026-12-01T10:00:00Z");
 const LATER = new Date("2026-12-02T10:00:00Z");
 
-function progress(values: Partial<SyncedProgress>): SyncedProgress {
+function progress(values: Partial<SyncedProgress>) {
   return {
     attempt: 1,
     paintedCells: new Uint8Array(2),

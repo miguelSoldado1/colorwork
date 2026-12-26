@@ -52,7 +52,7 @@ interface GridSize {
   width: number;
 }
 
-export function runLabPipelines(source: LabSource, settings: LabSettings): LabRun {
+export function runLabPipelines(source: LabSource, settings: LabSettings) {
   const measurement = measureImageSource(source.bitmap);
   const native = settings.nativeGrid && source.original;
   const nativeGrid = native ? { height: native.height, width: native.width } : undefined;
@@ -150,7 +150,7 @@ interface ResultDescription {
   source: LabSource;
 }
 
-function describeResult({ milliseconds, puzzle, reference, source }: ResultDescription): LabResult {
+function describeResult({ milliseconds, puzzle, reference, source }: ResultDescription) {
   return {
     colorError: measureColorError(puzzle, reference),
     matchesOriginal: source.original ? matchesPuzzle(puzzle, source.original) : undefined,

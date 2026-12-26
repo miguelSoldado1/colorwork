@@ -3,8 +3,6 @@ import z from "zod";
 import { authMiddleware } from "@/lib/auth-middleware";
 import * as progressService from "../services/progress-service";
 
-// Schemas
-
 export const artworkIdSchema = z.string().trim().min(1).max(300);
 
 const getProgressSchema = z.object({
@@ -21,8 +19,6 @@ const saveProgressSchema = z.object({
 
 export type SaveProgressInput = z.infer<typeof saveProgressSchema>;
 export type GetProgressInput = z.infer<typeof getProgressSchema>;
-
-// Server functions
 
 export const listProgress = createServerFn()
   .middleware([authMiddleware])

@@ -5,8 +5,6 @@ import { authMiddleware } from "@/lib/auth-middleware";
 import * as importService from "../services/import-service";
 import { artworkIdSchema } from "./progress-functions";
 
-// Schemas
-
 const importIdSchema = z.object({
   artworkId: artworkIdSchema,
 });
@@ -27,8 +25,6 @@ const saveImportSchema = z.object({
 
 export type ImportIdInput = z.infer<typeof importIdSchema>;
 export type SaveImportInput = z.infer<typeof saveImportSchema>;
-
-// Server functions
 
 export const listImports = createServerFn()
   .middleware([authMiddleware])

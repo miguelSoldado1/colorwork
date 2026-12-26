@@ -198,7 +198,7 @@ interface PlaceTooltipOptions {
   viewport: Size;
 }
 
-export function placeTooltip({ stacked, tip, trigger, viewport }: PlaceTooltipOptions): Spot {
+export function placeTooltip({ stacked, tip, trigger, viewport }: PlaceTooltipOptions) {
   const centerX = trigger.left + trigger.width / 2;
   const centerY = trigger.top + trigger.height / 2;
 

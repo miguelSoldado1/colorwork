@@ -27,7 +27,7 @@ const apiHost = env.VITE_POSTHOG_HOST;
 
 let clientPromise: Promise<PostHog | null> | undefined;
 
-function getClient(): Promise<PostHog | null> {
+function getClient() {
   if (!(import.meta.env.PROD && projectToken && apiHost)) {
     return Promise.resolve(null);
   }
@@ -67,10 +67,10 @@ function getClient(): Promise<PostHog | null> {
 }
 
 export function initializeAnalytics() {
-  getClient().catch(() => undefined);
+  getClient();
 }
 
-function getArtworkAnalyticsProperties(puzzle: PuzzleDefinition, source: LevelSource): EventProperties {
+function getArtworkAnalyticsProperties(puzzle: PuzzleDefinition, source: LevelSource) {
   const properties: EventProperties = {
     artwork_source: source,
     cell_count: puzzle.width * puzzle.height,
@@ -173,9 +173,7 @@ export function trackProgressMilestones(props: ProgressMilestoneUpdate) {
 }
 
 export function trackPuzzleCompleted(puzzle: PuzzleDefinition, source: LevelSource) {
-  capture("puzzle_completed", {
-    ...getArtworkAnalyticsProperties(puzzle, source),
-  });
+  capture("puzzle_completed", getArtworkAnalyticsProperties(puzzle, source));
 }
 
 interface PuzzleReset {

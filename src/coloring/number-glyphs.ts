@@ -1,3 +1,5 @@
+import { getCanvasContext } from "./pixel-raster";
+
 const GLYPH_WIDTH = 3;
 const GLYPH_HEIGHT = 5;
 const GLYPH_GAP = 1;
@@ -28,28 +30,19 @@ interface NumberGlyphSprite {
   x: number;
 }
 
-interface NumberGlyphAtlas {
-  canvas: HTMLCanvasElement;
-  sprites: readonly NumberGlyphSprite[];
-}
-
 interface NumberGlyphColors {
   selected: string;
   unselected: string;
 }
 
-export function createNumberGlyphAtlas(labelCount: number, colors: NumberGlyphColors): NumberGlyphAtlas {
+export function createNumberGlyphAtlas(labelCount: number, colors: NumberGlyphColors) {
   const labels = Array.from({ length: labelCount }, (_, index) => String(index + 1));
   const widths = labels.map(getLabelWidth);
   const canvas = document.createElement("canvas");
   canvas.width = widths.reduce((width, labelWidth) => width + labelWidth + ATLAS_GAP, ATLAS_GAP);
   canvas.height = GLYPH_HEIGHT * 2 + ATLAS_GAP * 3;
 
-  const context = canvas.getContext("2d");
-  if (!context) {
-    throw new Error("Canvas 2D is not available in this browser.");
-  }
-
+  const context = getCanvasContext(canvas);
   context.imageSmoothingEnabled = false;
   const unselectedY = ATLAS_GAP;
   const selectedY = GLYPH_HEIGHT + ATLAS_GAP * 2;

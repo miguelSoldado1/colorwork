@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import Rotate from "@/assets/icons/rotate.svg?react";
 import { getStageCropFrame, renderCropPreview } from "@/components/import/crop-stage-render";
 import { Button } from "@/components/ui/button";
@@ -66,7 +66,6 @@ export function ImageCropEditor({
   const dragRef = useRef<DragPoint | null>(null);
   const instructionsId = useId();
   const zoomId = useId();
-  const wheelRef = useRef<(event: WheelEvent) => void>(() => undefined);
   const [aspect, setAspect] = useState(initialAspect);
   const [crop, setCrop] = useState(() => constrainImageCrop(initialCrop, source, initialAspect));
   const [cellSize] = useState(() => getCropCellSize({ crop: initialCrop, grid, source }));
@@ -169,7 +168,7 @@ export function ImageCropEditor({
     updateCrop(DEFAULT_IMAGE_CROP);
   }
 
-  function zoomWithWheel(event: WheelEvent) {
+  const zoomWithWheel = useEffectEvent((event: WheelEvent) => {
     const canvas = canvasRef.current;
     if (!canvas) {
       return;
@@ -196,10 +195,6 @@ export function ImageCropEditor({
         zoom: cropRef.current.zoom * Math.exp(-event.deltaY * WHEEL_ZOOM_RATE),
       })
     );
-  }
-
-  useEffect(() => {
-    wheelRef.current = zoomWithWheel;
   });
 
   // React's wheel listener is passive, so it cannot preventDefault.
@@ -210,7 +205,7 @@ export function ImageCropEditor({
     }
 
     function handleWheel(event: WheelEvent) {
-      wheelRef.current(event);
+      zoomWithWheel(event);
     }
 
     canvas.addEventListener("wheel", handleWheel, { passive: false });

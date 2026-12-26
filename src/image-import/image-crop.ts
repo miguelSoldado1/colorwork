@@ -47,7 +47,7 @@ export function constrainImageCrop(crop: ImageCrop, source: CropSize, output: Cr
   };
 }
 
-export function getImageCropRect(crop: ImageCrop, source: CropSize, output: CropSize): CropRect {
+export function getImageCropRect(crop: ImageCrop, source: CropSize, output: CropSize) {
   const constrained = constrainImageCrop(crop, source, output);
   const baseSize = getBaseCropSize(source, output);
   const width = baseSize.width / constrained.zoom;
@@ -149,7 +149,7 @@ export function snapImageCropCenter({ crop, output, source, tolerance }: SnapIma
   };
 }
 
-export function fitCropFrame(content: CropSize, available: CropSize): CropSize {
+export function fitCropFrame(content: CropSize, available: CropSize) {
   const scale = Math.min(available.width / content.width, available.height / content.height);
   return {
     height: content.height * scale,

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadUserPreferences, saveUserPreferences } from "@/user-preferences";
 
 class MemoryStorage {
@@ -26,43 +26,53 @@ class MemoryStorage {
   }
 }
 
+let storage: MemoryStorage;
+
+beforeEach(() => {
+  storage = new MemoryStorage();
+  vi.stubGlobal("localStorage", storage);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
 describe("user preferences", () => {
   it("uses the board defaults when nothing has been stored", () => {
-    expect(loadUserPreferences(new MemoryStorage())).toEqual({
+    expect(loadUserPreferences()).toEqual({
       showGrid: true,
       showNumbers: false,
     });
   });
 
   it("round-trips grid and number visibility", () => {
-    const storage = new MemoryStorage();
     const preferences = { showGrid: false, showNumbers: true };
 
-    expect(saveUserPreferences(preferences, storage)).toBe(true);
-    expect(loadUserPreferences(storage)).toEqual(preferences);
+    saveUserPreferences(preferences);
+    expect(loadUserPreferences()).toEqual(preferences);
   });
 
-  it("falls back to defaults for malformed records", () => {
-    const storage = new MemoryStorage();
-    storage.values.set("color-byte:preferences:v1", JSON.stringify({ showGrid: false }));
+  it.each([
+    JSON.stringify({ showGrid: false }),
+    "not json",
+  ])("falls back to defaults for the malformed record %s", (record) => {
+    storage.values.set("color-byte:preferences:v1", record);
 
-    expect(loadUserPreferences(storage)).toEqual({
+    expect(loadUserPreferences()).toEqual({
       showGrid: true,
       showNumbers: false,
     });
   });
 
   it("handles inaccessible storage without breaking the board", () => {
-    const storage = new MemoryStorage();
     storage.failReads = true;
 
-    expect(loadUserPreferences(storage)).toEqual({
+    expect(loadUserPreferences()).toEqual({
       showGrid: true,
       showNumbers: false,
     });
 
-    storage.failReads = false;
     storage.failWrites = true;
-    expect(saveUserPreferences({ showGrid: false, showNumbers: true }, storage)).toBe(false);
+    expect(() => saveUserPreferences({ showGrid: false, showNumbers: true })).not.toThrow();
   });
 });

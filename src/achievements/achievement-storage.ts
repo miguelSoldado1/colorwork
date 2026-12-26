@@ -1,9 +1,8 @@
+import { broadcast, getBroadcastChannel } from "@/storage/broadcast";
 import { getColorworkDatabase } from "@/storage/colorwork-database";
 import type { StoredAchievementUnlockV1, StoredPuzzleCompletionV1 } from "@/storage/colorwork-database";
 
 const STORAGE_CHANNEL = "colorwork:achievements";
-
-let achievementChannel: BroadcastChannel | null | undefined;
 
 export interface AchievementTransaction {
   readonly completedPuzzles: ReadonlyMap<string, StoredPuzzleCompletionV1>;
@@ -116,13 +115,9 @@ export function subscribeToStoredAchievements(onChange: () => void) {
     return () => undefined;
   }
 
-  const channel = getAchievementChannel();
-  if (channel) {
-    channel.addEventListener("message", onChange);
-    return () => channel.removeEventListener("message", onChange);
-  }
-
-  return () => undefined;
+  const channel = getBroadcastChannel(STORAGE_CHANNEL);
+  channel?.addEventListener("message", onChange);
+  return () => channel?.removeEventListener("message", onChange);
 }
 
 function isStoredAchievementUnlock(value: unknown): value is StoredAchievementUnlockV1 {
@@ -158,34 +153,7 @@ function isStoredPuzzleCompletion(value: unknown): value is StoredPuzzleCompleti
 }
 
 function notifyAchievementsChanged() {
-  if (typeof window === "undefined") {
-    return;
-  }
-
-  const channel = getAchievementChannel();
-  if (channel) {
-    try {
-      channel.postMessage("changed");
-    } catch {
-      // Cross-tab synchronization is best effort.
-    }
-  }
-}
-
-function getAchievementChannel() {
-  if (achievementChannel !== undefined) {
-    return achievementChannel ?? undefined;
-  }
-
-  if (typeof BroadcastChannel === "undefined") {
-    achievementChannel = null;
-    return;
-  }
-
-  try {
-    achievementChannel = new BroadcastChannel(STORAGE_CHANNEL);
-    return achievementChannel;
-  } catch {
-    achievementChannel = null;
+  if (typeof window !== "undefined") {
+    broadcast(STORAGE_CHANNEL, "changed");
   }
 }

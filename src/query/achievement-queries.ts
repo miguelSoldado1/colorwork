@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import { reconcileAchievementState } from "@/achievements/process-achievements";
+import { reconcileAchievements } from "@/achievements/process-achievements";
 import { loadArtworkDescriptions } from "@/query/artwork-queries";
 
 export const achievementQueryKeys = {
@@ -14,7 +14,8 @@ export function achievementStateQueryOptions() {
         .filter((level) => level.finished)
         .map((level) => ({ artworkId: level.puzzle.id, source: level.source }));
 
-      return reconcileAchievementState(completedPuzzles);
+      const { state } = await reconcileAchievements(completedPuzzles);
+      return state;
     },
     queryKey: achievementQueryKeys.all,
     staleTime: 0,

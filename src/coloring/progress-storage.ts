@@ -1,3 +1,4 @@
+import { broadcast, getBroadcastChannel } from "../storage/broadcast";
 import { getColorworkDatabase } from "../storage/colorwork-database";
 import { countPaintedCellBytes, createPuzzleProgress, UNPAINTED_PIXEL } from "./progress";
 import { createPuzzleSignature } from "./puzzle-signature";
@@ -8,8 +9,6 @@ const STORAGE_EVENT = "colorwork:progress-changed";
 const BEFORE_SAVE_EVENT = "colorwork:before-progress-save";
 const STORAGE_CHANNEL = "colorwork:progress";
 const STORAGE_VERSION = 1;
-
-let progressChannel: BroadcastChannel | null | undefined;
 
 export type ProgressChange = (record: StoredProgressV1 | undefined) => StoredProgressV1 | undefined;
 
@@ -163,21 +162,18 @@ export function subscribeToStoredProgress(onChange: (event: StoredProgressEvent)
     onChange((event as CustomEvent<StoredProgressEvent>).detail);
   }
 
+  function handleBroadcastChange(event: MessageEvent<StoredProgressEvent>) {
+    onChange(event.data);
+  }
+
   window.addEventListener(STORAGE_EVENT, handleLocalChange);
 
-  const channel = getProgressChannel();
-  if (channel) {
-    const handleBroadcastChange = (event: MessageEvent<StoredProgressEvent>) => onChange(event.data);
-    channel.addEventListener("message", handleBroadcastChange);
-
-    return () => {
-      window.removeEventListener(STORAGE_EVENT, handleLocalChange);
-      channel.removeEventListener("message", handleBroadcastChange);
-    };
-  }
+  const channel = getBroadcastChannel(STORAGE_CHANNEL);
+  channel?.addEventListener("message", handleBroadcastChange);
 
   return () => {
     window.removeEventListener(STORAGE_EVENT, handleLocalChange);
+    channel?.removeEventListener("message", handleBroadcastChange);
   };
 }
 
@@ -458,31 +454,5 @@ function notifyProgressChanged(change: StoredProgressEvent) {
   }
 
   window.dispatchEvent(new CustomEvent(STORAGE_EVENT, { detail: change }));
-  const channel = getProgressChannel();
-  if (channel) {
-    try {
-      channel.postMessage(change);
-    } catch {
-      // Cross-tab synchronization is best effort; the local notification already succeeded.
-    }
-  }
-}
-
-function getProgressChannel() {
-  if (progressChannel !== undefined) {
-    return progressChannel ?? undefined;
-  }
-
-  if (typeof BroadcastChannel === "undefined") {
-    progressChannel = null;
-    return;
-  }
-
-  try {
-    progressChannel = new BroadcastChannel(STORAGE_CHANNEL);
-    return progressChannel;
-  } catch {
-    // Some restricted browser contexts expose BroadcastChannel but do not allow it to open.
-    progressChannel = null;
-  }
+  broadcast(STORAGE_CHANNEL, change);
 }

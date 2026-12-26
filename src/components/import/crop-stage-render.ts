@@ -64,7 +64,7 @@ export function renderCropPreview({ canvas, centerSnap, frame, rect: cropRect, r
   });
 }
 
-export function getStageCropFrame(frame: CropSize, output: CropSize): CropRect {
+export function getStageCropFrame(frame: CropSize, output: CropSize) {
   const available = {
     height: Math.max(1, frame.height - FRAME_PADDING * 2),
     width: Math.max(1, frame.width - FRAME_PADDING * 2),

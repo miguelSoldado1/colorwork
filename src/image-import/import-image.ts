@@ -6,7 +6,6 @@ import { type CropRect, type CropSize, getImageCropRect, type ImageCrop } from "
 import { countDistinctColors, greatestCommonDivisor, measurePixelArt, resampleBlocks } from "./image-resample";
 import { countPixelColors, createIndexedPixelData, suggestPaletteSize } from "./quantize-colors";
 import { cleanUpSpecks } from "./speck-cleanup";
-import type { PuzzleDefinition } from "@/coloring/types";
 
 export const DEFAULT_IMPORT_CELL_COUNT = 10_000;
 
@@ -59,11 +58,6 @@ export interface ImageImportOptions {
   paletteSize: number;
   speckCleanup?: boolean;
   width: number;
-}
-
-export interface ImageImportPreview {
-  detectedColorCount: number;
-  puzzle: PuzzleDefinition;
 }
 
 export function isSupportedImageFile(file: { name: string; type: string }) {
@@ -187,7 +181,7 @@ export function measureRenderedColors(render: ImageRender) {
   return { detectedColorCount: countPixelColors(data), suggestedPaletteSize: suggestPaletteSize(data) };
 }
 
-export function measureImageSource(bitmap: ImageBitmap): SourceMeasurement {
+export function measureImageSource(bitmap: ImageBitmap) {
   const { height, width } = bitmap;
   if (width * height > MAX_SAMPLE_PIXEL_COUNT) {
     return { colorCount: PIXEL_ART_COLOR_LIMIT + 1, height, pixelScale: 1, width };
@@ -229,12 +223,7 @@ export function getDefaultGridSize({ cellBudget, measurement }: DefaultGridOptio
   return best ?? recommended;
 }
 
-export function createPuzzleFromImage(source: ImageImportSource, options: ImageImportOptions): PuzzleDefinition {
-  const data = renderImportImage(source, options);
-  return createPuzzleFromPixelData(data, options);
-}
-
-export function createImageImportPreview(source: ImageImportSource, options: ImageImportOptions): ImageImportPreview {
+export function createImageImportPreview(source: ImageImportSource, options: ImageImportOptions) {
   const data = renderImportImage(source, options);
 
   return {
@@ -289,11 +278,7 @@ function renderImage({ bitmap, height, rect: cropRect, width }: ImageRender) {
   const canvas = document.createElement("canvas");
   canvas.width = sampleWidth;
   canvas.height = sampleHeight;
-  const context = canvas.getContext("2d", { willReadFrequently: true });
-  if (!context) {
-    throw new Error("This browser could not prepare the image.");
-  }
-
+  const context = getCanvasContext(canvas, { willReadFrequently: true });
   context.fillStyle = readThemeColor(document.documentElement, "--color-canvas");
   context.fillRect(0, 0, sampleWidth, sampleHeight);
   context.imageSmoothingEnabled = false;

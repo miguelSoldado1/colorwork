@@ -29,7 +29,7 @@ export async function createFileSource(name: string, blob: Blob): Promise<LabSou
   return { bitmap: await createImageBitmap(blob), group: "file", id: `${name}-${crypto.randomUUID()}`, name };
 }
 
-async function createPixelArtFixtures(puzzle: PuzzleDefinition): Promise<LabSource[]> {
+async function createPixelArtFixtures(puzzle: PuzzleDefinition) {
   const native = renderNative(puzzle);
   const sharp = scaleCanvas(native, false);
   const soft = scaleCanvas(native, true);

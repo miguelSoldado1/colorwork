@@ -3,23 +3,16 @@ import { trackArtistInvitation } from "@/analytics/posthog";
 import { ARTIST_CONTACT_EMAIL, SUBMISSION_HREF } from "@/artist-submission";
 import Close from "@/assets/icons/close.svg?react";
 import Pencil from "@/assets/icons/pencil.svg?react";
+import { ignoreStorageErrors } from "@/storage/ignore-storage-errors";
 
 const STORAGE_KEY = "color-byte:artist-invitation-dismissed:v1";
 
 function loadDismissed() {
-  try {
-    return localStorage.getItem(STORAGE_KEY) !== null;
-  } catch {
-    return false;
-  }
+  return ignoreStorageErrors(() => localStorage.getItem(STORAGE_KEY)) !== null;
 }
 
 function saveDismissed() {
-  try {
-    localStorage.setItem(STORAGE_KEY, "true");
-  } catch {
-    // Without storage the invitation returns with the next menu visit.
-  }
+  ignoreStorageErrors(() => localStorage.setItem(STORAGE_KEY, "true"));
 }
 
 function subscribe() {

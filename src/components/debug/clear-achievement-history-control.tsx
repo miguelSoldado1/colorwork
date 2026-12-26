@@ -21,11 +21,7 @@ export function ClearAchievementHistoryControl() {
       return;
     }
 
-    const navigationResult = await tryCatch(navigate({ to: "/" }));
-    if (navigationResult.error) {
-      setError("The history was cleared, but the artwork menu couldn't be opened.");
-      setClearing(false);
-    }
+    await navigate({ to: "/" });
   }
 
   return (

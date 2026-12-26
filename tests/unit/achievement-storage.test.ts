@@ -3,9 +3,7 @@ import { indexedDbAchievementRepository, subscribeToStoredAchievements } from "@
 import {
   evaluateImportedPuzzleAchievements,
   getAchievementMetricValues,
-  reconcileAchievementState,
   reconcileAchievements,
-  recordPuzzleCompletion,
 } from "@/achievements/process-achievements";
 import { trackAchievementUnlocked } from "@/analytics/posthog";
 import type { AchievementRepository, AchievementTransaction } from "@/achievements/achievement-storage";
@@ -113,8 +111,8 @@ describe("achievement processing", () => {
     const repository = new MemoryAchievementRepository();
     repository.importedPuzzleIds.add("existing-import");
     useRepository(repository);
-    await reconcileAchievementState([]);
-    await reconcileAchievementState([]);
+    await reconcileAchievements([]);
+    await reconcileAchievements([]);
     expect(trackAchievementUnlocked).toHaveBeenCalledExactlyOnceWith("first-import");
   });
 
@@ -133,12 +131,16 @@ describe("achievement processing", () => {
     const repository = new MemoryAchievementRepository();
     useRepository(repository);
 
-    await recordPuzzleCompletion({ artworkId: "catalog-1", source: "catalog" });
-    await recordPuzzleCompletion({ artworkId: "catalog-2", source: "catalog" });
-    const thirdUnlocks = await recordPuzzleCompletion({ artworkId: "catalog-3", source: "catalog" });
-    await recordPuzzleCompletion({ artworkId: "catalog-4", source: "catalog" });
-    await recordPuzzleCompletion({ artworkId: "catalog-5", source: "catalog" });
-    const sixthUnlocks = await recordPuzzleCompletion({ artworkId: "catalog-6", source: "catalog" });
+    await reconcileAchievements([{ artworkId: "catalog-1", source: "catalog" }]);
+    await reconcileAchievements([{ artworkId: "catalog-2", source: "catalog" }]);
+    const { newlyUnlocked: thirdUnlocks } = await reconcileAchievements([
+      { artworkId: "catalog-3", source: "catalog" },
+    ]);
+    await reconcileAchievements([{ artworkId: "catalog-4", source: "catalog" }]);
+    await reconcileAchievements([{ artworkId: "catalog-5", source: "catalog" }]);
+    const { newlyUnlocked: sixthUnlocks } = await reconcileAchievements([
+      { artworkId: "catalog-6", source: "catalog" },
+    ]);
 
     expect(thirdUnlocks.map(({ id }) => id)).toEqual(["catalog-hat-trick"]);
     expect(sixthUnlocks.map(({ id }) => id)).toEqual(["catalog-regular"]);
@@ -148,15 +150,17 @@ describe("achievement processing", () => {
     const repository = new MemoryAchievementRepository();
     useRepository(repository);
 
-    await recordPuzzleCompletion({ artworkId: "custom-1", source: "imported" });
-    await recordPuzzleCompletion({ artworkId: "catalog-1", source: "catalog" });
-    await recordPuzzleCompletion({ artworkId: "custom-2", source: "imported" });
-    await recordPuzzleCompletion({ artworkId: "catalog-2", source: "catalog" });
-    const fifthUnlocks = await recordPuzzleCompletion({ artworkId: "custom-3", source: "imported" });
+    await reconcileAchievements([{ artworkId: "custom-1", source: "imported" }]);
+    await reconcileAchievements([{ artworkId: "catalog-1", source: "catalog" }]);
+    await reconcileAchievements([{ artworkId: "custom-2", source: "imported" }]);
+    await reconcileAchievements([{ artworkId: "catalog-2", source: "catalog" }]);
+    const { newlyUnlocked: fifthUnlocks } = await reconcileAchievements([
+      { artworkId: "custom-3", source: "imported" },
+    ]);
 
     await Promise.all(
       Array.from({ length: 5 }, (_, index) =>
-        recordPuzzleCompletion({ artworkId: `catalog-${index + 3}`, source: "catalog" })
+        reconcileAchievements([{ artworkId: `catalog-${index + 3}`, source: "catalog" }])
       )
     );
 
@@ -178,40 +182,28 @@ describe("achievement processing", () => {
     useRepository(repository);
     vi.spyOn(Date, "now").mockReturnValue(9876);
 
-    const unlocked = await reconcileAchievements([
+    const { newlyUnlocked, state } = await reconcileAchievements([
       { artworkId: "gobbo", source: "catalog" },
       { artworkId: "custom-1", source: "imported" },
     ]);
 
     expect(repository.completedPuzzles).toHaveLength(2);
-    expect(unlocked.map(({ id }) => id)).toEqual(["first-finish", "custom-finish"]);
+    expect(newlyUnlocked.map(({ id }) => id)).toEqual(["first-finish", "custom-finish"]);
     expect(new Set(repository.unlockedAchievements.keys())).toEqual(new Set(["first-finish", "custom-finish"]));
-
-    await expect(
-      reconcileAchievements([
-        { artworkId: "gobbo", source: "catalog" },
-        { artworkId: "custom-1", source: "imported" },
-      ])
-    ).resolves.toEqual([]);
-    expect(repository.completedPuzzles).toHaveLength(2);
-  });
-
-  it("returns the reconciled state used by the achievements page", async () => {
-    const repository = new MemoryAchievementRepository();
-    useRepository(repository);
-    vi.spyOn(Date, "now").mockReturnValue(9876);
-
-    const state = await reconcileAchievementState([
-      { artworkId: "gobbo", source: "catalog" },
-      { artworkId: "custom-1", source: "imported" },
-    ]);
-
     expect(state.metricValues).toMatchObject({
       "completed-catalog-puzzles": 1,
       "completed-imported-puzzles": 1,
       "completed-puzzles": 2,
     });
     expect(state.unlockedAchievements.get("first-finish")?.unlockedAt).toBe(9876);
+
+    await expect(
+      reconcileAchievements([
+        { artworkId: "gobbo", source: "catalog" },
+        { artworkId: "custom-1", source: "imported" },
+      ])
+    ).resolves.toMatchObject({ newlyUnlocked: [] });
+    expect(repository.completedPuzzles).toHaveLength(2);
   });
 });
 

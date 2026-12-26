@@ -120,10 +120,7 @@ async function mergeIntoBrowser({ firstSync, incoming, puzzle, repository }: Mer
   });
 }
 
-export function toSyncedProgress(
-  puzzle: PuzzleDefinition,
-  record: StoredProgressV1 | undefined
-): SyncedProgress | undefined {
+export function toSyncedProgress(puzzle: PuzzleDefinition, record: StoredProgressV1 | undefined) {
   if (!isProgressForPuzzle(puzzle, record)) {
     return;
   }
