@@ -223,12 +223,12 @@ const STEPS = [
 const QUESTIONS = [
   {
     answer:
-      "No. The photo is converted right here in your browser and never sent anywhere. Colorwork keeps only the board it made (the grid, colors and name), and that stays on this device.",
+      "No. The photo is converted right here in your browser and never sent anywhere. Colorwork keeps only the board it made (the grid, colors and name). That stays on this device unless you sign in and it syncs to your account.",
     question: "Is my photo uploaded?",
   },
   {
     answer:
-      "Into your artwork list on the home page, below the built-in artworks. It's saved on this device, so you can close the tab and pick it up later. Clearing your browser data deletes it.",
+      "Into your artwork list on the home page, below the built-in artworks. It's saved on this device, so you can close the tab and pick it up later. Clearing your browser data deletes it, unless it's synced to your account.",
     question: "Where does my artwork go?",
   },
   {

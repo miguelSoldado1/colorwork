@@ -54,7 +54,7 @@ export function AccountDetails({ email, onDone }: AccountDetailsProps) {
         <div aria-hidden={!confirming} id={warningId}>
           <p>Delete your account?</p>
           <p className="mt-1 text-balance text-muted-foreground">
-            This removes your email and synced progress. Progress in this browser stays.
+            This removes your email and everything you synced. Your work in this browser stays.
           </p>
         </div>
         <div className="mt-6 flex gap-2 text-base">
