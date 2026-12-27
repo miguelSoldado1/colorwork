@@ -9,15 +9,14 @@ const INDEX_COLUMNS =
   "grid grid-cols-[3rem_minmax(0,1fr)_3.25rem_minmax(4.5rem,auto)] items-center gap-4 px-4 sm:gap-6 sm:px-6";
 
 interface IndexColumnHeaderProps {
-  counted: boolean;
+  counted?: boolean;
   label: string;
 }
 
 export function IndexColumnHeader({ counted, label }: IndexColumnHeaderProps) {
   return (
     <div aria-hidden className={`${INDEX_COLUMNS} bg-card/40 py-3 text-muted-foreground text-xs`}>
-      <span>{label}</span>
-      <span />
+      <span className="col-span-2">{label}</span>
       <span>{counted ? "Play" : ""}</span>
       <span className="text-right">{counted ? "Pixels" : ""}</span>
     </div>

@@ -1,5 +1,9 @@
+import { useState } from "react";
 import { ImportArtworkRow } from "@/components/levels/import-artwork-row";
 import { INDEX_CARD, IndexColumnHeader, IndexRow } from "@/components/levels/index-row";
+import { authClient } from "@/lib/auth-client";
+import { loadSyncedAccountId } from "@/sync/synced-account";
+import { useSyncResult } from "@/sync/use-sync-result";
 import type { LevelDescription } from "@/levels/describe-level";
 
 interface ImportedMenuProps {
@@ -9,22 +13,57 @@ interface ImportedMenuProps {
 }
 
 export function ImportedMenu({ levels, onSelect, selectedId }: ImportedMenuProps) {
+  const { data: session } = authClient.useSession();
+  const [syncedAccountId] = useState(loadSyncedAccountId);
+  const syncResult = useSyncResult();
+
+  const userId = session?.user.id;
+  const hasSyncedBefore = userId !== undefined && syncedAccountId === userId;
+  const syncsToAccount = Boolean(syncResult) || hasSyncedBefore;
+
+  const syncedIds = new Set(syncResult?.syncedImports.map(({ id }) => id));
+  const unsynced = syncResult ? levels.filter(({ puzzle }) => !syncedIds.has(puzzle.id)) : [];
+  const listed = levels.filter((level) => !unsynced.includes(level));
+
   return (
     <div className={INDEX_CARD}>
-      <IndexColumnHeader counted={levels.length > 0} label="Yours" />
-      {levels.length > 0 && (
-        <ul aria-label="Your artwork" className="divide-y divide-border">
-          {levels.map((level) => (
-            <IndexRow
-              key={level.puzzle.id}
-              level={level}
-              onSelect={onSelect}
-              selected={level.puzzle.id === selectedId}
-            />
-          ))}
-        </ul>
-      )}
+      <IndexColumnHeader counted={levels.length > 0} label={syncsToAccount ? "Synced to your account" : "Yours"} />
+      <ImportedList
+        label={syncsToAccount ? "Artwork synced to your account" : "Your artwork"}
+        levels={listed}
+        onSelect={onSelect}
+        selectedId={selectedId}
+      />
+      {unsynced.length > 0 ? (
+        <>
+          <IndexColumnHeader label="Saved in this browser" />
+          <ImportedList
+            label="Artwork saved in this browser"
+            levels={unsynced}
+            onSelect={onSelect}
+            selectedId={selectedId}
+          />
+        </>
+      ) : null}
       <ImportArtworkRow />
     </div>
+  );
+}
+
+interface ImportedListProps extends ImportedMenuProps {
+  label: string;
+}
+
+function ImportedList({ label, levels, onSelect, selectedId }: ImportedListProps) {
+  if (levels.length === 0) {
+    return null;
+  }
+
+  return (
+    <ul aria-label={label} className="divide-y divide-border">
+      {levels.map((level) => (
+        <IndexRow key={level.puzzle.id} level={level} onSelect={onSelect} selected={level.puzzle.id === selectedId} />
+      ))}
+    </ul>
   );
 }
