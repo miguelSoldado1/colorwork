@@ -54,7 +54,7 @@ export function SignInOptions({ callbackError }: SignInOptionsProps) {
 
   return (
     <>
-      <p className="text-muted-foreground text-sm">Pick up the same board on any device.</p>
+      <p className="text-balance text-muted-foreground text-sm">Pick up the same board on any device.</p>
       {message ? (
         <p className="mt-4 text-balance text-destructive text-xs" role="alert">
           {message}
@@ -76,14 +76,20 @@ export function SignInOptions({ callbackError }: SignInOptionsProps) {
           </div>
         ))}
       </div>
-      <p className="mt-6 text-muted-foreground text-xs">
-        <Link
-          className="rounded-sm underline decoration-border underline-offset-4 transition-colors duration-200 ease-out hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
-          to="/privacy"
-        >
-          Privacy
-        </Link>
-      </p>
+      <div className="mt-6 border-border border-t pt-4 text-muted-foreground text-xs">
+        <p className="text-balance leading-4.5">
+          Syncs your progress, achievements, and up to five imports. What you&apos;ve already painted here comes with
+          you.
+        </p>
+        <p className="mt-2.5">
+          <Link
+            className="rounded-sm underline decoration-border underline-offset-4 transition-colors duration-200 ease-out hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
+            to="/privacy"
+          >
+            Privacy
+          </Link>
+        </p>
+      </div>
     </>
   );
 }
