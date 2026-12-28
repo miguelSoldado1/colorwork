@@ -1,5 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { useRef, useState } from "react";
+import { AccountDialogFooter, AccountDialogNote } from "@/components/account/account-dialog";
 import { CODE_LENGTH, CodeInput } from "@/components/account/code-input";
 import { describeRequestError, requestSignInCode } from "@/components/account/request-sign-in-code";
 import { Button } from "@/components/ui/button";
@@ -30,6 +31,9 @@ export function SignInCode({ email, onChangeEmail, onSignedIn }: SignInCodeProps
   const pending = signIn.isPending || resend.isPending;
   const signInMessage = signIn.error ? describeSignInError(signIn.error) : undefined;
   const errorMessage = resend.error ? describeRequestError(resend.error) : signInMessage;
+
+  const sentMessage = resend.isSuccess ? "We sent a new code." : undefined;
+  const statusMessage = signIn.isPending ? "Checking your code…" : sentMessage;
 
   async function signInWithCode(otp: string) {
     resend.reset();
@@ -74,24 +78,19 @@ export function SignInCode({ email, onChangeEmail, onSignedIn }: SignInCodeProps
           Sign in
         </Button>
       </form>
-      {errorMessage ? (
-        <p className="mt-3 text-balance text-destructive text-xs" role="alert">
-          {errorMessage}
-        </p>
-      ) : null}
-      {resend.isSuccess ? (
-        <p className="mt-3 text-muted-foreground text-xs" role="status">
-          We sent a new code.
-        </p>
-      ) : null}
-      <div className="mt-2 -mb-3.5 flex justify-center gap-6 text-muted-foreground text-xs">
-        <button className={TEXT_BUTTON} disabled={pending} onClick={sendNewCode} type="button">
-          Send a new code
-        </button>
-        <button className={TEXT_BUTTON} disabled={pending} onClick={onChangeEmail} type="button">
-          Use another email
-        </button>
-      </div>
+      <AccountDialogFooter className="mt-6">
+        <AccountDialogNote error={errorMessage} status={statusMessage}>
+          The code can take a minute to arrive. If it doesn&apos;t, check your spam folder.
+        </AccountDialogNote>
+        <div className="-my-3.5 flex justify-center gap-6">
+          <button className={TEXT_BUTTON} disabled={pending} onClick={sendNewCode} type="button">
+            Send a new code
+          </button>
+          <button className={TEXT_BUTTON} disabled={pending} onClick={onChangeEmail} type="button">
+            Use another email
+          </button>
+        </div>
+      </AccountDialogFooter>
     </>
   );
 }

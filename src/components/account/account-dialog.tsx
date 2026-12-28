@@ -27,7 +27,7 @@ export function AccountDialog({ children, onClose, ref, title }: AccountDialogPr
           <Close height={24} width={24} />
         </Button>
       </form>
-      <div className="px-6 pt-8 pb-6 text-center">
+      <div className="px-6 pt-5.5 pb-6 text-center">
         <h2 className="mb-3 font-semibold text-xl leading-none" id={titleId}>
           {title}
         </h2>
@@ -58,6 +58,27 @@ export function AccountDialogFooter({ children, className }: AccountDialogSectio
       className={`grid justify-items-center gap-2.5 text-balance text-muted-foreground text-xs leading-4.5 ${className ?? ""}`}
     >
       {children}
+    </div>
+  );
+}
+
+interface AccountDialogNoteProps {
+  children: ReactNode;
+  error?: string;
+  status?: string;
+}
+
+export function AccountDialogNote({ children, error, status }: AccountDialogNoteProps) {
+  const message = error ?? status;
+
+  return (
+    <div className="grid justify-items-center text-balance *:col-start-1 *:row-start-1">
+      <p className={message ? "invisible" : undefined}>{children}</p>
+      {message ? (
+        <p className={error ? "text-destructive" : undefined} role={error ? "alert" : "status"}>
+          {message}
+        </p>
+      ) : null}
     </div>
   );
 }

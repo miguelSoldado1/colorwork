@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useEffect, useId } from "react";
 import discordLogo from "@/assets/providers/discord.svg";
 import googleLogo from "@/assets/providers/google.png";
-import { AccountDialogDivider, AccountDialogFooter } from "@/components/account/account-dialog";
+import { AccountDialogDivider, AccountDialogFooter, AccountDialogNote } from "@/components/account/account-dialog";
 import { PrivacyLink } from "@/components/account/privacy-link";
 import { describeRequestError, requestSignInCode } from "@/components/account/request-sign-in-code";
 import { Button } from "@/components/ui/button";
@@ -58,7 +58,8 @@ export function SignInOptions({ callbackError, onCodeSent }: SignInOptionsProps)
     callbackError && !triedAgain
       ? (CALLBACK_ERRORS.get(callbackError) ?? "Sign-in didn't finish. Try again.")
       : undefined;
-  const message = signIn.error ? describeProviderError(signIn.error) : callbackMessage;
+  const providerMessage = signIn.error ? describeProviderError(signIn.error) : callbackMessage;
+  const errorMessage = requestCode.error ? describeRequestError(requestCode.error) : providerMessage;
 
   async function startSignIn(provider: ProviderId) {
     requestCode.reset();
@@ -78,11 +79,6 @@ export function SignInOptions({ callbackError, onCodeSent }: SignInOptionsProps)
   return (
     <>
       <p className="text-balance text-muted-foreground text-sm">Pick up the same board on any device.</p>
-      {message ? (
-        <p className="mt-4 text-balance text-destructive text-xs" role="alert">
-          {message}
-        </p>
-      ) : null}
       <div className="mt-6 flex justify-center gap-8">
         {PROVIDERS.map(({ id, logo, name }) => (
           <div className="grid justify-items-center gap-2 text-sm" key={id}>
@@ -117,16 +113,11 @@ export function SignInOptions({ callbackError, onCodeSent }: SignInOptionsProps)
           Continue
         </Button>
       </form>
-      {requestCode.error ? (
-        <p className="mt-3 text-balance text-destructive text-xs" role="alert">
-          {describeRequestError(requestCode.error)}
-        </p>
-      ) : null}
       <AccountDialogFooter className="mt-6">
-        <p>
+        <AccountDialogNote error={errorMessage} status={requestCode.isPending ? "Sending your code…" : undefined}>
           Syncs your progress, achievements, and up to five imports. What you&apos;ve already painted here comes with
           you.
-        </p>
+        </AccountDialogNote>
         <PrivacyLink />
       </AccountDialogFooter>
     </>

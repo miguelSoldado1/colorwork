@@ -44,6 +44,8 @@ Google sets the colors and logo of its button and requires its own font for any 
 
 Email sign-in sends a six-digit code to type into the same window. A link could open in another browser, away from the painting saved in this one.
 
+In the account windows, errors and progress messages take the place of the small note under the buttons, so the window never resizes and the buttons stay put.
+
 Colorwork stores the player's email but not their name or picture. Deleting an account leaves the progress in the browser alone.
 
 ### Artist invitation

@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { AccountDetails } from "@/components/account/account-details";
-import { AccountDialog } from "@/components/account/account-dialog";
+import { AccountDetailsDialog } from "@/components/account/account-details-dialog";
 import { SignInDialog } from "@/components/account/sign-in-dialog";
 import { authClient } from "@/lib/auth-client";
 import { syncQueryOptions } from "@/query/sync-queries";
@@ -60,9 +59,7 @@ export function AccountStatus() {
         </button>
       </div>
       {email ? (
-        <AccountDialog ref={dialogRef} title="Your account">
-          <AccountDetails email={email} onDone={closeDialog} />
-        </AccountDialog>
+        <AccountDetailsDialog email={email} onDone={closeDialog} ref={dialogRef} />
       ) : (
         <SignInDialog
           callbackError={callbackError}

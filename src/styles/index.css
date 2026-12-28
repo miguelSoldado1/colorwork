@@ -35,6 +35,8 @@
 
   html {
     font-family: var(--font-pixel);
+    /* The font joins "fi" into a shape that reads as "A". */
+    font-variant-ligatures: no-common-ligatures;
     color-scheme: dark;
     background:
       radial-gradient(
