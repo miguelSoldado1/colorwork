@@ -60,7 +60,7 @@ export function AccountStatus() {
         </button>
       </div>
       {email ? (
-        <AccountDialog ref={dialogRef} title="Signed in">
+        <AccountDialog ref={dialogRef} title="Your account">
           <AccountDetails email={email} onDone={closeDialog} />
         </AccountDialog>
       ) : (

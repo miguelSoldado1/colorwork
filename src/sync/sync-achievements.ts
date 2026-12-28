@@ -43,4 +43,6 @@ export async function syncAchievements({ onUnlocked, server }: SyncAchievementsO
   if (completions.length > 0 || unlocks.length > 0) {
     await server.save({ completions, unlocks });
   }
+
+  return state.unlockedAchievements.size;
 }

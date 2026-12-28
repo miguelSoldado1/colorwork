@@ -1,5 +1,8 @@
 import { useMutation } from "@tanstack/react-query";
 import { useId } from "react";
+import { AccountDialogFooter } from "@/components/account/account-dialog";
+import { DeletionSummary } from "@/components/account/deletion-summary";
+import { PrivacyLink } from "@/components/account/privacy-link";
 import { CONFIRM_LAYER } from "@/components/levels/confirm-layer";
 import { Button } from "@/components/ui/button";
 import { useConfirmAction } from "@/components/ui/use-confirm-action";
@@ -26,8 +29,11 @@ export function AccountDetails({ email, onDone }: AccountDetailsProps) {
 
   return (
     <div className="grid text-sm *:col-start-1 *:row-start-1 *:min-w-0" {...rootProps}>
-      <div className={CONFIRM_LAYER} data-hidden={confirming}>
-        <p className="wrap-break-word text-muted-foreground">{email}</p>
+      <div className={`flex flex-col ${CONFIRM_LAYER}`} data-hidden={confirming}>
+        <p className="text-muted-foreground">
+          Signed in as
+          <span className="wrap-break-word block text-foreground">{email}</span>
+        </p>
         <Button
           className="mt-6 w-full text-base text-foreground!"
           disabled={signOut.isPending}
@@ -41,23 +47,25 @@ export function AccountDetails({ email, onDone }: AccountDetailsProps) {
             Couldn&apos;t sign you out. Try again.
           </p>
         ) : null}
-        <button
-          className="mt-2.5 -mb-3.5 inline-flex min-h-11 cursor-pointer items-center rounded-sm text-muted-foreground text-xs underline decoration-border underline-offset-4 transition-colors duration-200 ease-out hover:text-destructive focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
+        <Button
+          className="mt-3 w-full text-base"
           tabIndex={confirming ? -1 : undefined}
-          type="button"
+          variant="destructiveGhost"
           {...triggerProps}
         >
           Delete account
-        </button>
+        </Button>
+        <AccountDialogFooter className="mt-auto pt-4">
+          <p>Syncs your progress, achievements, and up to five imports. Signing out keeps your work in this browser.</p>
+          <PrivacyLink tabIndex={confirming ? -1 : undefined} />
+        </AccountDialogFooter>
       </div>
-      <div className={CONFIRM_LAYER} data-hidden={!confirming} {...confirmationProps}>
+      <div className={`flex flex-col ${CONFIRM_LAYER}`} data-hidden={!confirming} {...confirmationProps}>
         <div aria-hidden={!confirming} id={warningId}>
           <p>Delete your account?</p>
-          <p className="mt-1 text-balance text-muted-foreground">
-            This removes your email and everything you synced. Your work in this browser stays.
-          </p>
+          <DeletionSummary />
         </div>
-        <div className="mt-6 flex gap-2 text-base">
+        <div className="mt-auto flex gap-2 pt-6 text-base">
           <Button className="flex-1" tabIndex={confirming ? undefined : -1} {...cancelProps}>
             Cancel
           </Button>

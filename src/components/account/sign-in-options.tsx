@@ -1,8 +1,9 @@
 import { useMutation } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
 import { useEffect, useId } from "react";
 import discordLogo from "@/assets/providers/discord.svg";
 import googleLogo from "@/assets/providers/google.png";
+import { AccountDialogDivider, AccountDialogFooter } from "@/components/account/account-dialog";
+import { PrivacyLink } from "@/components/account/privacy-link";
 import { describeRequestError, requestSignInCode } from "@/components/account/request-sign-in-code";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
@@ -95,12 +96,9 @@ export function SignInOptions({ callbackError, onCodeSent }: SignInOptionsProps)
         ))}
       </div>
       <form className="mt-6 grid gap-2" onSubmit={sendCode}>
-        <label
-          className="mb-2 flex items-center gap-3 text-muted-foreground text-sm before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border"
-          htmlFor={emailId}
-        >
-          Or use your email
-        </label>
+        <AccountDialogDivider className="mb-2">
+          <label htmlFor={emailId}>Or use your email</label>
+        </AccountDialogDivider>
         <input
           autoComplete="email"
           autoFocus
@@ -120,20 +118,13 @@ export function SignInOptions({ callbackError, onCodeSent }: SignInOptionsProps)
           {describeRequestError(requestCode.error)}
         </p>
       ) : null}
-      <div className="mt-6 text-muted-foreground text-xs">
-        <p className="text-balance leading-4.5">
+      <AccountDialogFooter className="mt-6">
+        <p>
           Syncs your progress, achievements, and up to five imports. What you&apos;ve already painted here comes with
           you.
         </p>
-        <p className="mt-2.5">
-          <Link
-            className="rounded-sm underline decoration-border underline-offset-4 transition-colors duration-200 ease-out hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
-            to="/privacy"
-          >
-            Privacy
-          </Link>
-        </p>
-      </div>
+        <PrivacyLink />
+      </AccountDialogFooter>
     </>
   );
 }

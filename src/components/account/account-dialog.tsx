@@ -36,3 +36,28 @@ export function AccountDialog({ children, onClose, ref, title }: AccountDialogPr
     </dialog>
   );
 }
+
+interface AccountDialogSectionProps {
+  children: ReactNode;
+  className?: string;
+}
+
+export function AccountDialogDivider({ children, className }: AccountDialogSectionProps) {
+  return (
+    <div
+      className={`flex items-center gap-3 text-muted-foreground text-sm before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border ${className ?? ""}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function AccountDialogFooter({ children, className }: AccountDialogSectionProps) {
+  return (
+    <div
+      className={`grid justify-items-center gap-2.5 text-balance text-muted-foreground text-xs leading-4.5 ${className ?? ""}`}
+    >
+      {children}
+    </div>
+  );
+}

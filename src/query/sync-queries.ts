@@ -91,7 +91,7 @@ export function syncQueryOptions(userId: string | undefined) {
       });
       saveSyncedAccountId(userId);
 
-      const { error } = await tryCatch(
+      const { data: achievementCount, error } = await tryCatch(
         syncAchievements({ onUnlocked: showAchievementToast, server: achievementServer })
       );
       if (error) {
@@ -100,7 +100,8 @@ export function syncQueryOptions(userId: string | undefined) {
 
       client.invalidateQueries({ queryKey: achievementQueryKeys.all });
       logSync("Finished");
-      return { ...imports, syncedImports };
+
+      return { ...imports, achievementCount, syncedImports };
     },
     queryKey: syncQueryKeys.account(userId),
     refetchOnReconnect: true,
