@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { CODE_LENGTH, CodeInput } from "@/components/account/code-input";
 import { describeRequestError, requestSignInCode } from "@/components/account/request-sign-in-code";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,7 @@ interface SignInCodeProps {
 }
 
 export function SignInCode({ email, onChangeEmail, onSignedIn }: SignInCodeProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
   const [code, setCode] = useState("");
 
   const signIn = useMutation<unknown, BetterFetchError, string>({
@@ -33,8 +34,19 @@ export function SignInCode({ email, onChangeEmail, onSignedIn }: SignInCodeProps
   async function signInWithCode(otp: string) {
     resend.reset();
     const { error } = await tryCatch(signIn.mutateAsync(otp));
-    if (!error) {
-      onSignedIn();
+    if (error) {
+      inputRef.current?.focus();
+      inputRef.current?.select();
+      return;
+    }
+
+    onSignedIn();
+  }
+
+  function changeCode(nextCode: string) {
+    setCode(nextCode);
+    if (nextCode.length === CODE_LENGTH) {
+      signInWithCode(nextCode);
     }
   }
 
@@ -46,6 +58,7 @@ export function SignInCode({ email, onChangeEmail, onSignedIn }: SignInCodeProps
   async function sendNewCode() {
     signIn.reset();
     setCode("");
+    inputRef.current?.focus();
     await tryCatch(resend.mutateAsync());
   }
 
@@ -56,7 +69,7 @@ export function SignInCode({ email, onChangeEmail, onSignedIn }: SignInCodeProps
         <span className="wrap-break-word block text-foreground">{email}</span>
       </p>
       <form className="mt-6 grid gap-2" onSubmit={submitForm}>
-        <CodeInput onChange={setCode} onComplete={signInWithCode} value={code} />
+        <CodeInput onChange={changeCode} ref={inputRef} value={code} />
         <Button className="text-foreground!" disabled={pending || code.length < CODE_LENGTH} type="submit">
           Sign in
         </Button>

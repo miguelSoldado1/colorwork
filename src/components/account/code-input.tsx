@@ -1,23 +1,24 @@
 import { OTPInput, REGEXP_ONLY_DIGITS } from "input-otp";
+import type { Ref } from "react";
 
 export const CODE_LENGTH = 6;
 
 interface CodeInputProps {
   onChange: (code: string) => void;
-  onComplete: (code: string) => void;
+  ref: Ref<HTMLInputElement>;
   value: string;
 }
 
-export function CodeInput({ onChange, onComplete, value }: CodeInputProps) {
+export function CodeInput({ onChange, ref, value }: CodeInputProps) {
   return (
     <OTPInput
       aria-label="6-digit code"
       autoFocus
       maxLength={CODE_LENGTH}
       onChange={onChange}
-      onComplete={onComplete}
       pasteTransformer={(pasted) => pasted.replace(/\D/g, "")}
       pattern={REGEXP_ONLY_DIGITS}
+      ref={ref}
       render={({ slots }) => (
         <div className="flex gap-1.5">
           {slots.map(({ char, hasFakeCaret, isActive }, index) => (

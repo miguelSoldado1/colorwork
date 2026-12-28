@@ -53,17 +53,21 @@ export function SignInOptions({ callbackError, onCodeSent }: SignInOptionsProps)
   }, [reset]);
 
   const busy = signIn.isPending || signIn.isSuccess || requestCode.isPending;
-  const callbackMessage = callbackError
-    ? (CALLBACK_ERRORS.get(callbackError) ?? "Sign-in didn't finish. Try again.")
-    : undefined;
+  const triedAgain = !(signIn.isIdle && requestCode.isIdle);
+  const callbackMessage =
+    callbackError && !triedAgain
+      ? (CALLBACK_ERRORS.get(callbackError) ?? "Sign-in didn't finish. Try again.")
+      : undefined;
   const message = signIn.error ? describeProviderError(signIn.error) : callbackMessage;
 
   async function startSignIn(provider: ProviderId) {
+    requestCode.reset();
     await tryCatch(signIn.mutateAsync(provider));
   }
 
   async function sendCode(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
+    signIn.reset();
     const email = String(new FormData(event.currentTarget).get("email"));
     const { error } = await tryCatch(requestCode.mutateAsync(email));
     if (!error) {
