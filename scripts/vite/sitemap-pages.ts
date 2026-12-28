@@ -7,7 +7,7 @@ const PAGE_DATES: Readonly<Record<string, string>> = {
   "/": "2026-12-12",
   "/achievements": BASELINE_DATE,
   "/photo-to-pixel-art": "2026-11-22",
-  "/privacy": "2026-12-18",
+  "/privacy": "2026-12-28",
 };
 
 export function sitemapPages(levels: readonly Pick<CatalogLevel, "addedOn" | "id">[]) {

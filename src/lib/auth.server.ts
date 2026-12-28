@@ -1,9 +1,12 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { betterAuth } from "better-auth";
+import { emailOTP } from "better-auth/plugins/email-otp";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { env } from "@/env.server";
 import { getDb } from "@/lib/db";
 import { account, session, user, verification } from "@/lib/db/schema";
+import { sendSignInCode } from "@/lib/send-sign-in-code.server";
+import { tryCatch } from "@/lib/try-catch";
 
 // Call this once per request. It holds a database client, which Workers can't share between requests.
 export function getAuth() {
@@ -35,8 +38,30 @@ export function getAuth() {
     // The app doesn't use these, and they can save tokens and names.
     disabledPaths: ["/link-social", "/update-user"],
     onAPIError: { errorURL: "/" },
-    // Must stay the last plugin.
-    plugins: [tanstackStartCookies()],
+    plugins: [
+      emailOTP({
+        sendVerificationOTP: async ({ email, otp, type }, context) => {
+          if (type !== "sign-in") {
+            return;
+          }
+
+          const { error } = await tryCatch(sendSignInCode({ code: otp, email }));
+          if (error) {
+            // Better Auth hides this error, so the status has to report it.
+            context?.setStatus(502);
+            throw error;
+          }
+        },
+        storeOTP: "hashed",
+      }),
+      // Must stay the last plugin.
+      tanstackStartCookies(),
+    ],
+    rateLimit: {
+      customRules: { "/email-otp/send-verification-otp": { max: 5, window: 60 * 60 } },
+      // By default this checks NODE_ENV, which Workers don't set.
+      enabled: import.meta.env.PROD,
+    },
     secret: BETTER_AUTH_SECRET,
     session: {
       cookieCache: { enabled: true, maxAge: 60 * 5 },

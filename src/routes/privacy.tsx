@@ -27,7 +27,7 @@ function PrivacyRoute() {
             Your work stays in your browser unless you sign in. If you do, Colorwork also saves it on its server so you
             can pick it up on another device.
           </p>
-          <p className="mt-3 text-muted-foreground text-xs">Last updated: December 26, 2026</p>
+          <p className="mt-3 text-muted-foreground text-xs">Last updated: December 28, 2026</p>
         </header>
 
         <section aria-labelledby="data-boundary-heading" className="py-7 sm:py-10">
@@ -60,8 +60,9 @@ function PrivacyRoute() {
           <h2 className="font-semibold text-lg">Your account</h2>
           <div className="space-y-5 text-muted-foreground text-sm leading-6">
             <p>
-              You sign in with Google or Discord. Colorwork saves your email address and the ID they use for your
-              account. They may send your name and picture too, but Colorwork doesn't save those.
+              You can sign in with Google, Discord, or a code sent to your email. Colorwork saves your email address
+              and, for Google and Discord, the ID they use for your account. They may send your name and picture too,
+              but Colorwork doesn't save those.
             </p>
             <p>
               While you're signed in, your progress, finished artworks, and achievements sync to your account. Imported
@@ -78,8 +79,9 @@ function PrivacyRoute() {
               that browser. If you don't sign out, they stay until you delete your account.
             </p>
             <p>
-              Your account data is stored with a database provider. The company that hosts Colorwork keeps request logs
-              for up to 7 days, and they include IP addresses even if you never sign in.
+              Your account data is stored with a database provider. If you ask for a sign-in code, the service that
+              emails it gets your address. The company that hosts Colorwork keeps request logs for up to 7 days, and
+              they include IP addresses even if you never sign in.
             </p>
           </div>
         </div>

@@ -5,7 +5,7 @@ import type { ReactNode, Ref } from "react";
 
 interface AccountDialogProps {
   children: ReactNode;
-  onClose: () => void;
+  onClose?: () => void;
   ref: Ref<HTMLDialogElement>;
   title: string;
 }
@@ -22,7 +22,8 @@ export function AccountDialog({ children, onClose, ref, title }: AccountDialogPr
       ref={ref}
     >
       <form className="absolute top-2 right-2" method="dialog">
-        <Button aria-label="Close" size="icon" type="submit" variant="ghost">
+        {/* Keeps the email field from taking focus and opening the phone keyboard. */}
+        <Button aria-label="Close" autoFocus size="icon" type="submit" variant="ghost">
           <Close height={24} width={24} />
         </Button>
       </form>

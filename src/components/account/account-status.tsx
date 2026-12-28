@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { AccountDetails } from "@/components/account/account-details";
 import { AccountDialog } from "@/components/account/account-dialog";
-import { SignInOptions } from "@/components/account/sign-in-options";
+import { SignInDialog } from "@/components/account/sign-in-dialog";
 import { authClient } from "@/lib/auth-client";
 import { syncQueryOptions } from "@/query/sync-queries";
 import { loadSyncedAccountId } from "@/sync/synced-account";
@@ -59,17 +59,18 @@ export function AccountStatus() {
           <span className="truncate py-1">{email ?? "Sign in to sync"}</span>
         </button>
       </div>
-      <AccountDialog
-        onClose={() => setCallbackError(undefined)}
-        ref={dialogRef}
-        title={email ? "Signed in" : "Sign in"}
-      >
-        {email ? (
+      {email ? (
+        <AccountDialog ref={dialogRef} title="Signed in">
           <AccountDetails email={email} onDone={closeDialog} />
-        ) : (
-          <SignInOptions callbackError={callbackError} />
-        )}
-      </AccountDialog>
+        </AccountDialog>
+      ) : (
+        <SignInDialog
+          callbackError={callbackError}
+          onClose={() => setCallbackError(undefined)}
+          onSignedIn={closeDialog}
+          ref={dialogRef}
+        />
+      )}
     </>
   );
 }

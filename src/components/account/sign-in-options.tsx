@@ -1,10 +1,14 @@
 import { useMutation } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useId } from "react";
 import discordLogo from "@/assets/providers/discord.svg";
 import googleLogo from "@/assets/providers/google.png";
+import { describeRequestError, requestSignInCode } from "@/components/account/request-sign-in-code";
+import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 import { tryCatch } from "@/lib/try-catch";
+import type { BetterFetchError } from "better-auth/client";
+import type { SubmitEvent } from "react";
 
 const PROVIDERS = [
   { id: "google", logo: googleLogo, name: "Google" },
@@ -18,20 +22,25 @@ const PROVIDER_BUTTON =
 
 const CALLBACK_ERRORS = new Map([
   ["account_not_linked", "That email already has an account. Use the option you signed in with before."],
-  ["email_not_found", "That account has no email address. Use the other option."],
-  ["email_not_verified", "That account's email isn't verified. Verify it first, then try again."],
+  ["email_not_found", "That account has no email address. Use another option."],
+  ["email_not_verified", "That account's email isn't verified. Verify it, then try again."],
 ]);
 
 type ProviderId = (typeof PROVIDERS)[number]["id"];
 
 interface SignInOptionsProps {
   callbackError?: string;
+  onCodeSent: (email: string) => void;
 }
 
-export function SignInOptions({ callbackError }: SignInOptionsProps) {
-  const signIn = useMutation({
-    mutationFn: (provider: ProviderId) => authClient.signIn.social({ callbackURL: "/", provider }),
+export function SignInOptions({ callbackError, onCodeSent }: SignInOptionsProps) {
+  const emailId = useId();
+
+  const signIn = useMutation<unknown, BetterFetchError, ProviderId>({
+    mutationFn: (provider) => authClient.signIn.social({ callbackURL: "/", provider }),
   });
+
+  const requestCode = useMutation<unknown, BetterFetchError, string>({ mutationFn: requestSignInCode });
 
   const { reset } = signIn;
 
@@ -42,14 +51,23 @@ export function SignInOptions({ callbackError }: SignInOptionsProps) {
     return () => window.removeEventListener("pageshow", reset);
   }, [reset]);
 
-  const leaving = signIn.isPending || signIn.isSuccess;
+  const busy = signIn.isPending || signIn.isSuccess || requestCode.isPending;
   const callbackMessage = callbackError
     ? (CALLBACK_ERRORS.get(callbackError) ?? "Sign-in didn't finish. Try again.")
     : undefined;
-  const message = signIn.isError ? "Couldn't reach sign-in. Check your connection and try again." : callbackMessage;
+  const message = signIn.error ? describeProviderError(signIn.error) : callbackMessage;
 
   async function startSignIn(provider: ProviderId) {
     await tryCatch(signIn.mutateAsync(provider));
+  }
+
+  async function sendCode(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const email = String(new FormData(event.currentTarget).get("email"));
+    const { error } = await tryCatch(requestCode.mutateAsync(email));
+    if (!error) {
+      onCodeSent(email);
+    }
   }
 
   return (
@@ -66,7 +84,7 @@ export function SignInOptions({ callbackError }: SignInOptionsProps) {
             <button
               aria-label={`Continue with ${name}`}
               className={PROVIDER_BUTTON}
-              disabled={leaving}
+              disabled={busy}
               onClick={() => startSignIn(id)}
               type="button"
             >
@@ -76,7 +94,33 @@ export function SignInOptions({ callbackError }: SignInOptionsProps) {
           </div>
         ))}
       </div>
-      <div className="mt-6 border-border border-t pt-4 text-muted-foreground text-xs">
+      <form className="mt-6 grid gap-2" onSubmit={sendCode}>
+        <label
+          className="mb-2 flex items-center gap-3 text-muted-foreground text-sm before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border"
+          htmlFor={emailId}
+        >
+          Or use your email
+        </label>
+        <input
+          autoComplete="email"
+          autoFocus
+          className="h-11 min-w-0 rounded-md border border-input bg-background px-3 text-foreground outline-none transition placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/25"
+          id={emailId}
+          name="email"
+          placeholder="you@example.com"
+          required
+          type="email"
+        />
+        <Button className="text-foreground!" disabled={busy} type="submit">
+          Continue
+        </Button>
+      </form>
+      {requestCode.error ? (
+        <p className="mt-3 text-balance text-destructive text-xs" role="alert">
+          {describeRequestError(requestCode.error)}
+        </p>
+      ) : null}
+      <div className="mt-6 text-muted-foreground text-xs">
         <p className="text-balance leading-4.5">
           Syncs your progress, achievements, and up to five imports. What you&apos;ve already painted here comes with
           you.
@@ -92,4 +136,12 @@ export function SignInOptions({ callbackError }: SignInOptionsProps) {
       </div>
     </>
   );
+}
+
+function describeProviderError({ status }: BetterFetchError) {
+  if (status === 429) {
+    return "Too many tries. Wait a moment, then try again.";
+  }
+
+  return "Couldn't reach sign-in. Check your connection and try again.";
 }
