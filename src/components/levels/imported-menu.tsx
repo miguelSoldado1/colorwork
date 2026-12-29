@@ -1,9 +1,10 @@
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { ImportArtworkRow } from "@/components/levels/import-artwork-row";
 import { INDEX_CARD, IndexColumnHeader, IndexRow } from "@/components/levels/index-row";
 import { authClient } from "@/lib/auth-client";
+import { syncQueryOptions } from "@/query/sync-queries";
 import { loadSyncedAccountId } from "@/sync/synced-account";
-import { useSyncResult } from "@/sync/use-sync-result";
 import type { LevelDescription } from "@/levels/describe-level";
 
 interface ImportedMenuProps {
@@ -15,11 +16,13 @@ interface ImportedMenuProps {
 export function ImportedMenu({ levels, onSelect, selectedId }: ImportedMenuProps) {
   const { data: session } = authClient.useSession();
   const [syncedAccountId] = useState(loadSyncedAccountId);
-  const syncResult = useSyncResult();
 
   const userId = session?.user.id;
+  const { data: syncResult, isError, isPaused } = useQuery({ ...syncQueryOptions(userId), enabled: false });
+
   const hasSyncedBefore = userId !== undefined && syncedAccountId === userId;
-  const syncsToAccount = Boolean(syncResult) || hasSyncedBefore;
+  const syncUnavailable = isPaused || isError;
+  const syncsToAccount = Boolean(syncResult) || (hasSyncedBefore && !syncUnavailable);
 
   const syncedIds = new Set(syncResult?.syncedImports.map(({ id }) => id));
   const unsynced = syncResult ? levels.filter(({ puzzle }) => !syncedIds.has(puzzle.id)) : [];

@@ -36,7 +36,7 @@ The palette strip in the preview always shows true colors with no progress state
 
 ### Account
 
-Signing in only exists to sync progress, so the account lives in the menu line that says where progress is kept. There is no avatar or profile, and boards have no account controls. The sign-in link stays hidden until the session is known, so signed-in and offline players don't see it by mistake.
+Signing in only exists to sync progress, so the account lives in the menu line that says where progress is kept. There is no avatar or profile, and boards have no account controls. The sign-in link stays hidden until the session is known, so signed-in and offline players don't see it by mistake. A browser remembers who is signed in, so opening Colorwork offline looks the same as opening it online.
 
 The same line says when a device is syncing an account for the first time and when syncing fails. Other syncs show nothing, because they run often and the player has nothing to do.
 

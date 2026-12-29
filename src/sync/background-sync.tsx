@@ -15,9 +15,11 @@ export function BackgroundSync() {
 
   const { data: syncResult, refetch } = useQuery(syncQueryOptions(userId));
 
-  const findSyncedPuzzle = useEffectEvent(
-    (artworkId: string) => findLevel(artworkId) ?? syncResult?.syncedImports.find(({ id }) => id === artworkId)
-  );
+  const findSyncedPuzzle = useEffectEvent((artworkId: string) => {
+    if (syncResult) {
+      return findLevel(artworkId) ?? syncResult.syncedImports.find(({ id }) => id === artworkId);
+    }
+  });
 
   useEffect(() => {
     if (!userId) {

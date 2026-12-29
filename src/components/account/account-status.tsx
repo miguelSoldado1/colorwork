@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { AccountDetailsDialog } from "@/components/account/account-details-dialog";
 import { SignInDialog } from "@/components/account/sign-in-dialog";
 import { authClient } from "@/lib/auth-client";
+import { clearRememberedUser } from "@/lib/remembered-user";
 import { syncQueryOptions } from "@/query/sync-queries";
 import { loadSyncedAccountId } from "@/sync/synced-account";
 
@@ -44,6 +45,11 @@ export function AccountStatus() {
     dialogRef.current?.close();
   }
 
+  function finishSignOut() {
+    clearRememberedUser();
+    closeDialog();
+  }
+
   return (
     <>
       <div className="mt-2 flex min-w-0 items-center gap-1 text-muted-foreground text-xs">
@@ -59,7 +65,7 @@ export function AccountStatus() {
         </button>
       </div>
       {email ? (
-        <AccountDetailsDialog email={email} onDone={closeDialog} ref={dialogRef} />
+        <AccountDetailsDialog email={email} onDone={finishSignOut} ref={dialogRef} />
       ) : (
         <SignInDialog
           callbackError={callbackError}
