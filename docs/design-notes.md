@@ -124,6 +124,8 @@ Holding Space pans until release. Enter is the only key that paints. Keyboard to
 
 ### Syncing with a board open
 
+Leaving the board syncs, so painting is on its way to other devices by the time the player is back in the menu.
+
 An open board picks up painting from other devices and tabs without moving the camera, changing the tool or color, or celebrating. If the artwork was started over elsewhere, the board clears too.
 
 If an imported artwork is deleted elsewhere, its open board returns to the menu with a short message.

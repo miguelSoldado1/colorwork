@@ -222,8 +222,9 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
     return () => {
       routeLeftRef.current = true;
       toast.dismiss(NEXT_ARTWORK_TOAST_ID);
+      queryClient.invalidateQueries({ queryKey: syncQueryKeys.all });
     };
-  }, []);
+  }, [queryClient]);
 
   const deletedElsewhere = useSyncResult()?.deletedIds.includes(puzzle.id);
   const leaveDeletedArtwork = useEffectEvent(async () => {
