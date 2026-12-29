@@ -1,4 +1,4 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { countPaintedCellBytes } from "@/coloring/progress";
 import { createPuzzleSignature } from "@/coloring/puzzle-signature";
 import { findLevel } from "@/levels/level-catalog";
@@ -9,20 +9,6 @@ import { findSyncedImport } from "./import-service";
 import type { PuzzleDefinition } from "@/coloring/types";
 import type { AuthContext } from "@/lib/auth-middleware";
 import type { GetProgressInput, SaveProgressInput } from "../functions/progress-functions";
-
-export function listProgressService({ userId }: AuthContext) {
-  const db = getDb();
-
-  return db
-    .select({
-      artworkId: artworkProgress.artworkId,
-      attempt: artworkProgress.attempt,
-      paintedCellsHash: sql<string>`encode(sha256(${artworkProgress.paintedCells}), 'hex')`,
-      puzzleSignature: artworkProgress.puzzleSignature,
-    })
-    .from(artworkProgress)
-    .where(eq(artworkProgress.userId, userId));
-}
 
 export async function getProgressService({ artworkId }: GetProgressInput, { userId }: AuthContext) {
   const db = getDb();

@@ -31,7 +31,7 @@ function paintInBrowser(artworkId: string) {
 }
 
 function sync() {
-  return syncImports({ artworkRepository: artworks, progressRepository: progress, server });
+  return syncImports({ ...server.list(), artworkRepository: artworks, progressRepository: progress, server });
 }
 
 describe("syncImports", () => {

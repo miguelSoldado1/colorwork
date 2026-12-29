@@ -1,5 +1,5 @@
 // biome-ignore-all assist/source/useSortedKeys: Columns read better with ids first and timestamps last.
-import { sql } from "drizzle-orm";
+import { defineRelations, sql } from "drizzle-orm";
 import { bytea, check, integer, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
 import { user } from "./auth-schema";
 
@@ -70,3 +70,14 @@ export const achievementUnlock = pgTable.withRLS(
   },
   (table) => [primaryKey({ columns: [table.userId, table.achievementId] })]
 );
+
+const tables = { achievementUnlock, artworkProgress, importedArtwork, puzzleCompletion, user };
+
+export const relations = defineRelations(tables, (r) => ({
+  user: {
+    completions: r.many.puzzleCompletion({ from: r.user.id, to: r.puzzleCompletion.userId }),
+    imports: r.many.importedArtwork({ from: r.user.id, to: r.importedArtwork.userId }),
+    progress: r.many.artworkProgress({ from: r.user.id, to: r.artworkProgress.userId }),
+    unlocks: r.many.achievementUnlock({ from: r.user.id, to: r.achievementUnlock.userId }),
+  },
+}));

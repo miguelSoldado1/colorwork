@@ -1,22 +1,8 @@
-import { eq, sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { achievementUnlock, puzzleCompletion } from "@/lib/db/schema";
 import type { AuthContext } from "@/lib/auth-middleware";
 import type { SaveAchievementsInput } from "../functions/achievement-functions";
-
-export async function listAchievementsService({ userId }: AuthContext) {
-  const db = getDb();
-  const completions = await db
-    .select({ artworkId: puzzleCompletion.artworkId, source: puzzleCompletion.source })
-    .from(puzzleCompletion)
-    .where(eq(puzzleCompletion.userId, userId));
-  const unlocks = await db
-    .select({ achievementId: achievementUnlock.achievementId, unlockedAt: achievementUnlock.unlockedAt })
-    .from(achievementUnlock)
-    .where(eq(achievementUnlock.userId, userId));
-
-  return { completions, unlocks };
-}
 
 export async function saveAchievementsService(
   { completions, unlocks }: SaveAchievementsInput,

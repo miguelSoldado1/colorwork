@@ -44,7 +44,7 @@ function paintOnServer(cells: number[], attempt = 1) {
 }
 
 function sync(firstSync: boolean) {
-  return syncProgress({ firstSync, puzzles: [puzzle], repository, server });
+  return syncProgress({ accountProgress: server.list(), firstSync, puzzles: [puzzle], repository, server });
 }
 
 function expectBothSides(cells: number[], attempt: number) {

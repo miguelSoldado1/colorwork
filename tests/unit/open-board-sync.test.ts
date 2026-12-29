@@ -67,7 +67,13 @@ function paintOnServer(cells: number[], attempt: number) {
 }
 
 async function sync() {
-  await syncProgress({ firstSync: syncedAccountId === null, puzzles: [puzzle], repository, server });
+  await syncProgress({
+    accountProgress: server.list(),
+    firstSync: syncedAccountId === null,
+    puzzles: [puzzle],
+    repository,
+    server,
+  });
   syncedAccountId = "player";
 }
 

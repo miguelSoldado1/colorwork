@@ -20,10 +20,6 @@ const saveProgressSchema = z.object({
 export type SaveProgressInput = z.infer<typeof saveProgressSchema>;
 export type GetProgressInput = z.infer<typeof getProgressSchema>;
 
-export const listProgress = createServerFn()
-  .middleware([authMiddleware])
-  .handler(({ context }) => progressService.listProgressService(context));
-
 export const getProgress = createServerFn()
   .middleware([authMiddleware])
   .validator(getProgressSchema)

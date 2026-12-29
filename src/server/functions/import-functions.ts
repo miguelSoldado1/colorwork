@@ -26,10 +26,6 @@ const saveImportSchema = z.object({
 export type ImportIdInput = z.infer<typeof importIdSchema>;
 export type SaveImportInput = z.infer<typeof saveImportSchema>;
 
-export const listImports = createServerFn()
-  .middleware([authMiddleware])
-  .handler(({ context }) => importService.listImportsService(context));
-
 export const getImport = createServerFn()
   .middleware([authMiddleware])
   .validator(importIdSchema)

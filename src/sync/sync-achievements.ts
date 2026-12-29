@@ -8,18 +8,16 @@ export interface AccountAchievements {
 }
 
 export interface AchievementServer {
-  list: () => Promise<AccountAchievements>;
   save: (achievements: AccountAchievements) => Promise<void>;
 }
 
 interface SyncAchievementsOptions {
+  account: AccountAchievements;
   onUnlocked: (achievement: AchievementDefinition) => void;
   server: AchievementServer;
 }
 
-export async function syncAchievements({ onUnlocked, server }: SyncAchievementsOptions) {
-  const account = await server.list();
-
+export async function syncAchievements({ account, onUnlocked, server }: SyncAchievementsOptions) {
   await recordAccountUnlocks(account.unlocks);
   const { completedPuzzles, newlyUnlocked, state } = await reconcileAchievements(account.completions);
   for (const achievement of newlyUnlocked) {

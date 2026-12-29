@@ -21,7 +21,7 @@ export class MemoryImportServer implements ImportServer {
       ...Array.from(this.rows.values(), ({ id, name, updatedAt }) => ({ deletedAt: null, id, name, updatedAt })),
       ...Array.from(this.deletedIds, (id) => ({ deletedAt: new Date(), id, name: null, updatedAt: new Date(0) })),
     ];
-    return Promise.resolve({ accountId: "player", importLimit: this.importLimit, imports });
+    return { importLimit: this.importLimit, imports };
   }
 
   save(artwork: AccountImport): Promise<ImportSummary | undefined> {

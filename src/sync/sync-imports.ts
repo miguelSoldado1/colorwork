@@ -26,18 +26,24 @@ export interface ImportSummary {
 export interface ImportServer {
   delete: (artworkId: string) => Promise<void>;
   get: (artworkId: string) => Promise<AccountImport | undefined>;
-  list: () => Promise<{ accountId: string; importLimit: number; imports: ImportSummary[] }>;
   save: (artwork: AccountImport) => Promise<ImportSummary | undefined>;
 }
 
 interface SyncImportsOptions {
   artworkRepository: ArtworkRepository;
+  importLimit: number;
+  imports: ImportSummary[];
   progressRepository: ProgressRepository;
   server: ImportServer;
 }
 
-export async function syncImports({ artworkRepository, progressRepository, server }: SyncImportsOptions) {
-  const { accountId, importLimit, imports } = await server.list();
+export async function syncImports({
+  artworkRepository,
+  importLimit,
+  imports,
+  progressRepository,
+  server,
+}: SyncImportsOptions) {
   const accountImports = new Map(imports.map((summary) => [summary.id, summary]));
 
   async function removeFromBrowser(artworkId: string) {
@@ -117,7 +123,6 @@ export async function syncImports({ artworkRepository, progressRepository, serve
 
   const latest = [...accountSummaries, ...uploads.filter((saved) => saved !== undefined)];
   return {
-    accountId,
     deletedIds: latest.filter((summary) => !isActive(summary)).map(({ id }) => id),
     importLimit,
     syncedIds: latest.filter(isActive).map(({ id }) => id),

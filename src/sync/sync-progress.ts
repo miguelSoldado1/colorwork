@@ -19,19 +19,19 @@ interface ProgressSummary {
 
 export interface ProgressServer {
   get: (artworkId: string) => Promise<ArtworkProgress | undefined>;
-  list: () => Promise<ProgressSummary[]>;
   save: (progress: ArtworkProgress) => Promise<ArtworkProgress>;
 }
 
 interface SyncProgressOptions {
+  accountProgress: ProgressSummary[];
   firstSync: boolean;
   puzzles: readonly PuzzleDefinition[];
   repository: ProgressRepository;
   server: ProgressServer;
 }
 
-export async function syncProgress({ firstSync, puzzles, repository, server }: SyncProgressOptions) {
-  const summaries = new Map((await server.list()).map((summary) => [summary.artworkId, summary]));
+export async function syncProgress({ accountProgress, firstSync, puzzles, repository, server }: SyncProgressOptions) {
+  const summaries = new Map(accountProgress.map((summary) => [summary.artworkId, summary]));
 
   async function syncPuzzle(puzzle: PuzzleDefinition) {
     const puzzleSignature = createPuzzleSignature(puzzle);

@@ -7,7 +7,7 @@ import type { AuthContext } from "@/lib/auth-middleware";
 import type { Db } from "@/lib/db";
 import type { ImportIdInput, SaveImportInput } from "../functions/import-functions";
 
-const DEFAULT_IMPORT_LIMIT = 5;
+export const DEFAULT_IMPORT_LIMIT = 5;
 
 const importSummary = {
   deletedAt: importedArtwork.deletedAt,
@@ -15,14 +15,6 @@ const importSummary = {
   name: importedArtwork.name,
   updatedAt: importedArtwork.updatedAt,
 };
-
-export async function listImportsService({ userId }: AuthContext) {
-  const db = getDb();
-  const [{ importLimit }] = await selectImportLimit(db, userId);
-  const imports = await db.select(importSummary).from(importedArtwork).where(eq(importedArtwork.userId, userId));
-
-  return { accountId: userId, importLimit, imports };
-}
 
 export function getImportService({ artworkId }: ImportIdInput, { userId }: AuthContext) {
   const db = getDb();

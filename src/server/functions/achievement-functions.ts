@@ -25,10 +25,6 @@ const saveAchievementsSchema = z.object({
 
 export type SaveAchievementsInput = z.infer<typeof saveAchievementsSchema>;
 
-export const listAchievements = createServerFn()
-  .middleware([authMiddleware])
-  .handler(({ context }) => achievementService.listAchievementsService(context));
-
 export const saveAchievements = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
   .validator(saveAchievementsSchema)

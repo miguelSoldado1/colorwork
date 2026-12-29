@@ -38,8 +38,9 @@ function unlockInAccount(achievementId: string, unlockedAt: number) {
 
 function sync() {
   return syncAchievements({
+    account,
     onUnlocked: ({ id }) => toasts.push(id),
-    server: { list: () => Promise.resolve(account), save },
+    server: { save },
   });
 }
 

@@ -12,12 +12,10 @@ export class MemoryProgressServer implements ProgressServer {
   }
 
   list() {
-    return Promise.resolve(
-      [...this.rows.values()].map(({ paintedCells, ...row }) => ({
-        ...row,
-        paintedCellsHash: createHash("sha256").update(paintedCells).digest("hex"),
-      }))
-    );
+    return [...this.rows.values()].map(({ paintedCells, ...row }) => ({
+      ...row,
+      paintedCellsHash: createHash("sha256").update(paintedCells).digest("hex"),
+    }));
   }
 
   async save(progress: ArtworkProgress) {
