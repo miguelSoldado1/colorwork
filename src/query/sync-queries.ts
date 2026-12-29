@@ -1,7 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { showAchievementToast } from "@/achievements/show-achievement-toast";
 import { indexedDbProgressRepository } from "@/coloring/progress-storage";
-import { logSync } from "@/debug/log-sync";
 import { indexedDbArtworkRepository, loadImportedPuzzles } from "@/levels/imported-levels";
 import { LEVELS } from "@/levels/level-catalog";
 import { tryCatch } from "@/lib/try-catch";
@@ -20,38 +19,20 @@ import type { ProgressServer } from "@/sync/sync-progress";
 
 const achievementServer: AchievementServer = {
   list: () => listAchievements(),
-  save: (achievements) => {
-    logSync(`Uploading ${achievements.completions.length} finishes and ${achievements.unlocks.length} awards`);
-    return saveAchievements({ data: achievements });
-  },
+  save: (achievements) => saveAchievements({ data: achievements }),
 };
 
 const importServer: ImportServer = {
-  delete: (artworkId) => {
-    logSync(`Deleting import ${artworkId}`);
-    return deleteImport({ data: { artworkId } });
-  },
-  get: (artworkId) => {
-    logSync(`Downloading import ${artworkId}`);
-    return getImport({ data: { artworkId } });
-  },
+  delete: (artworkId) => deleteImport({ data: { artworkId } }),
+  get: (artworkId) => getImport({ data: { artworkId } }),
   list: () => listImports(),
-  save: (artwork) => {
-    logSync(`Uploading import ${artwork.id}`);
-    return saveImport({ data: artwork });
-  },
+  save: (artwork) => saveImport({ data: artwork }),
 };
 
 const progressServer: ProgressServer = {
-  get: (artworkId) => {
-    logSync(`Downloading ${artworkId}`);
-    return getProgress({ data: { artworkId } });
-  },
+  get: (artworkId) => getProgress({ data: { artworkId } }),
   list: () => listProgress(),
-  save: (progress) => {
-    logSync(`Uploading ${progress.artworkId}`);
-    return saveProgress({ data: progress });
-  },
+  save: (progress) => saveProgress({ data: progress }),
 };
 
 export const syncQueryKeys = {
@@ -73,7 +54,6 @@ export function syncQueryOptions(userId: string | undefined) {
         clearSyncedAccountId();
       }
 
-      logSync(firstSync ? "Started, first sync for this account" : "Started");
       const { syncedIds, ...imports } = await syncImports({
         artworkRepository: indexedDbArtworkRepository,
         progressRepository: indexedDbProgressRepository,
@@ -91,15 +71,10 @@ export function syncQueryOptions(userId: string | undefined) {
       });
       saveSyncedAccountId(userId);
 
-      const { data: achievementCount, error } = await tryCatch(
+      const { data: achievementCount } = await tryCatch(
         syncAchievements({ onUnlocked: showAchievementToast, server: achievementServer })
       );
-      if (error) {
-        logSync(`Achievements failed, trying again on the next sync: ${error.message}`);
-      }
-
       client.invalidateQueries({ queryKey: achievementQueryKeys.all });
-      logSync("Finished");
 
       return { ...imports, achievementCount, syncedImports };
     },

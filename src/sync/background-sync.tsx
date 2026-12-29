@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useEffectEvent } from "react";
 import { subscribeToStoredProgress } from "@/coloring/progress-storage";
-import { logSync } from "@/debug/log-sync";
 import { findLevel } from "@/levels/level-catalog";
 import { authClient } from "@/lib/auth-client";
 import { syncQueryOptions } from "@/query/sync-queries";
@@ -37,10 +36,8 @@ export function BackgroundSync() {
     });
     const stopSavingWhenHidden = saveProgressWhenHidden({
       findSyncedPuzzle,
-      save: (progress) => {
-        logSync(`Uploading ${progress.artworkId} because the page was hidden`);
-        return saveProgress({ data: progress, fetch: (url, init) => fetch(url, { ...init, keepalive: true }) });
-      },
+      save: (progress) =>
+        saveProgress({ data: progress, fetch: (url, init) => fetch(url, { ...init, keepalive: true }) }),
       sync: refetch,
       userId,
     });
