@@ -1282,6 +1282,8 @@ export function createColoringBoard({
   overviewCanvas.addEventListener("pointerup", finishOverviewPointer, { signal });
   overviewCanvas.addEventListener("pointercancel", finishOverviewPointer, { signal });
   overviewCanvas.addEventListener("lostpointercapture", finishOverviewPointer, { signal });
+  window.addEventListener("visibilitychange", reportPendingStrokes, { capture: true, signal });
+  window.addEventListener("pagehide", reportPendingStrokes, { capture: true, signal });
   overviewCanvas.style.cursor = "grab";
 
   function watchPixelRatio() {
