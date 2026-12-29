@@ -219,6 +219,7 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
 
   useEffect(() => {
     routeLeftRef.current = false;
+    queryClient.invalidateQueries({ queryKey: syncQueryKeys.all }, { cancelRefetch: false });
     return () => {
       routeLeftRef.current = true;
       toast.dismiss(NEXT_ARTWORK_TOAST_ID);
