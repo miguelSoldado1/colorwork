@@ -27,7 +27,7 @@ function PrivacyRoute() {
             Your work stays in your browser unless you sign in. If you do, Colorwork also saves it on its server so you
             can pick it up on another device.
           </p>
-          <p className="mt-3 text-muted-foreground text-xs">Last updated: December 28, 2026</p>
+          <p className="mt-3 text-muted-foreground text-xs">Last updated: December 29, 2026</p>
         </header>
 
         <section aria-labelledby="data-boundary-heading" className="py-7 sm:py-10">
@@ -52,6 +52,11 @@ function PrivacyRoute() {
             <p>
               Your browser also remembers your settings, the artwork you painted last, and which account it last synced
               with.
+            </p>
+            <p>
+              While you&apos;re signed in, it also remembers your email and account ID, so Colorwork works the same
+              offline. It removes them when you sign out, or the next time you open Colorwork after your sign-in
+              expires.
             </p>
           </div>
         </div>
