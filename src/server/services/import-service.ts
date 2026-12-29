@@ -21,7 +21,7 @@ export async function listImportsService({ userId }: AuthContext) {
   const [{ importLimit }] = await selectImportLimit(db, userId);
   const imports = await db.select(importSummary).from(importedArtwork).where(eq(importedArtwork.userId, userId));
 
-  return { importLimit, imports };
+  return { accountId: userId, importLimit, imports };
 }
 
 export function getImportService({ artworkId }: ImportIdInput, { userId }: AuthContext) {

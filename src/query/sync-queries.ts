@@ -49,17 +49,17 @@ export function syncQueryOptions(userId: string | undefined) {
         return null;
       }
 
-      const firstSync = loadSyncedAccountId() !== userId;
-      if (firstSync) {
-        clearSyncedAccountId();
-      }
-
-      const { syncedIds, ...imports } = await syncImports({
+      const { accountId, syncedIds, ...imports } = await syncImports({
         artworkRepository: indexedDbArtworkRepository,
         progressRepository: indexedDbProgressRepository,
         server: importServer,
       });
       client.invalidateQueries({ queryKey: artworkQueryKeys.descriptions });
+
+      const firstSync = loadSyncedAccountId() !== accountId;
+      if (firstSync) {
+        clearSyncedAccountId();
+      }
 
       const importedPuzzles = await loadImportedPuzzles();
       const syncedImports = importedPuzzles.filter(({ id }) => syncedIds.includes(id));
@@ -69,7 +69,7 @@ export function syncQueryOptions(userId: string | undefined) {
         repository: indexedDbProgressRepository,
         server: progressServer,
       });
-      saveSyncedAccountId(userId);
+      saveSyncedAccountId(accountId);
 
       const { data: achievementCount } = await tryCatch(
         syncAchievements({ onUnlocked: showAchievementToast, server: achievementServer })
