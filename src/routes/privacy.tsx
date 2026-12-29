@@ -51,12 +51,11 @@ function PrivacyRoute() {
             </p>
             <p>
               Your browser also remembers your settings, the artwork you painted last, and which account it last synced
-              with.
+              with, even after you sign out.
             </p>
             <p>
-              While you&apos;re signed in, it also remembers your email and account ID, so Colorwork works the same
-              offline. It removes them when you sign out, or the next time you open Colorwork after your sign-in
-              expires.
+              While you're signed in, it also remembers your email, so Colorwork works the same offline. It forgets your
+              email when you sign out, or the next time you open Colorwork after your sign-in expires.
             </p>
           </div>
         </div>
