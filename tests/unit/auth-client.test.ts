@@ -95,6 +95,24 @@ describe("remembering who is signed in", () => {
     expect(onlineManager.isOnline()).toBe(true);
   });
 
+  it("checks the session again on returning to the tab, but only after a failed check", async () => {
+    let checks = 0;
+    const count = (getSession: () => Promise<Response>) => () => {
+      checks += 1;
+      return getSession();
+    };
+    const session = await openApp(count(offline));
+
+    respond = count(answer(SIGNED_IN));
+    document.dispatchEvent(new Event("visibilitychange"));
+    await vi.waitFor(() => expect(session.get().data?.user.id).toBe("ana"));
+    expect(checks).toBe(2);
+
+    document.dispatchEvent(new Event("visibilitychange"));
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(checks).toBe(2);
+  });
+
   it("never stores the session token", async () => {
     await openApp(answer(SIGNED_IN));
 

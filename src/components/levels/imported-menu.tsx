@@ -18,10 +18,10 @@ export function ImportedMenu({ levels, onSelect, selectedId }: ImportedMenuProps
   const [syncedAccountId] = useState(loadSyncedAccountId);
 
   const userId = session?.user.id;
-  const { data: syncResult, isError, isPaused } = useQuery({ ...syncQueryOptions(userId), enabled: false });
+  const { data: syncResult, errorUpdatedAt, isPaused } = useQuery({ ...syncQueryOptions(userId), enabled: false });
 
   const hasSyncedBefore = userId !== undefined && syncedAccountId === userId;
-  const syncUnavailable = isPaused || isError;
+  const syncUnavailable = isPaused || errorUpdatedAt > 0;
   const syncsToAccount = Boolean(syncResult) || (hasSyncedBefore && !syncUnavailable);
 
   const syncedIds = new Set(syncResult?.syncedImports.map(({ id }) => id));

@@ -17,6 +17,9 @@ import type { AchievementServer } from "@/sync/sync-achievements";
 import type { ImportServer } from "@/sync/sync-imports";
 import type { ProgressServer } from "@/sync/sync-progress";
 
+const FIRST_RETRY_DELAY = 60_000;
+const LONGEST_RETRY_DELAY = 30 * 60_000;
+
 const achievementServer: AchievementServer = {
   list: () => listAchievements(),
   save: (achievements) => saveAchievements({ data: achievements }),
@@ -79,6 +82,8 @@ export function syncQueryOptions(userId: string | undefined) {
       return { ...imports, achievementCount, syncedImports };
     },
     queryKey: syncQueryKeys.account(userId),
+    refetchInterval: ({ state }) =>
+      state.status === "error" && Math.min(FIRST_RETRY_DELAY * 2 ** (state.errorUpdateCount - 1), LONGEST_RETRY_DELAY),
     refetchOnReconnect: true,
     refetchOnWindowFocus: true,
     staleTime: 5000,

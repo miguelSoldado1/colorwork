@@ -14,6 +14,7 @@ type SessionState = ReturnType<typeof authClient.useSession>;
 
 if (typeof window !== "undefined") {
   rememberSignedInUser();
+  recheckFailedSessionOnReturn();
 }
 
 function rememberSignedInUser() {
@@ -36,6 +37,15 @@ function rememberSignedInUser() {
       saveRememberedUser({ email: user.email, id: user.id, sessionExpiresAt: session.expiresAt.getTime() });
     } else {
       clearRememberedUser();
+    }
+  });
+}
+
+function recheckFailedSessionOnReturn() {
+  document.addEventListener("visibilitychange", () => {
+    const { error, refetch }: SessionState = authClient.$store.atoms.session.get();
+    if (document.visibilityState === "visible" && error) {
+      refetch();
     }
   });
 }
