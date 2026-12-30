@@ -36,7 +36,7 @@ export function IndexRow({ level, onSelect, selected }: IndexRowProps) {
 
   return (
     <li
-      className={`${INDEX_COLUMNS} relative transition-colors duration-150 ease-out has-[button:hover]:bg-foreground/4 data-[selected=true]:bg-primary/8`}
+      className={`${INDEX_COLUMNS} relative transition-[background-color,opacity] duration-200 ease-out has-[button:hover]:bg-foreground/4 data-[selected=true]:bg-primary/8`}
       data-selected={selected}
     >
       <button

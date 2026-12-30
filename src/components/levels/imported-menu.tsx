@@ -63,7 +63,7 @@ function ImportedList({ label, levels, onSelect, selectedId }: ImportedListProps
   }
 
   return (
-    <ul aria-label={label} className="divide-y divide-border">
+    <ul aria-label={label} className="divide-y divide-border *:starting:opacity-0">
       {levels.map((level) => (
         <IndexRow key={level.puzzle.id} level={level} onSelect={onSelect} selected={level.puzzle.id === selectedId} />
       ))}
