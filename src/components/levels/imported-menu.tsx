@@ -39,9 +39,15 @@ export function ImportedMenu({ levels, onSelect, selectedId }: ImportedMenuProps
       />
       {unsynced.length > 0 ? (
         <>
-          <IndexColumnHeader label="Saved in this browser" />
+          <div
+            aria-hidden
+            className="flex flex-wrap justify-between gap-x-4 bg-card/40 px-4 py-3 text-muted-foreground text-xs sm:px-6"
+          >
+            <span>Only in this browser</span>
+            <span>Syncs up to {syncResult?.importLimit} imports</span>
+          </div>
           <ImportedList
-            label="Artwork saved in this browser"
+            label={`Artwork only in this browser. Your account syncs up to ${syncResult?.importLimit} imports.`}
             levels={unsynced}
             onSelect={onSelect}
             selectedId={selectedId}

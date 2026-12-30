@@ -10,7 +10,6 @@ import { LevelPreview } from "@/components/levels/level-preview";
 import { LevelSpecs } from "@/components/levels/level-specs";
 import { StartOverControl } from "@/components/levels/start-over-control";
 import { Button } from "@/components/ui/button";
-import { useSyncResult } from "@/sync/use-sync-result";
 import type { LevelDescription } from "@/levels/describe-level";
 
 interface ArtworkPreviewPanelProps {
@@ -23,9 +22,6 @@ const ACTION_LINK =
 export function ArtworkPreviewPanel({ level }: ArtworkPreviewPanelProps) {
   const panelRef = useRef<HTMLElement>(null);
   const [revealing, setRevealing] = useState(false);
-  const syncResult = useSyncResult();
-
-  const isOverImportLimit = syncResult?.unsyncedIds.includes(level.puzzle.id);
 
   function focusPanel() {
     panelRef.current?.focus();
@@ -42,11 +38,6 @@ export function ArtworkPreviewPanel({ level }: ArtworkPreviewPanelProps) {
         <h2 className="truncate leading-tight">{level.puzzle.name}</h2>
         <ArtworkCredit artist={level.puzzle.artist} />
         <p className="mt-1 text-muted-foreground text-xs">{describeLevelState(level)}</p>
-        {isOverImportLimit ? (
-          <p className="mt-1 text-muted-foreground text-xs">
-            Only in this browser. Your account syncs up to {syncResult?.importLimit} imports.
-          </p>
-        ) : null}
       </div>
 
       <div className="flex flex-col gap-4 p-4">
