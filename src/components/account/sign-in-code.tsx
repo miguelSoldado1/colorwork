@@ -46,7 +46,6 @@ export function SignInCode({ email, onChangeEmail, onSignedIn }: SignInCodeProps
   const errorMessage = resend.error ? describeRequestError(resend.error) : signInMessage;
 
   const sentMessage = resend.isSuccess ? "We sent a new code. It can take a minute to arrive." : undefined;
-  const statusMessage = signIn.isPending ? "Checking your code…" : sentMessage;
 
   async function signInWithCode(otp: string) {
     resend.reset();
@@ -100,7 +99,7 @@ export function SignInCode({ email, onChangeEmail, onSignedIn }: SignInCodeProps
         </Button>
       </form>
       <AccountDialogFooter className="mt-6">
-        <AccountDialogNote error={errorMessage} status={statusMessage}>
+        <AccountDialogNote error={errorMessage} status={sentMessage}>
           The code can take a minute to arrive. If it doesn&apos;t, check your spam folder or send a new one.
         </AccountDialogNote>
         <div className="-my-3.5 flex justify-center gap-6">
