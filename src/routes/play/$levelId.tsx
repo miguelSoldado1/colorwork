@@ -26,6 +26,7 @@ import { BoardOverview } from "@/components/board/board-overview";
 import { BoardHeader, BoardHeading, BoardShell, BoardTitle, BoardTitleRow } from "@/components/board/board-shell";
 import { ColoringBoard } from "@/components/board/coloring-board";
 import { ControlsSheet } from "@/components/board/controls-sheet";
+import { showDeletedArtworkToast } from "@/components/board/deleted-artwork-toast";
 import { DownloadArtworkButton } from "@/components/board/download-artwork-button";
 import { NEXT_ARTWORK_TOAST_ID, showNextArtworkToast } from "@/components/board/next-artwork-toast";
 import { Palette } from "@/components/board/palette";
@@ -229,8 +230,8 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
 
   const deletedElsewhere = useSyncResult()?.deletedIds.includes(puzzle.id);
   const leaveDeletedArtwork = useEffectEvent(async () => {
+    showDeletedArtworkToast(artworkName);
     await progressSaver.discard();
-    toast("This artwork was deleted on another device.", { id: DELETED_ARTWORK_TOAST_ID });
     await navigate({ replace: true, to: "/" });
   });
 
@@ -509,7 +510,6 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
   );
 }
 
-const DELETED_ARTWORK_TOAST_ID = "deleted-artwork";
 const COLOR_FINISHED_VIBRATION = 20;
 const PUZZLE_FINISHED_VIBRATION = [40, 120, 30, 100, 25, 130, 20, 170, 15, 220, 15];
 
