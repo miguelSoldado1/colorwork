@@ -79,6 +79,7 @@ export function SignInOptions({ callbackError, onCodeSent }: SignInOptionsProps)
   return (
     <>
       <p className="text-balance text-muted-foreground text-sm">Pick up the same board on any device.</p>
+      <p className="mt-1 text-balance text-muted-foreground text-xs">We use cookies to keep you signed in.</p>
       <div className="mt-6 flex justify-center gap-8">
         {PROVIDERS.map(({ id, logo, name }) => (
           <div className="grid justify-items-center gap-2 text-sm" key={id}>
