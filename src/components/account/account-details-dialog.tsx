@@ -70,10 +70,11 @@ export function AccountDetailsDialog({ email, onDone, ref }: AccountDetailsDialo
           <div id={warningId}>
             <div className="text-muted-foreground">
               <AccountDialogNote error={failed ? "Couldn't delete your account. Try again." : undefined}>
-                This removes your email. Your work in this browser stays.
+                This removes your email.
               </AccountDialogNote>
             </div>
             <DeletionSummary />
+            <p className="mt-5 text-balance text-muted-foreground">Everything in this browser stays.</p>
           </div>
           <div className="mt-auto flex gap-2 pt-6 text-base">
             <Button className="flex-1" {...cancelProps}>

@@ -10,7 +10,7 @@ export function DeletionSummary() {
   if (!(levels && syncResult) || syncResult.achievementCount === null) {
     return (
       <p className="mt-2 text-balance text-muted-foreground">
-        It also deletes all the progress, achievements, and imports you synced.
+        It also deletes all the progress, achievements, and imports synced to your account.
       </p>
     );
   }
@@ -23,7 +23,7 @@ export function DeletionSummary() {
 
   return (
     <>
-      <AccountDialogDivider className="mt-5 mb-4">It also deletes</AccountDialogDivider>
+      <AccountDialogDivider className="mt-5 mb-4">Deleted from your account</AccountDialogDivider>
       <dl className="grid gap-2">
         <SummaryRow label="Progress" value={`${started.length} ${started.length === 1 ? "artwork" : "artworks"}`} />
         <SummaryRow label="Achievements" value={achievementCount} />
