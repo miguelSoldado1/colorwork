@@ -172,7 +172,7 @@ Cards run one per row in catalog order. Grouping earned and unearned would move 
 
 Colorwork installs as an offline PWA. Pages come from the network when it is available, so a refresh loads the newest version, and the cached app shell is only the offline fallback. The app never reloads mid-session. It checks for updates whenever the player returns to it, and a version that arrives while a session is open shows a neutral Reload toast with no timer. A version found while the page loads gets no toast. It waits until every tab closes, so older open tabs keep their cached code.
 
-Analytics only run in production, using cookieless PostHog. Events never include image or pixel data, and there are no per-cell events. An imported board's id and URL come from its name, and we keep them so we can follow one board from import to completion.
+Analytics only run in production, using cookieless PostHog. Events never include image or pixel data, and there are no per-cell events. An imported board's id and URL come from its name, and we keep them so we can follow one board from import to completion. Product events say whether the player is signed in, but never who they are.
 
 A board sends an event when it is opened, started, completed, or reset. It also sends one as painting crosses 25, 50, and 75 percent, so we can see where players drop off. Starting over lets those fire again. A `/play` link to artwork this browser doesn't have, such as a friend's import, reports its id before redirecting home. The error screen reports the crash that caused it with `captureException`, without automatic exception capture.
 

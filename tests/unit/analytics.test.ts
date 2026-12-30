@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { clearRememberedUser, saveRememberedUser } from "@/lib/remembered-user";
 import type { PuzzleDefinition } from "@/coloring/types";
 
 const posthogMocks = vi.hoisted(() => ({ capture: vi.fn(), init: vi.fn() }));
@@ -6,6 +7,7 @@ vi.mock("posthog-js/dist/module.no-external", () => ({ default: posthogMocks }))
 
 afterEach(() => {
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
   vi.clearAllMocks();
 });
 
@@ -46,6 +48,33 @@ describe("import events", () => {
         source_color_count: 257,
         speck_cleanup: true,
       }),
+    ]);
+  });
+});
+
+describe("sign-in state", () => {
+  it("says whether the player is signed in without saying who they are", async () => {
+    vi.stubEnv("PROD", true);
+    vi.stubEnv("VITE_POSTHOG_PROJECT_TOKEN", "test-token");
+    vi.stubEnv("VITE_POSTHOG_HOST", "https://analytics.example.test");
+    const storage = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => storage.get(key) ?? null,
+      removeItem: (key: string) => storage.delete(key),
+      setItem: (key: string, value: string) => storage.set(key, value),
+    });
+    vi.resetModules();
+    const analytics = await import("@/analytics/posthog");
+
+    saveRememberedUser({ email: "player@example.test", id: "user-1", sessionExpiresAt: Date.now() + 60_000 });
+    analytics.trackAchievementUnlocked("first-import");
+    clearRememberedUser();
+    analytics.trackSignInOpened();
+
+    await vi.waitFor(() => expect(posthogMocks.capture).toHaveBeenCalledTimes(2));
+    expect(posthogMocks.capture.mock.calls).toEqual([
+      ["achievement_unlocked", { achievement_id: "first-import", signed_in: true }],
+      ["sign_in_opened", { signed_in: false }],
     ]);
   });
 });

@@ -1,5 +1,6 @@
 import { env } from "@/env";
 import { countSingleCells } from "@/image-import/regions";
+import { loadRememberedUser } from "@/lib/remembered-user";
 import type { PostHog } from "posthog-js/dist/module.no-external";
 import type { PuzzleDefinition } from "@/coloring/types";
 import type { LevelSource } from "@/levels/describe-level";
@@ -14,7 +15,8 @@ type AnalyticsEvent =
   | "puzzle_completed"
   | "puzzle_milestone_reached"
   | "puzzle_reset"
-  | "puzzle_started";
+  | "puzzle_started"
+  | "sign_in_opened";
 
 export type ResetSurface = "board" | "menu";
 
@@ -195,15 +197,21 @@ export function trackAchievementUnlocked(achievementId: string) {
   capture("achievement_unlocked", { achievement_id: achievementId });
 }
 
+export function trackSignInOpened() {
+  capture("sign_in_opened", {});
+}
+
 export async function trackCrash(error: unknown) {
   const client = await getClient();
   client?.captureException(error);
 }
 
 function capture(event: AnalyticsEvent, properties: EventProperties) {
+  const signedIn = loadRememberedUser() !== undefined;
+
   getClient()
     .then((client) => {
-      client?.capture(event, properties);
+      client?.capture(event, { ...properties, signed_in: signedIn });
     })
     .catch(() => undefined);
 }

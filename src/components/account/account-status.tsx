@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
+import { trackSignInOpened } from "@/analytics/posthog";
 import { AccountDetailsDialog } from "@/components/account/account-details-dialog";
 import { SignInDialog } from "@/components/account/sign-in-dialog";
 import { authClient } from "@/lib/auth-client";
@@ -41,6 +42,14 @@ export function AccountStatus() {
     }
   }, []);
 
+  function openDialog() {
+    if (!email) {
+      trackSignInOpened();
+    }
+
+    dialogRef.current?.showModal();
+  }
+
   function closeDialog() {
     dialogRef.current?.close();
   }
@@ -58,7 +67,7 @@ export function AccountStatus() {
           aria-haspopup="dialog"
           aria-label={email ? `Account, ${email}` : undefined}
           className={`-my-3.5 inline-flex min-h-11 min-w-0 cursor-pointer items-center rounded-sm underline decoration-border underline-offset-4 transition-colors duration-200 ease-out hover:text-foreground hover:decoration-current focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 ${email ? "text-foreground" : ""} ${sessionUnknown ? "invisible" : ""}`}
-          onClick={() => dialogRef.current?.showModal()}
+          onClick={openDialog}
           type="button"
         >
           <span className="truncate py-1">{email ?? "Sign in to paint on any device"}</span>
