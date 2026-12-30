@@ -125,5 +125,5 @@ function describeSignInError(error: BetterFetchError) {
     return "That code didn't work. Check it or send a new one.";
   }
 
-  return "Couldn't reach sign-in. Check your connection and try again.";
+  return "Couldn't sign you in. Check your connection and try again.";
 }

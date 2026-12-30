@@ -115,7 +115,8 @@ export function SignInOptions({ callbackError, onCodeSent }: SignInOptionsProps)
       </form>
       <AccountDialogFooter className="mt-6">
         <AccountDialogNote error={errorMessage} status={requestCode.isPending ? "Sending your code…" : undefined}>
-          Syncs your progress, achievements, and up to five imports. What you&apos;ve painted here comes with you.
+          Your progress, achievements, and up to five imports sync to your account, including what you&apos;ve painted
+          here.
         </AccountDialogNote>
         <PrivacyLink />
       </AccountDialogFooter>
@@ -128,5 +129,5 @@ function describeProviderError({ status }: BetterFetchError) {
     return "Too many tries. Wait a moment, then try again.";
   }
 
-  return "Couldn't reach sign-in. Check your connection and try again.";
+  return "Couldn't sign you in. Check your connection and try again.";
 }

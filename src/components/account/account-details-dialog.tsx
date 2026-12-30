@@ -55,7 +55,8 @@ export function AccountDetailsDialog({ email, onDone, ref }: AccountDetailsDialo
           </Button>
           <AccountDialogFooter className="mt-auto pt-4">
             <AccountDialogNote error={signOut.isError ? "Couldn't sign you out. Try again." : undefined}>
-              Syncs your progress, achievements, and up to five imports. Signing out keeps your work in this browser.
+              Your progress, achievements, and up to five imports sync to this account. Signing out keeps your work in
+              this browser.
             </AccountDialogNote>
             <PrivacyLink tabIndex={confirming ? -1 : undefined} />
           </AccountDialogFooter>
