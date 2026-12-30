@@ -19,7 +19,7 @@ interface AccountDetailsDialogProps {
 export function AccountDetailsDialog({ email, onDone, ref }: AccountDetailsDialogProps) {
   const warningId = useId();
   const signOut = useMutation({ mutationFn: () => authClient.signOut() });
-  const { cancelProps, confirmationProps, confirming, confirmProps, failed, rootProps, triggerProps } =
+  const { cancelProps, confirmationProps, confirming, confirmProps, dismiss, failed, rootProps, triggerProps } =
     useConfirmAction({ onConfirm: () => authClient.deleteUser(), onDone });
 
   async function handleSignOut() {
@@ -30,7 +30,7 @@ export function AccountDetailsDialog({ email, onDone, ref }: AccountDetailsDialo
   }
 
   return (
-    <AccountDialog ref={ref} title={confirming ? "Delete your account?" : "Your account"}>
+    <AccountDialog onClose={dismiss} ref={ref} title={confirming ? "Delete account?" : "Your account"}>
       <div className="grid text-sm *:col-start-1 *:row-start-1 *:min-w-0" {...rootProps}>
         <div className={`flex flex-col ${CONFIRM_LAYER}`} data-hidden={confirming}>
           <p className="text-muted-foreground">
