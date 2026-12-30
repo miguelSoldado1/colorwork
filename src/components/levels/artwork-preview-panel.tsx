@@ -26,7 +26,6 @@ export function ArtworkPreviewPanel({ level }: ArtworkPreviewPanelProps) {
   const syncResult = useSyncResult();
 
   const isOverImportLimit = syncResult?.unsyncedIds.includes(level.puzzle.id);
-  const deletingMakesRoom = syncResult?.syncedImports.length === syncResult?.importLimit;
 
   function focusPanel() {
     panelRef.current?.focus();
@@ -45,8 +44,7 @@ export function ArtworkPreviewPanel({ level }: ArtworkPreviewPanelProps) {
         <p className="mt-1 text-muted-foreground text-xs">{describeLevelState(level)}</p>
         {isOverImportLimit ? (
           <p className="mt-1 text-muted-foreground text-xs">
-            Saved in this browser. Your account is full
-            {deletingMakesRoom ? ", so delete a synced import to make room." : "."}
+            Only in this browser. Your account syncs up to {syncResult?.importLimit} imports.
           </p>
         ) : null}
       </div>
