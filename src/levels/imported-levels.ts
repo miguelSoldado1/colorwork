@@ -91,6 +91,11 @@ export async function clearImportedPuzzles() {
   await database.clear("artworks");
 }
 
+export async function forgetImportDeletions() {
+  const database = await getColorworkDatabase();
+  await database.clear("deletedArtworks");
+}
+
 export async function renameImportedPuzzle(
   id: string,
   name: string,

@@ -132,7 +132,7 @@ If an imported artwork is deleted elsewhere, its open board returns to the menu 
 
 ### Syncing imported artwork
 
-An account syncs five imports unless its limit is changed, starting with the oldest. The rest stay in the browser. For signed-in players, the menu lists imports under "Synced to your account" and any that haven't synced under "Only in this browser", next to the account's limit. Deleting an import deletes it on every device and frees its slot for the next one. A delete wins over a rename or painting from another device.
+An account syncs five imports unless its limit is changed, starting with the oldest. The rest stay in the browser. For signed-in players, the menu lists imports under "Synced to your account" and any that haven't synced under "Only in this browser", next to the account's limit. Deleting an import deletes it on every device and frees its slot for the next one. A delete wins over a rename or painting from another device. A browser forgets unsent deletes when a different account signs in, so one player can't delete another's artwork.
 
 ### Renaming imported artwork
 

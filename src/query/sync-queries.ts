@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { showAchievementToast } from "@/achievements/show-achievement-toast";
 import { indexedDbProgressRepository } from "@/coloring/progress-storage";
-import { indexedDbArtworkRepository, loadImportedPuzzles } from "@/levels/imported-levels";
+import { forgetImportDeletions, indexedDbArtworkRepository, loadImportedPuzzles } from "@/levels/imported-levels";
 import { LEVELS } from "@/levels/level-catalog";
 import { tryCatch } from "@/lib/try-catch";
 import { getAccountSummary } from "@/server/functions/account-functions";
@@ -50,7 +50,17 @@ export function syncQueryOptions(userId: string | undefined) {
         return null;
       }
 
+      if (loadSyncedAccountId() !== userId) {
+        clearSyncedAccountId();
+      }
+
       const account = await getAccountSummary();
+
+      const firstSync = loadSyncedAccountId() !== account.id;
+      if (firstSync) {
+        clearSyncedAccountId();
+        await forgetImportDeletions();
+      }
 
       const { syncedIds, ...imports } = await syncImports({
         artworkRepository: indexedDbArtworkRepository,
@@ -60,11 +70,6 @@ export function syncQueryOptions(userId: string | undefined) {
         server: importServer,
       });
       client.invalidateQueries({ queryKey: artworkQueryKeys.descriptions });
-
-      const firstSync = loadSyncedAccountId() !== account.id;
-      if (firstSync) {
-        clearSyncedAccountId();
-      }
 
       const importedPuzzles = await loadImportedPuzzles();
       const syncedImports = importedPuzzles.filter(({ id }) => syncedIds.includes(id));
