@@ -61,8 +61,13 @@ export function AccountDetailsDialog({ email, onDone, ref }: AccountDetailsDialo
             <PrivacyLink tabIndex={confirming ? -1 : undefined} />
           </AccountDialogFooter>
         </div>
-        <div className={`flex flex-col ${CONFIRM_LAYER}`} data-hidden={!confirming} {...confirmationProps}>
-          <div aria-hidden={!confirming} id={warningId}>
+        <div
+          className={`flex flex-col ${CONFIRM_LAYER}`}
+          data-hidden={!confirming}
+          inert={!confirming}
+          {...confirmationProps}
+        >
+          <div id={warningId}>
             <div className="text-muted-foreground">
               <AccountDialogNote error={failed ? "Couldn't delete your account. Try again." : undefined}>
                 This removes your email. Your work in this browser stays.
@@ -71,13 +76,12 @@ export function AccountDetailsDialog({ email, onDone, ref }: AccountDetailsDialo
             <DeletionSummary />
           </div>
           <div className="mt-auto flex gap-2 pt-6 text-base">
-            <Button className="flex-1" tabIndex={confirming ? undefined : -1} {...cancelProps}>
+            <Button className="flex-1" {...cancelProps}>
               Cancel
             </Button>
             <Button
               aria-describedby={warningId}
               className="flex-1 whitespace-nowrap"
-              tabIndex={confirming ? undefined : -1}
               variant="destructive"
               {...confirmProps}
             >

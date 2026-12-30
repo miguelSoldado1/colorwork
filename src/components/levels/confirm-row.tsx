@@ -30,11 +30,16 @@ export function ConfirmRow({ children, confirmLabel, disabled, errorMessage, onC
         </Button>
       </div>
 
-      <div className={`flex gap-2 ${CONFIRM_LAYER}`} data-hidden={!confirming} {...confirmationProps}>
-        <Button className="flex-1" tabIndex={confirming ? undefined : -1} {...cancelProps}>
+      <div
+        className={`flex gap-2 ${CONFIRM_LAYER}`}
+        data-hidden={!confirming}
+        inert={!confirming}
+        {...confirmationProps}
+      >
+        <Button className="flex-1" {...cancelProps}>
           Cancel
         </Button>
-        <Button className="flex-1" tabIndex={confirming ? undefined : -1} variant="destructive" {...confirmProps}>
+        <Button className="flex-1" variant="destructive" {...confirmProps}>
           {confirmLabel}
         </Button>
       </div>
