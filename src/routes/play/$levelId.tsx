@@ -384,6 +384,7 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
       setSelectedColor(0);
       setResetVersion((version) => version + 1);
       resettingRef.current = false;
+      queryClient.invalidateQueries({ queryKey: syncQueryKeys.all });
     } catch (error) {
       // Discard removes the pending snapshot; restore it if starting over fails.
       progressSaver.schedule(progress, true);
