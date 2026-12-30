@@ -115,8 +115,7 @@ export function SignInOptions({ callbackError, onCodeSent }: SignInOptionsProps)
       </form>
       <AccountDialogFooter className="mt-6">
         <AccountDialogNote error={errorMessage} status={requestCode.isPending ? "Sending your code…" : undefined}>
-          Syncs your progress, achievements, and up to five imports. What you&apos;ve already painted here comes with
-          you.
+          Syncs your progress, achievements, and up to five imports. What you&apos;ve painted here comes with you.
         </AccountDialogNote>
         <PrivacyLink />
       </AccountDialogFooter>

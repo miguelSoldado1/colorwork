@@ -53,7 +53,7 @@ export function AccountStatus() {
   return (
     <>
       <div className="mt-2 flex min-w-0 items-center gap-1 text-muted-foreground text-xs">
-        <p className="shrink-0">{email ? syncLabel : "Progress is saved in this browser."}</p>
+        <p className="shrink-0">{email ? syncLabel : "Saved in this browser."}</p>
         <button
           aria-haspopup="dialog"
           aria-label={email ? `Account, ${email}` : undefined}
@@ -61,7 +61,7 @@ export function AccountStatus() {
           onClick={() => dialogRef.current?.showModal()}
           type="button"
         >
-          <span className="truncate py-1">{email ?? "Sign in to sync"}</span>
+          <span className="truncate py-1">{email ?? "Sign in to paint on any device"}</span>
         </button>
       </div>
       {email ? (
