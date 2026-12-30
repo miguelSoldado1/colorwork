@@ -27,7 +27,7 @@ function PrivacyRoute() {
             Your work stays in your browser unless you sign in. If you do, Colorwork also saves it on its server so you
             can pick it up on another device.
           </p>
-          <p className="mt-3 text-muted-foreground text-xs">Last updated: December 29, 2026</p>
+          <p className="mt-3 text-muted-foreground text-xs">Last updated: December 30, 2026</p>
         </header>
 
         <section aria-labelledby="data-boundary-heading" className="py-7 sm:py-10">
@@ -114,10 +114,9 @@ function PrivacyRoute() {
           <h2 className="font-semibold text-lg">Product analytics</h2>
           <div className="space-y-5 text-muted-foreground text-sm leading-6">
             <p>
-              Colorwork sends PostHog events about the artworks you open and paint, what you import, the awards you
-              earn, and the artist invitation. They include details like the grid size, the number of colors, and how
-              much you've painted. An import's ID comes from its name, which defaults to the filename, so it can appear
-              in events and page URLs.
+              Colorwork sends PostHog events about how you use the app, such as which artworks you open, how much you
+              paint, and whether you're signed in. An import's ID comes from its name, which defaults to the filename,
+              so it can appear in events and page URLs.
             </p>
             <p>
               PostHog also records page views, page leaves, and crashes, along with your browser, operating system,
