@@ -14,5 +14,5 @@ export function describeRequestError({ status }: BetterFetchError) {
     return "That email doesn't look right. Check it and try again.";
   }
 
-  return "Couldn't send a code. Try again.";
+  return "Couldn't send a code. Sign in another way, or try again later.";
 }
