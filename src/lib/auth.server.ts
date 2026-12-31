@@ -47,6 +47,7 @@ export function getAuth() {
 
           const { error } = await tryCatch(sendSignInCode({ code: otp, email }));
           if (error) {
+            console.error(`Sign-in code failed: ${error.message}`);
             // Better Auth hides this error, so the status has to report it.
             context?.setStatus(502);
             throw error;

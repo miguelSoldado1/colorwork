@@ -14,7 +14,8 @@ const securityHeadersMiddleware = createMiddleware().server(async ({ next, reque
 const errorMiddleware = createMiddleware({ type: "function" }).server(async ({ next, serverFnMeta }) => {
   const { data, error } = await tryCatch(next());
   if (error) {
-    console.error(`${serverFnMeta.name} failed`, error.cause ?? error);
+    const reason = error.cause ?? error;
+    console.error(`${serverFnMeta.name} failed: ${reason}`, reason);
     throw new Error("Something went wrong");
   }
 
