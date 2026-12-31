@@ -50,7 +50,9 @@ Configure PostHog for cookieless server-hash mode. Keep person profiles, autocap
 
 ## Database
 
-Set `DATABASE_URL` and the local Hyperdrive variable in `.env` as described in `.env.example`. To use a local database instead of Supabase, run `createdb colorwork` and `pnpm db:push`.
+Set `DATABASE_URL` and the local Hyperdrive variable in `.env` as described in `.env.example`. To use a local database instead of Supabase, run `createdb colorwork` and `pnpm db:migrate`.
+
+To change the schema, edit it in `src/lib/db`, run `pnpm db:generate`, and read the SQL it writes to `drizzle/`. Then apply it with `pnpm db:migrate`, which runs on whatever `DATABASE_URL` points to. Commit the migration with the schema change.
 
 The deployed Worker reaches Supabase through the `HYPERDRIVE` binding in `wrangler.jsonc`. Its Hyperdrive config uses Supabase's direct connection URL, not a pooler URL. Update that config when the Supabase password or host changes, and keep its query caching off, because syncing and sign-in codes need fresh reads.
 
@@ -63,7 +65,7 @@ The deployed Worker reaches Supabase through the `HYPERDRIVE` binding in `wrangl
 3. In the Discord Developer Portal, create an application. Under OAuth2, add the same redirect URIs ending in `/discord` instead of `/google`.
 4. Set the Google and Discord client IDs and secrets in `.env`.
 5. In [Resend](https://resend.com), verify the `mail.playcolorwork.com` domain and create an API key with sending access. Set it as `RESEND_API_KEY` in `.env`. Without it, only email sign-in fails.
-6. Run `pnpm db:push` to create the tables.
+6. Run `pnpm db:migrate` to create the tables.
 
 For production, set the same six variables with `pnpm wrangler secret put <name>`. Use a different `BETTER_AUTH_SECRET` there.
 
@@ -122,7 +124,7 @@ pnpm preview       # Preview the production build
 pnpm dev:cf        # Start the development server in the Workers runtime
 pnpm db:generate   # Generate a migration from the schema
 pnpm db:migrate    # Apply migrations to DATABASE_URL
-pnpm db:push       # Push the schema without a migration (until real users sign in)
+pnpm db:push       # Try a schema without a migration (throwaway local databases only)
 pnpm lab           # Compare image importers
 ```
 
