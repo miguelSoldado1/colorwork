@@ -14,7 +14,7 @@ export function BoardShell({ children }: { children: ReactNode }) {
 export function BoardHeader({ children }: { children: ReactNode }) {
   return (
     // Stacked so the start-over confirmation opens over the board, not under it.
-    <header className="relative z-10 flex min-w-0 items-end justify-between gap-3 border-border border-b px-1 pb-3 sm:gap-4 sm:pb-4">
+    <header className="relative z-10 flex min-w-0 items-end justify-between gap-3 border-border border-b px-1 pb-4 sm:gap-4">
       {children}
     </header>
   );

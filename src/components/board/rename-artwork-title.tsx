@@ -10,6 +10,10 @@ const NAME_LENGTH_ERROR = `Use ${MAX_ARTWORK_NAME_LENGTH} characters or fewer.`;
 
 const TITLE_TYPE = "bg-transparent p-0 font-semibold text-xl leading-none sm:text-2xl";
 
+// The pseudo-element keeps a full touch target around the 40px button.
+const ACTION_SIZE =
+  "relative h-10 min-h-10! w-10 min-w-10! shrink-0 before:absolute before:-inset-1 before:content-[''] sm:w-auto sm:px-3";
+
 interface RenameArtworkTitleProps {
   editing: boolean;
   name: string;
@@ -188,7 +192,7 @@ export function RenameArtworkTitle({ editing, name, onEditingChange, onRename }:
       />
       <Button
         aria-label="Cancel"
-        className="shrink-0 sm:h-10 sm:min-h-10 sm:w-auto sm:px-3"
+        className={ACTION_SIZE}
         disabled={mutation.isPending}
         onClick={cancel}
         size="icon"
@@ -199,7 +203,7 @@ export function RenameArtworkTitle({ editing, name, onEditingChange, onRename }:
       </Button>
       <Button
         aria-label="Save"
-        className="shrink-0 sm:h-10 sm:min-h-10 sm:w-auto sm:px-3"
+        className={ACTION_SIZE}
         disabled={mutation.isPending}
         size="icon"
         type="submit"

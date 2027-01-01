@@ -412,10 +412,10 @@ test.describe("coloring board", () => {
     }
 
     expect(inputBox.width).toBeGreaterThan(0);
-    expect(cancelBox.width).toBe(48);
-    expect(saveBox.width).toBe(48);
-    expect(cancelBox.height).toBe(48);
-    expect(saveBox.height).toBe(48);
+    expect(cancelBox.width).toBe(40);
+    expect(saveBox.width).toBe(40);
+    expect(cancelBox.height).toBe(40);
+    expect(saveBox.height).toBe(40);
     expect(cancelBox.y + cancelBox.height / 2).toBe(inputBox.y + inputBox.height / 2);
     expect(saveBox.y + saveBox.height / 2).toBe(inputBox.y + inputBox.height / 2);
     const headerBox = await header.boundingBox();
@@ -426,11 +426,16 @@ test.describe("coloring board", () => {
       .poll(() => header.evaluate((element) => element.getBoundingClientRect().height))
       .toBe(initialHeaderHeight);
     const headerBottom = await header.evaluate((element) => element.getBoundingClientRect().bottom);
-    expect(saveBox.y + saveBox.height).toBeLessThan(headerBottom);
+    expect(headerBottom - (saveBox.y + saveBox.height)).toBeGreaterThanOrEqual(8);
 
     await cancel.click();
     await expect(page.getByRole("button", { name: "Start over" })).toBeVisible();
     await expect(page.getByRole("group", { name: "0 of 16 pixels painted" })).toBeVisible();
+
+    await rename.click();
+    await input.fill("Edge tap");
+    await page.mouse.click(saveBox.x + saveBox.width / 2, saveBox.y - 2);
+    await expect(rename).toHaveText("Edge tap");
   });
 
   test("supports keyboard painting on the focused board", async ({ page }) => {
