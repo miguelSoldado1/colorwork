@@ -1,5 +1,5 @@
 import { useState, useSyncExternalStore } from "react";
-import { trackArtistInvitation } from "@/analytics/posthog";
+import { trackArtistEmailClicked, trackArtistInvitationDismissed } from "@/analytics/posthog";
 import { ARTIST_CONTACT_EMAIL, SUBMISSION_HREF } from "@/artist-submission";
 import Close from "@/assets/icons/close.svg?react";
 import Pencil from "@/assets/icons/pencil.svg?react";
@@ -25,7 +25,7 @@ export function ArtistCallout() {
   const dismissed = dismissedBefore || dismissedNow;
 
   function dismiss() {
-    trackArtistInvitation("dismissed");
+    trackArtistInvitationDismissed();
     saveDismissed();
     setDismissedNow(true);
   }
@@ -49,7 +49,7 @@ export function ArtistCallout() {
         <a
           className="-mb-2.5 inline-flex min-h-11 shrink-0 items-center self-start rounded-sm text-foreground/80 text-xs underline decoration-border underline-offset-4 transition-colors duration-200 ease-out hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 sm:my-0 sm:self-auto"
           href={SUBMISSION_HREF}
-          onClick={() => trackArtistInvitation("email_clicked")}
+          onClick={() => trackArtistEmailClicked("callout")}
         >
           Email {ARTIST_CONTACT_EMAIL}
         </a>

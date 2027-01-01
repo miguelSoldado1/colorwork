@@ -52,7 +52,7 @@ Colorwork stores the player's email but not their name or picture. Deleting an a
 
 A sticky strip near the bottom of the menu invites pixel artists to email their work. It's styled like one more row of the artwork list so it reads as an empty slot in the collection.
 
-Because it's sticky rather than fixed, it settles under the footer at the bottom of the page instead of covering it. Dismissing it hides it for good in that browser, and "Submit art" in the footer opens the same email draft. The menu copy only promises credit and a link back. The terms are in the email draft.
+Because it's sticky rather than fixed, it settles under the footer at the bottom of the page instead of covering it. Dismissing it hides it for good in that browser, and "Pixel artist?" in the footer opens the same email draft. The menu copy only promises credit and a link back. The terms are in the email draft.
 
 ## Importing artwork
 
