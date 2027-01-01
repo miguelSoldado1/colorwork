@@ -10,6 +10,7 @@ interface ColoringBoardProps {
   colorSelection: { colorIndex: number };
   controllerRef: RefObject<ColoringBoardController | null>;
   highlightMissing: boolean;
+  onCelebrate: () => void;
   onProgress: (summary: ProgressSummary) => void;
   onSelectColor: (colorIndex: number) => void;
   overviewCanvasRef: RefObject<HTMLCanvasElement | null>;
@@ -25,6 +26,7 @@ export function ColoringBoard({
   colorSelection,
   controllerRef,
   highlightMissing,
+  onCelebrate,
   onProgress,
   onSelectColor,
   overviewCanvasRef,
@@ -45,6 +47,7 @@ export function ColoringBoard({
     tool,
   }));
 
+  const celebrate = useEffectEvent(onCelebrate);
   const reportProgress = useEffectEvent(onProgress);
   const selectColor = useEffectEvent(onSelectColor);
 
@@ -60,6 +63,7 @@ export function ColoringBoard({
       canvas,
       container,
       ...getBoardSettings(),
+      onCelebrate: celebrate,
       onProgress: reportProgress,
       onSelectColor: selectColor,
       overviewCanvas,

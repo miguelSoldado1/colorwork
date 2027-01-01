@@ -192,7 +192,9 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
 
   function showSummaryWithoutCelebrating(nextSummary: ProgressSummary) {
     latestSummaryRef.current = nextSummary;
-    if (!isPuzzleComplete(nextSummary)) {
+    if (isPuzzleComplete(nextSummary)) {
+      setHighlightMissing(false);
+    } else {
       setCelebrateCompletion(false);
       toast.dismiss(NEXT_ARTWORK_TOAST_ID);
     }
@@ -309,12 +311,10 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
     );
 
     if (nextComplete !== isPuzzleComplete(previous)) {
-      setCelebrateCompletion(nextComplete);
-
       if (nextComplete) {
-        navigator.vibrate?.(PUZZLE_FINISHED_VIBRATION);
         trackPuzzleCompleted(puzzle, artworkSource);
-        showCompletionToasts();
+      } else {
+        setCelebrateCompletion(false);
       }
     }
 
@@ -323,6 +323,13 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
     }
 
     setSummary(nextSummary);
+  }
+
+  function celebrate() {
+    setHighlightMissing(false);
+    setCelebrateCompletion(true);
+    navigator.vibrate?.(PUZZLE_FINISHED_VIBRATION);
+    showCompletionToasts();
   }
 
   async function showCompletionToasts() {
@@ -357,8 +364,12 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
       return;
     }
 
+    const filled = nextProgress.paintedCount >= totalCells;
+    if (filled) {
+      celebrate();
+    }
     setProgress(nextProgress);
-    progressSaver.schedule(nextProgress, nextProgress.paintedCount >= puzzle.width * puzzle.height);
+    progressSaver.schedule(nextProgress, filled);
   }
 
   async function renameArtwork(nextName: string) {
@@ -466,6 +477,7 @@ function ColoringApp({ initialProgress, puzzle }: ColoringAppProps) {
             colorSelection={colorSelection}
             controllerRef={boardControllerRef}
             highlightMissing={highlightMissing}
+            onCelebrate={celebrate}
             onProgress={updateBoardProgress}
             onSelectColor={setSelectedColor}
             overviewCanvasRef={overviewCanvasRef}

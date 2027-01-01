@@ -146,6 +146,8 @@ Phones that support vibration give a short buzz when a color finishes, and a con
 
 Finished swatches dim so remaining colors stand out. Once every color is done, none of them dim.
 
+Painting the last cell zooms out to the full artwork and fades out the missing-cell highlight. Moving the camera or pressing the board stops the zoom. Confetti, vibration, and toasts wait until the zoom and fade end.
+
 Completion is the one colorful moment in the chrome. Confetti particles pull their colors from the artwork's palette and launch outward from the board edge so the finished artwork stays uncovered.
 
 When a catalog board finishes, an "Up next" toast offers the next unfinished piece later in the catalog. It sits above any achievement toasts and has no timer, because a prompt that fades while someone admires the finished art is easy to miss. It closes when swiped away or when the player leaves the board.

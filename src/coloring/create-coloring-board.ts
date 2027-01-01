@@ -9,6 +9,7 @@ interface CreateColoringBoardOptions {
   gridVisible: boolean;
   highlightMissing: boolean;
   numbersVisible: boolean;
+  onCelebrate: () => void;
   onProgress: (summary: ProgressSummary) => void;
   onSelectColor: (colorIndex: number) => void;
   overviewCanvas: HTMLCanvasElement;
@@ -39,6 +40,7 @@ interface PendingTouch {
 }
 
 const COLOR_ADVANCE_DELAY = 250;
+const REVEAL_DURATION = 900;
 const MAX_ZOOM = 32;
 const MIN_ZOOM = 1;
 const TOUCH_PAINT_THRESHOLD = 6;
@@ -64,6 +66,7 @@ export function createColoringBoard({
   overviewCanvas,
   puzzle,
   progress,
+  onCelebrate,
   onProgress,
   onSelectColor,
   selectedColor: initialSelectedColor,
@@ -99,6 +102,10 @@ export function createColoringBoard({
   let deferredTool: ColoringTool | undefined;
   let colorAdvanceTimer: ReturnType<typeof setTimeout> | undefined;
   let colorAdvanceHeld = false;
+  let revealStartedAt: number | undefined;
+  let revealProgress = 0;
+  let zoomOutFrom: number | undefined;
+  let cameraMovedSincePaint = false;
 
   let showGrid = initialGridVisible;
   let showNumbers = initialNumbersVisible;
@@ -185,8 +192,14 @@ export function createColoringBoard({
     const cellSize = getCellSize();
     const zoomedViewportWidth = Math.min(availableViewportWidth, puzzle.width * cellSize);
     const zoomedViewportHeight = Math.min(availableViewportHeight, puzzle.height * cellSize);
-    viewportWidth = Math.max(cellSize, Math.floor(zoomedViewportWidth / cellSize + CELL_EDGE_EPSILON) * cellSize);
-    viewportHeight = Math.max(cellSize, Math.floor(zoomedViewportHeight / cellSize + CELL_EDGE_EPSILON) * cellSize);
+    if (zoomOutFrom === undefined) {
+      viewportWidth = Math.max(cellSize, Math.floor(zoomedViewportWidth / cellSize + CELL_EDGE_EPSILON) * cellSize);
+      viewportHeight = Math.max(cellSize, Math.floor(zoomedViewportHeight / cellSize + CELL_EDGE_EPSILON) * cellSize);
+    } else {
+      viewportWidth = zoomedViewportWidth;
+      viewportHeight = zoomedViewportHeight;
+    }
+
     canvas.style.width = `${viewportWidth}px`;
     canvas.style.height = `${viewportHeight}px`;
 
@@ -201,13 +214,17 @@ export function createColoringBoard({
   }
 
   function getCellSize() {
+    return zoomOutFrom === undefined ? snapCellSize(fitScale * zoom) : fitScale * zoom;
+  }
+
+  function snapCellSize(cellSize: number) {
     const dpr = getDevicePixelRatio();
-    const cellSize = fitScale * zoom;
     const snappedCellSize = Math.floor(cellSize * dpr + CELL_EDGE_EPSILON) / dpr;
     return snappedCellSize >= cellSize * (1 - MAX_CELL_SNAP_LOSS) ? snappedCellSize : cellSize;
   }
 
   function updateGeometry() {
+    cameraMovedSincePaint = true;
     const cellSize = getCellSize();
     const halfVisibleWidth = viewportWidth / cellSize / 2;
     const halfVisibleHeight = viewportHeight / cellSize / 2;
@@ -255,6 +272,17 @@ export function createColoringBoard({
     scheduleRender();
   }
 
+  function stopZoomOut() {
+    if (zoomOutFrom === undefined) {
+      return;
+    }
+
+    zoomOutFrom = undefined;
+    zoom = Math.max(MIN_ZOOM, zoom);
+    cameraIsSettled = true;
+    resize();
+  }
+
   function zoomAt(factor: number, screenX: number, screenY: number) {
     if (!applyZoom(factor, screenX, screenY)) {
       return;
@@ -292,11 +320,15 @@ export function createColoringBoard({
 
   function settleWheelZoom() {
     wheelSettleTimer = undefined;
+    const movedSincePaint = cameraMovedSincePaint;
     settleCamera();
+    cameraMovedSincePaint = movedSincePaint;
   }
 
   function handleWheel(event: WheelEvent) {
     event.preventDefault();
+
+    stopZoomOut();
     const pixelDelta = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? event.deltaY * WHEEL_LINE_HEIGHT : event.deltaY;
     const clampedDelta = Math.min(MAX_WHEEL_DELTA, Math.max(-MAX_WHEEL_DELTA, pixelDelta));
     const factor = Math.exp(-clampedDelta * WHEEL_ZOOM_SPEED);
@@ -379,8 +411,9 @@ export function createColoringBoard({
     onProgress(createProgressSummary(puzzle, progress, totalByColor));
   }
 
-  function render() {
+  function render(now: number) {
     frameId = undefined;
+    stepReveal(now);
     const bounds = canvas.getBoundingClientRect();
     const dpr = canvas.width / Math.max(1, bounds.width);
     const { height, width, x, y } = geometry;
@@ -396,11 +429,13 @@ export function createColoringBoard({
     context.fillStyle = theme.muted;
     context.fillRect(visibleBoard.x, visibleBoard.y, visibleBoard.width, visibleBoard.height);
     if (highlightMissing) {
-      context.globalAlpha = 0.38;
+      context.globalAlpha = 0.38 + 0.62 * revealProgress;
       drawVisibleLayer(paintedLayer);
       context.globalAlpha = 1;
       drawVisibleLayer(missingLayer);
+      context.globalAlpha = 1 - revealProgress;
       drawGrid();
+      context.globalAlpha = 1;
     } else {
       context.globalAlpha = TARGET_GUIDE_MAX_ALPHA * unpaintedFraction();
       drawVisibleLayer(targetLayer);
@@ -442,7 +477,7 @@ export function createColoringBoard({
     if (highlightMissing) {
       overviewContext.globalAlpha = 0.16;
       overviewContext.drawImage(targetLayer, 0, 0, bounds.width, bounds.height);
-      overviewContext.globalAlpha = 0.38;
+      overviewContext.globalAlpha = 0.38 + 0.62 * revealProgress;
       overviewContext.drawImage(paintedLayer, 0, 0, bounds.width, bounds.height);
       overviewContext.globalAlpha = 1;
       overviewContext.drawImage(missingLayer, 0, 0, bounds.width, bounds.height);
@@ -616,9 +651,16 @@ export function createColoringBoard({
     context.stroke();
   }
 
+  function isComplete() {
+    return progress.paintedCount === puzzle.targetPixels.length;
+  }
+
   function cancelColorAdvance() {
+    if (isComplete()) {
+      return;
+    }
+
     clearTimeout(colorAdvanceTimer);
-    colorAdvanceTimer = undefined;
     colorAdvanceHeld = false;
   }
 
@@ -629,39 +671,80 @@ export function createColoringBoard({
   function releaseColorAdvance() {
     if (colorAdvanceHeld && !isPointerDown()) {
       colorAdvanceHeld = false;
+      continueAfterPainting();
+    }
+  }
+
+  function continueAfterPainting() {
+    if (progress.paintedByColor[selectedColor] !== totalByColor[selectedColor]) {
+      return;
+    }
+    const showsFullArtwork = geometry.width <= viewportWidth && geometry.height <= viewportHeight;
+    if (isComplete() && showsFullArtwork && !highlightMissing) {
+      // Runs after the scheduled progress, so the page already knows the artwork is finished.
+      requestAnimationFrame(onCelebrate);
+    } else if (isPointerDown()) {
+      colorAdvanceHeld = true;
+    } else {
+      colorAdvanceTimer = setTimeout(advance, COLOR_ADVANCE_DELAY);
+    }
+  }
+
+  function advance() {
+    if (isPointerDown()) {
+      colorAdvanceHeld = true;
+    } else if (isComplete()) {
+      revealStartedAt = performance.now();
+      if (!cameraMovedSincePaint) {
+        zoomOutFrom = geometry.cellSize / fitScale;
+      }
+      scheduleRender();
+    } else {
       selectNextUnfinishedColor();
     }
   }
 
   function selectNextUnfinishedColor() {
-    if (
-      progress.paintedByColor[selectedColor] !== totalByColor[selectedColor] ||
-      progress.paintedCount === puzzle.targetPixels.length
-    ) {
-      return;
-    }
-    if (isPointerDown()) {
-      colorAdvanceHeld = true;
-      return;
-    }
-
     for (let offset = 1; offset < puzzle.palette.length; offset += 1) {
       const colorIndex = (selectedColor + offset) % puzzle.palette.length;
       if (progress.paintedByColor[colorIndex] < totalByColor[colorIndex]) {
-        colorAdvanceTimer = setTimeout(() => {
-          colorAdvanceTimer = undefined;
-          if (isPointerDown()) {
-            colorAdvanceHeld = true;
-            return;
-          }
-          selectedColor = colorIndex;
-          rebuildSelectionLayer();
-          scheduleRender();
-          onSelectColor(colorIndex);
-        }, COLOR_ADVANCE_DELAY);
+        selectedColor = colorIndex;
+        rebuildSelectionLayer();
+        scheduleRender();
+        onSelectColor(colorIndex);
         return;
       }
     }
+  }
+
+  function stepReveal(now: number) {
+    if (revealStartedAt === undefined) {
+      return;
+    }
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const elapsed = reducedMotion ? 1 : Math.min(1, Math.max(0, now - revealStartedAt) / REVEAL_DURATION);
+    revealProgress = elapsed < 0.5 ? 4 * elapsed ** 3 : 1 - (2 - 2 * elapsed) ** 3 / 2;
+    if (zoomOutFrom !== undefined) {
+      const zoomOutTo = snapCellSize(fitScale * MIN_ZOOM) / fitScale;
+      zoom = zoomOutFrom * (zoomOutTo / zoomOutFrom) ** revealProgress;
+      cameraIsSettled = false;
+      resizeCanvasViewport();
+      updateGeometry();
+    }
+    scheduleRender();
+
+    if (elapsed === 1) {
+      highlightMissing = false;
+      stopReveal();
+      onCelebrate();
+    }
+  }
+
+  function stopReveal() {
+    revealStartedAt = undefined;
+    revealProgress = 0;
+    stopZoomOut();
   }
 
   function eventToCell(event: PointerEvent) {
@@ -713,9 +796,10 @@ export function createColoringBoard({
     paintedContext.putImageData(paintedImage, 0, 0, cell.x, cell.y, 1, 1);
     selectionContext.putImageData(selectionImage, 0, 0, cell.x, cell.y, 1, 1);
     missingContext.putImageData(missingImage, 0, 0, cell.x, cell.y, 1, 1);
-    selectNextUnfinishedColor();
+    cameraMovedSincePaint = false;
     scheduleRender();
     scheduleProgress();
+    continueAfterPainting();
   }
 
   function fillConnectedArea(start: Cell) {
@@ -768,9 +852,10 @@ export function createColoringBoard({
     paintedContext.putImageData(paintedImage, 0, 0);
     selectionContext.putImageData(selectionImage, 0, 0);
     missingContext.putImageData(missingImage, 0, 0);
-    selectNextUnfinishedColor();
+    cameraMovedSincePaint = false;
     scheduleRender();
     scheduleProgress();
+    continueAfterPainting();
   }
 
   function paintLine(from: Cell, to: Cell) {
@@ -820,6 +905,7 @@ export function createColoringBoard({
   }
 
   function keepKeyboardCellVisible(cell: Cell) {
+    stopZoomOut();
     const halfVisibleWidth = viewportWidth / geometry.cellSize / 2;
     const halfVisibleHeight = viewportHeight / geometry.cellSize / 2;
     if (halfVisibleWidth < puzzle.width / 2) {
@@ -930,6 +1016,7 @@ export function createColoringBoard({
     }
 
     event.preventDefault();
+    stopZoomOut();
     cameraIsSettled = false;
     activeOverviewPointerId = event.pointerId;
     overviewCanvas.setPointerCapture(event.pointerId);
@@ -1062,6 +1149,7 @@ export function createColoringBoard({
   }
 
   function handlePointerDown(event: PointerEvent) {
+    stopZoomOut();
     if (activeOverviewPointerId !== undefined) {
       return;
     }
@@ -1327,6 +1415,9 @@ export function createColoringBoard({
       progress.paintedPixels.set(nextProgress.paintedPixels);
       rebuildPaintedLayer();
       rebuildSelectionLayer();
+      if (!isComplete()) {
+        stopReveal();
+      }
       scheduleRender();
     },
     setHighlightMissing(highlighted: boolean) {
