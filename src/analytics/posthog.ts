@@ -105,8 +105,12 @@ export function trackMissingArtworkOpened(artworkId: string) {
   capture("missing_artwork_opened", { artwork_id: artworkId });
 }
 
-export function trackArtistInvitation(action: "dismissed" | "email_clicked") {
-  capture(`artist_invitation_${action}`, {});
+export function trackArtistInvitationDismissed() {
+  capture("artist_invitation_dismissed", {});
+}
+
+export function trackArtistEmailClicked(surface: "callout" | "footer") {
+  capture("artist_invitation_email_clicked", { surface });
 }
 
 interface CustomArtworkImported {
