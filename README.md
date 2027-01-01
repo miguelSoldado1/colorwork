@@ -31,7 +31,7 @@ Public pages set their title, description, social tags, and canonical URL in the
 
 ## Player data
 
-Progress, achievements, and imported artwork live in IndexedDB, so clearing the browser's storage removes them. Players who sign in also sync their progress, plus up to five imported boards by default. A synced board is its grid, colors, and name. The original image is converted in the browser and never uploaded.
+Progress, achievements, and imported artwork live in IndexedDB, so clearing the browser's storage removes them. Players who sign in also sync their progress and achievements, plus up to five imported boards by default. A synced board is its grid, colors, and name. The original image is converted in the browser and never uploaded.
 
 ## Analytics
 

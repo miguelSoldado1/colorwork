@@ -56,7 +56,7 @@ Read [docs/design-notes.md](docs/design-notes.md) before changing product behavi
 - Create tables with `pgTable.withRLS` and no policies. Supabase's public API can expose tables without RLS, and the app connects as the table owner, which bypasses RLS.
 - For schema changes, run `pnpm db:generate`, read the SQL, then run `pnpm db:migrate`. Commit the migration with the schema, and run it before deploying code that needs it. The old code keeps running until the deploy finishes, so the migration has to work with it too. Never edit a migration that has already run on the real database.
 - `db:migrate` and `db:push` act on whatever `DATABASE_URL` points to, which may be the real Supabase database. Only use `db:push` on a throwaway local database, because `db:migrate` fails on tables it didn't create.
-- Give server-only files in `src/lib` a `.server.ts` suffix. Read `VITE_` variables through `@/env` and server variables through `@/env.server`. The one exception is `VITE_DEBUG` in the play route, which is read directly so builds can drop the debug fill control.
+- Give server-only files in `src/lib` a `.server.ts` suffix. Read `VITE_` variables through `@/env` and server variables through `@/env.server`. The exceptions are `VITE_SITE_URL`, which Vite defines at build time, and `VITE_DEBUG` in the play route, which is read directly so builds can drop the debug fill control.
 - Use folder-style route files (`play/$levelId.tsx`). Set page metadata in the route's `head` with `pageHead`.
 
 ## Routes and menu data

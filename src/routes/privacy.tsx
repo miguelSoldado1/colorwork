@@ -94,10 +94,10 @@ function PrivacyRoute() {
           <h2 className="font-semibold text-lg">Delete your data</h2>
           <div className="space-y-5 text-muted-foreground text-sm leading-6">
             <p>
-              Use "Start over" to delete the saved progress for one artwork, or delete an imported artwork from the
-              artwork list to remove it from this device. If you're signed in, the next sync does the same in your
-              account. After you delete a synced import, your account keeps its ID so it doesn't come back from another
-              device.
+              Use "Start over" to clear the saved progress for one artwork, or delete an imported artwork from its
+              preview in the menu to remove it from this device. If you're signed in, the next sync does the same in
+              your account. After you delete a synced import, your account keeps its ID so it doesn't come back from
+              another device.
             </p>
             <p>
               To delete your account, select your email in the artwork menu, then "Delete account". That deletes your

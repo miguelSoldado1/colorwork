@@ -40,7 +40,7 @@ Signing in only exists to sync progress, so the account lives in the menu line t
 
 The same line says when a device is syncing an account for the first time and when syncing fails. Other syncs show nothing, because they run often and the player has nothing to do.
 
-Google sets the colors and logo of its button and requires its own font for any text inside it, so the sign-in buttons show only a logo, with the name underneath in the pixel font. Google also needs to be at least as prominent as the other options, so Discord uses its style and the email button stays plain.
+Google sets the colors and logo of its button and requires its own font for any text inside it, so the sign-in buttons show only a logo, with the name underneath in the pixel font. Google also needs to be at least as prominent as the other options, so Discord uses Google's style and the email button stays plain.
 
 Email sign-in sends a six-digit code to type into the same window. A link could open in another browser, away from the painting saved in this one.
 
