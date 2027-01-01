@@ -134,6 +134,39 @@ test.describe("coloring board", () => {
     }
   });
 
+  test("shows the full artwork without the highlight when finished zoomed in", async ({ page }) => {
+    await openImportedPuzzle(page);
+    const canvas = page.getByRole("img", { name: BOARD_LABEL });
+
+    await page.getByRole("button", { name: "Color 2: 0 of 8 cells painted" }).click();
+    await page.getByRole("button", { name: "Bucket fill tool" }).click();
+    await paintCell(page, 3, 0);
+    await page.getByRole("button", { name: "Color 1: 0 of 8 cells painted" }).click();
+    await page.getByRole("button", { name: "Pencil tool" }).click();
+    await paintCell(page, 2, 0);
+    await paintCell(page, 0, 2);
+    await paintCell(page, 1, 2);
+    await paintCell(page, 0, 3);
+    await expect(page.getByRole("group", { name: "12 of 16 pixels painted" })).toBeVisible();
+
+    await page.getByRole("button", { name: "Highlight missing cells" }).click();
+    await page.getByRole("button", { name: "Zoom in tool" }).click();
+    await paintCell(page, 0, 0);
+    await expect(canvas).toHaveAttribute("data-zoom", ZOOMED_IN);
+
+    await page.getByRole("button", { name: "Bucket fill tool" }).click();
+    await paintCell(page, 0, 0);
+    await expect(page.getByRole("group", { name: "16 of 16 pixels painted" })).toBeVisible();
+    await expect(canvas).toHaveAttribute("data-zoom", "1.00");
+    await expect(page.getByRole("button", { exact: true, name: "Highlight missing cells" })).toHaveAttribute(
+      "aria-pressed",
+      "false"
+    );
+    await expect(
+      page.locator('[role="status"]').filter({ hasText: "Puzzle complete. Every pixel is painted." })
+    ).toBeAttached();
+  });
+
   test("celebrates the first import before any painting", async ({ page }) => {
     await openImportedPuzzle(page, true);
     const toast = page.getByRole("link").filter({ hasText: "First import" });

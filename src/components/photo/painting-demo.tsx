@@ -45,6 +45,7 @@ export function PaintingDemo({ duration, puzzle }: PaintingDemoProps) {
       gridVisible: true,
       highlightMissing: false,
       numbersVisible: false,
+      onCelebrate: () => undefined,
       onProgress: () => undefined,
       onSelectColor: () => undefined,
       overviewCanvas: document.createElement("canvas"),
